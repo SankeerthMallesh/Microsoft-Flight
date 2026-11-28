@@ -108,3 +108,14 @@ onto the HUD combiner and live displays onto the VSD, MPCD and TEWS. The afterbu
 Converted the same way and presented as the conventional-take-off F-35A: the lift fan and external pylons were removed and the
 flight-test nose boom clipped; uses the model's low-visibility grey (VM-11) texture. Flaperons, split all-moving stabilators and
 twin rudders are hinged parts animated by the flight controls.
+
+## FlightGear airliner exteriors (Boeing family)
+
+Converted with `tools/livery-prep/bl_fg_airliner.py`: aligned to the sim axes and the procedural builder's nose, fuselage and
+fin remapped to the livery atlas so every OpenSkies livery paints onto them, the real model's doors, windows and placards kept
+as a thin decal layer (cut out of the FlightGear blank/common livery textures), engine cowls tinted by the livery, landing gear
+grouped into retractable legs, lights and cabin interiors removed.
+
+| File | Original model | Authors | License |
+| --- | --- | --- | --- |
+| `b777-300er.glb`, `b777-200er.glb` | Boeing 777 Series for [FlightGear](https://www.flightgear.org/) (777-300ER and 777-200ER exteriors), from the official FlightGear aircraft download mirror | Syd Adams (3D models), Justin Smithies, Karla, Thorsten Brehm, Joshua Davidson, Isaak Dieleman, Sidi Liang, Yongfan Li, Valkmjolnir, Lars Van Hattum (liveries, UV mapping, 3D model updates) and contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |

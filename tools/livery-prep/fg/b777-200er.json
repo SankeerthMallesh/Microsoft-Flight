@@ -1,0 +1,30 @@
+{
+ "exterior": "Models/777-200ER.ac",
+ "extNames": "^Fuselage$",
+ "groundFG": -5.66,
+ "keep": "Models/777-200ER\\.ac$",
+ "drop": ":(Beacon|Strobe|.*flash|.*\\.flare|.*\\.spot|CTRLND|redlight|greennav|rednav|Taxi\\.flare|cabinlighting|rlight$|Fuselage\\.001|Fuselage\\.002|taxiL-on|Rflap4\\.00)",
+ "fuselage": ":Fuselage$",
+ "fin": ":(Tail|Rudder|LRudder)$",
+ "paintMats": "^(Paint|paint)",
+ "engine": ":(Engines|Reverser[12])$",
+ "engineAft": 26.95,
+ "glass": ":Glass$",
+ "gear": {
+  "gearN": ":(Frt|FLdamper|FUdamper|Llight0|taxiL-off|[LR][FR]door)",
+  "gearL": ":(LHwheel|Laxle|LBdamper|LBsupport|LUdamper|LUsupport|Lgear|Llbrace|Llockbrace|Lstrut|Lwing\\.geardoor)",
+  "gearR": ":(RHwheel|Raxle|RBdamper|RBsupport|RUdamper|RUsupport|Rgear|Rlbrace|Rlockbrace|Rstrut|Rwing\\.geardoor)"
+ },
+ "tires": {
+  "gearN": ":FrtWheel",
+  "gearL": ":LHwheel",
+  "gearR": ":RHwheel"
+ },
+ "decal": {
+  "tex": "/tmp/claude-0/-home-user-Microsoft-Flight/7889757d-bdc1-5f55-ad08-c795ee014965/scratchpad/work/src/777/777/Models/Liveries-200ER/AAL.png",
+  "consensus": "/tmp/claude-0/-home-user-Microsoft-Flight/7889757d-bdc1-5f55-ad08-c795ee014965/scratchpad/work/src/777/777/Models/Liveries-200ER/[A-Z]*.png",
+  "mats": "^(Paint|paint)",
+  "objects": ":Fuselage$"
+ },
+ "maxTex": 2048
+}
