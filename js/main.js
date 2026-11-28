@@ -428,6 +428,7 @@ async function startFlight() {
     // 2D panel style for aircraft without a 3D flight deck (3D decks keep the shared glass displays)
     app.panelStyle = ck ? 'boeing' : panelStyleFor(ac);
     for (const k of ['airbus', 'ga', 'boeing']) $('flightUI').classList.toggle('panel-' + k, app.panelStyle === k);
+    $('flightUI').classList.toggle('ap-ga-on', ac.category === 'General aviation'); // KAP140-style autopilot bar, no A/T
     world.model.show = false;
     world.stopMenuOrbit();
     world.viewer.scene.screenSpaceCameraController.enableInputs = false;
@@ -616,7 +617,7 @@ const act = {
   spoiler: () => { const fm = app.fm; if (!fm) return; fm.spoilerHandle = fm.spoilerHandle > 0 ? 0 : fm.onGround ? 1 : 0.6; fm.spoilersArmed = false; toast('Speedbrake ' + (fm.spoilerHandle ? 'extended' : 'retracted')); },
   spoilerArm: () => { const fm = app.fm; if (!fm) return; fm.spoilersArmed = !fm.spoilersArmed; fm.spoilerHandle = 0; toast('Ground spoilers ' + (fm.spoilersArmed ? 'armed' : 'disarmed')); },
   reversers: () => { const fm = app.fm; if (!fm) return; if (!fm.onGround) { toast('Reversers only on the ground', 'warn'); return; } fm.reversers = !fm.reversers; if (fm.reversers) fm.ctl.throttle = Math.min(fm.ctl.throttle, 0.05); toast('Reverse thrust ' + (fm.reversers ? 'deployed' : 'stowed')); },
-  ap: () => { app.ap?.toggle(); }, at: () => { app.ap?.toggleAT(); },
+  ap: () => { app.ap?.toggle(); }, at: () => { if (app.fm?.ac.category === 'General aviation') { toast('No autothrottle on this aircraft — set power with the throttle', 'warn'); return; } app.ap?.toggleAT(); },
   camera: () => setView(VIEWS[(VIEWS.indexOf(app.view) + 1) % VIEWS.length]),
   cam1: () => setView('cockpit'), cam2: () => setView('chase'), cam3: () => setView('orbit'), cam4: () => setView('tower'),
   mouseYoke: () => { input.mouseYoke = !input.mouseYoke; $('yokeMark').classList.toggle('hidden', !input.mouseYoke); toast(input.mouseYoke ? 'Mouse flying ON — move the pointer to steer (Y to turn off)' : 'Mouse flying OFF', 'good'); },

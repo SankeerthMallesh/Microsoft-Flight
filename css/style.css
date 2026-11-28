@@ -210,6 +210,10 @@ kbd { background: #222a33; border: 1px solid #3a4652; border-radius: 5px; paddin
 .mcp-btn::after { content: ''; position: absolute; left: 20%; right: 20%; bottom: 3px; height: 3px; border-radius: 2px; background: #555; }
 .mcp-btn.on::after { background: #3cf26b; box-shadow: 0 0 6px #3cf26b; }
 .mcp-btn.cmd { background: #e9e9e9; }
+/* GA autopilot (KAP140 / GFC style): no autothrottle, speed window, FLCH or VNAV */
+.ap-ga { display: none; }
+#flightUI.ap-ga-on .ap-ga { display: inline; }
+#flightUI.ap-ga-on .ap-airliner { display: none; }
 .instrument-panel { position: absolute; left: 0; right: 0; bottom: 0; height: 36vh; background: radial-gradient(ellipse at 50% 0%, #4b5057, #2f3338 70%); border-top: 1px solid #5a6068; display: grid; grid-template-columns: 1fr 1fr 1fr 0.62fr; gap: 1.2vw; padding: 1.2vh 2vw 1.6vh; }
 .screen-bezel { background: #0d0f12; border-radius: 8px; padding: 6px; box-shadow: inset 0 0 0 2px #1c1f23, 0 2px 0 #63686f; min-height: 0; }
 .screen-bezel canvas { width: 100%; height: 100%; display: block; border-radius: 3px; }

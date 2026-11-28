@@ -537,8 +537,8 @@ export function drawEngineStrip(canvas, s) {
   const ffGph = e.ff * 3600 / KG_PER_GAL;
   const oilT = e.running ? 140 + 70 * pf : 70, oilP = e.running ? 52 + 30 * pf : 0, egtF = e.egt * 9 / 5 + 32;
   const yr = (i) => 8 + rowH * (i + 0.62);
-  bar(ctx, bx, yr(0), bw * 0.47, bh, 'FUEL L', tankGal, 0, capGal, [[0, capGal * 0.12, GA.red], [capGal * 0.12, capGal * 0.25, GA.yellow], [capGal * 0.25, capGal, GA.green]], tankGal.toFixed(0) + ' gal', bfs);
-  bar(ctx, bx + bw * 0.53, yr(0), bw * 0.47, bh, 'FUEL R', tankGal, 0, capGal, [[0, capGal * 0.12, GA.red], [capGal * 0.12, capGal * 0.25, GA.yellow], [capGal * 0.25, capGal, GA.green]], tankGal.toFixed(0) + ' gal', bfs);
+  // both tanks burn evenly in the sim: one bar, both quantities in the readout (two half-width bars overlapped their labels)
+  bar(ctx, bx, yr(0), bw, bh, 'FUEL L / R', tankGal, 0, capGal, [[0, capGal * 0.12, GA.red], [capGal * 0.12, capGal * 0.25, GA.yellow], [capGal * 0.25, capGal, GA.green]], tankGal.toFixed(0) + ' / ' + tankGal.toFixed(0) + ' gal', bfs);
   bar(ctx, bx, yr(1), bw, bh, 'FUEL FLOW', ffGph, 0, ac.id === 'sr22' ? 30 : 16, [[0, ac.id === 'sr22' ? 30 : 16, GA.green]], ffGph.toFixed(1) + ' GPH', bfs);
   bar(ctx, bx, yr(2), bw, bh, 'OIL TEMP', oilT, 50, 260, [[100, 245, GA.green], [245, 260, GA.red]], Math.round(oilT) + ' °F', bfs);
   bar(ctx, bx, yr(3), bw, bh, 'OIL PRESS', oilP, 0, 115, [[0, 20, GA.red], [20, 50, GA.yellow], [50, 90, GA.green], [90, 115, GA.red]], Math.round(oilP) + ' PSI', bfs);
