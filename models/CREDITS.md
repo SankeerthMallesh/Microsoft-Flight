@@ -89,6 +89,13 @@ Converted the same way; FlightGear's six display pages were removed so OpenSkies
 
 Converted the same way (dense parts decimated); OpenSkies draws its live PFD, ND, engine and standby displays on the six display units.
 
+| File | Original | Authors | License |
+| --- | --- | --- | --- |
+| `a300-600f-cockpit.glb` | Airbus A300-600 for [FlightGear](https://www.flightgear.org/) (flight deck, panels, overhead, pedestal, yokes, gauges and EFIS/ECAM units), from the official FlightGear aircraft download mirror | Pierre Duval (flight deck), Toryx and Airbus330 (models) | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way; FlightGear's EADI/EHSI page objects were removed so OpenSkies' live PFD and ND sit on the EFIS tubes and its
+engine display on the ECAM screen. The eye was raised above FlightGear's freighter view to clear the glareshield.
+
 ### Shared flight decks for types with no open-licence deck of their own
 
 No GPL/CC deck exists for these types, so each reuses the closest open deck above, repositioned to its own nose and eye height:

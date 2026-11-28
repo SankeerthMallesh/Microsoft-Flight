@@ -1,0 +1,11 @@
+{
+ "exterior": "Models/Fuselage.ac", "extNames": "^Fuselage$",
+ "xcg": 22.0544, "groundFG": -5.144, "groundZ": -4.306,
+ "keep": "^Models/(Flightdeck\\.ac|Interior/FlightDeck/)",
+ "dropNames": "_lit$|_on$|[Gg]lass|reflect|halo|^hud|^HUD",
+ "dropSrcNames": "(eadi/eadi\\.ac:(?!(Bezel(\\.001)?|Face(\\.001)?)$)|nd-old/nd\\.ac:(?!(Bezel\\.00[26]|Radarscreen(\\.001)?)$))",
+ "darkScreens": true,
+ "decimateOver": 3000, "decimateMin": 0.25,
+ "screens": { "pfd": ["Face"], "nd": ["Radarscreen"], "eicas": ["Screen"], "eicas2": ["Screen.001"], "nd2": ["Radarscreen.001"], "pfd2": ["Face.001"] },
+ "eyeFG": [-17.25, -0.5688, 1.0], "pitchDeg": -10
+}
