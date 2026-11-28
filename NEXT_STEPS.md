@@ -89,7 +89,7 @@ node -e "import('./js/data/aircraft.js').then(m=>{const L=Object.values(m).find(
    - Nosewheel steering: tiller and rudder-pedal angle limits.
    - Each type gets its real wheel and bogie positions, and bogies tilt on lift-off and touchdown.
    - Make the visible gear compress to match the physics.
-5. **Wing physics:**
+5. **Wing physics:** PARTLY DONE 2026-11-28: spanwise strip stall (6 strips/wing, washout, roll-rate + sideslip local alpha, root-first stall, autorotating wing drop) and Mach tuck above MMO, in `setupStrips` and the lift section of `js/sim/flightmodel.js`. Flaps/slats/spoilers/lift dump and ground effect already existed. Still to do: per-strip flap/slat spans, spoiler roll assist, take-off/landing distance references for more types in the harness.
    - Strip theory (lift computed in slices along the span) with wing twist (washout), so stalls start at the root and wings can drop.
    - Effects of each flap and slat setting, plus spoilers and speedbrakes (lift dump on landing).
    - Ground effect that grows as the wing nears the ground, so the plane floats in the flare.
@@ -136,11 +136,11 @@ To do, for every detailed model (and every new exterior from the list above):
 All four loaded, spawned on the runway and switched to the cockpit view with **no JavaScript crashes**.
 The test had no Cesium token, so the Google 3D scenery was not tested. Fix these:
 
-1. **FIXED (main.js):** a plan with no saved livery now picks the type's own livery. Still to do:
+1. **FIXED:** default livery (earlier) and the A350 wingtips (2026-11-28: smooth curved tips instead of 737-style winglets). Original report:
    **Wrong default livery:** starting the A350-900 with no livery chosen gave it **Southwest colours**.
    It should fall back to the type's own first livery (or the house livery), never another airline's 737 scheme.
    Also check the A350 exterior: from the chase camera it looked short, with vertical blended winglets like a 737.
-2. **PARTLY FIXED:** the gear lever and gear lights are now hidden on fixed-gear types. Still to do:
+2. **FIXED 2026-11-28:** GA types now get a KAP140-style autopilot bar (HDG/NAV/ALT/VS/APR/AP, no A/T) and the GA fuel bars no longer overlap. Original report:
    **The C172 has airliner systems:**
    - It shows an airliner autopilot bar (A/T, FLCH, VNAV, LNAV, APP, CMD) and a **GEAR** panel with gear lights, though the 172 has fixed gear.
    - Show a GA autopilot instead (KAP140-style HDG/NAV/APR/ALT/VS, no autothrottle) and hide the gear panel on fixed-gear types: C172, PA-28, SR22, and check the PC-12.
@@ -149,7 +149,7 @@ The test had no Cesium token, so the Google 3D scenery was not tested. Fix these
    **Overlapping banners:** the "Parking brake set" toast sits on top of the key-help bar, and the help bar runs under the mini map at 1280×720.
    Move toasts below the help bar and let the help bar start right of the mini map (or wrap).
 4. **The C172 has no 3D cockpit:** cockpit view shows a window frame plus a 2D panel. It is covered by the cockpit list above.
-5. **Network calls (check on the live site):** locally, the browser blocks Overpass (OSM buildings) and the direct ADS-B calls (airplanes.live, adsb.lol, adsb.fi, OpenSky) because those sites don't allow other origins (CORS).
+5. **Checked 2026-11-28:** on Pages every ADS-B call goes through `/api/feed` (`main.js` sets the proxy unless on localhost); Overpass sends CORS headers itself and failures are caught silently; local CORS errors back off (60 s × failures, max 15 min); the local `config.js` 404 is expected (gitignored, but the deploy script uploads it). Original report: locally, the browser blocks Overpass (OSM buildings) and the direct ADS-B calls (airplanes.live, adsb.lol, adsb.fi, OpenSky) because those sites don't allow other origins (CORS).
    Make sure the game always goes through the `/api/feed` relay on Pages, and that buildings fail quietly.
    Add the Overpass host to the relay allow-list if needed.
    One request returns 404 (probably the missing `config.js` locally); confirm and silence it.
