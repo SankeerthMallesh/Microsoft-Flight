@@ -507,6 +507,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'a300-600f', maker: 'Airbus', name: 'A300-600F', family: 'A300', category: 'Cargo',
+    detailed: { glb: 'models/a300-600f.glb', meta: 'models/a300-600f.meta.json', credit: 'FlightGear Airbus A300-600F by Toryx, Airbus330, Pierre Duval and contributors (GPL v2) — modified' },
     cockpit: { glb: 'models/a300-600f-cockpit.glb', meta: 'models/a300-600f-cockpit.meta.json', credit: 'FlightGear Airbus A300-600 flight deck (GPL v2)' },
     length: 54.08, span: 44.84, height: 16.62, wingArea: 260, mtow: 170500, oew: 89000, fuel: 55000,
     engines: { count: 2, type: 'turbofan', thrust: 262, name: 'GE CF6-80C2' },

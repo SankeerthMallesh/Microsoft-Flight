@@ -49,6 +49,10 @@ window geometry is kept, so no window decal is used.
 Converted the same way (config `tools/livery-prep/fg/md-11f.json`); the fin is part of the FlightGear fuselage mesh, so faces above
 the tail-engine fairing are mapped as fin (`finSplit`, new in `bl_fg_airliner.py`).
 
+| `a300-600f.glb` | Airbus A300-600F for [FlightGear](https://www.flightgear.org/) (exterior, CF6 engines, landing gear), from the official FlightGear aircraft download mirror | Toryx, Airbus330, Pierre Duval and FlightGear contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (config `tools/livery-prep/fg/a300-600f.json`; no window decal on the freighter).
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |

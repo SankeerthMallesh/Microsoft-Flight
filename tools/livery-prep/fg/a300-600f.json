@@ -1,0 +1,25 @@
+{
+ "exterior": "Models/Fuselage.ac",
+ "extNames": "^Fuselage$",
+ "xcg": 22.0544,
+ "groundFG": -5.144,
+ "groundZ": -4.306,
+ "keep": "Models/(Fuselage|Tail|Wings|GE-CF6|Gears)\\.ac$",
+ "drop": ":(engine_GE_fan_[lr]_blur|NGlightsGlass)$",
+ "fuselage": ":(Fuselage|Fuselage2|Fuselage3)$",
+ "fin": ":(vstab|rudder)$",
+ "paintMats": ".",
+ "engine": ":engine_GE_[lr]$",
+ "glass": ":windscreen$",
+ "gear": {
+  "gearN": "Gears\\.ac:(NG.*)$",
+  "gearL": "Gears\\.ac:(GR[12]L|GLS[1-4]|TLA.*|TLB.*|WHL[12]|actuatorL[12]|LGOuterDoor)$",
+  "gearR": "Gears\\.ac:(GR[12]R|GRS[1-4]|TRA.*|TRB.*|WHR[12]|actuatorR[12]|RGOuterDoor)$"
+ },
+ "tires": {
+  "gearN": ":NGWH$",
+  "gearL": ":WHL[12]$",
+  "gearR": ":WHR[12]$"
+ },
+ "maxTex": 2048
+}
