@@ -136,6 +136,13 @@ Converted the same way; OpenSkies draws its live PFD and ND on the EADI/EHSI and
 Converted the same way; OpenSkies draws live airspeed, attitude, altimeter, HSI and vertical-speed gauges on the pilot's panel.
 The open model has the earlier analog PC-12 panel, not the NGX's glass deck (no open-licence NGX deck exists).
 
+| File | Original | Authors | License |
+| --- | --- | --- | --- |
+| `erj145-cockpit.glb` | Embraer ERJ-145 for [FlightGear](https://www.flightgear.org/) (flight deck, overhead, glareshield, pedestal, yokes, display units), from the official FlightGear aircraft download mirror | Emmanuel Baranger (3D, FDM) and FlightGear contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way; OpenSkies draws its live PFD, ND and EICAS on the five portrait display units. No open-licence E-Jet deck
+exists, so the E175, E190, E190-E2 and E195-E2 use this Embraer deck, repositioned to their noses.
+
 ### Shared flight decks for types with no open-licence deck of their own
 
 No GPL/CC deck exists for these types, so each reuses the closest open deck above, repositioned to its own nose and eye height:

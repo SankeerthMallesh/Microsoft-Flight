@@ -1,0 +1,12 @@
+{
+ "exterior": "Models/erj145.ac", "extNames": "^fuselage$",
+ "xcg": 15.1425, "groundFG": -3.376, "groundZ": -2.748,
+ "keep": "^Models/Interior/",
+ "dropNames": "vitre|[Gg]lass|reflect|halo|^hud|^HUD|^HDR|^lampe|projo",
+ "dropSrcNames": "mfd-pfd/(pfd|mfd|eicas)\\.ac:(?!(Bezel(\\.00\\d)?|MFD(\\.001)?|(PFD|MFD|EICAS)\\.back(\\.001)?)$)",
+ "darkScreens": true,
+ "decimateOver": 4000, "decimateMin": 0.2,
+ "screens": { "pfd": ["PFD.back"], "nd": ["MFD.back"], "eicas": ["EICAS.back"], "nd2": ["MFD.back.001"], "pfd2": ["PFD.back.001"] },
+ "screenCrop": { "pfd": [0, 1, 0.164, 1], "nd": [0, 1, 0.164, 1], "eicas": [0, 1, 0.21, 1], "nd2": [0, 1, 0.164, 1], "pfd2": [0, 1, 0.164, 1] },
+ "eyeFG": [-11.18815, -0.54056, -0.09532], "pitchDeg": -11
+}
