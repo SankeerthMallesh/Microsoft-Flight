@@ -386,7 +386,8 @@ export class FlightModel {
         T = Tdry + Math.max(0, Twet - Tdry) * e.ab;
         // TSFC ~0.75 lb/lbf/h dry, ~2 lb/lbf/h in full reheat
         e.ff = (Tdry * 2.1e-5 * (1 + 0.3 * M) + (T - Tdry) * 6.2e-5 + 0.06 * (atm.p / 101325)) * e.sfc;
-        const egtTarget = 400 + 450 * Math.pow(e.n1 / 100, 2.2) + 250 * e.ab + (atm.T - 288) * 0.9;
+        // afterburner fuel burns downstream of the turbine: it does not raise turbine exhaust temperature (EGT)
+        const egtTarget = 400 + 450 * Math.pow(e.n1 / 100, 2.2) + (atm.T - 288) * 0.9;
         e.egt += (egtTarget - e.egt) * Math.min(1, dt * 0.8);
       } else if (e.type === 'turbofan') {
         // high-bypass lapse: ~0.8 of static at rotation, ~0.2 at FL350 / M0.78 (max cruise)
