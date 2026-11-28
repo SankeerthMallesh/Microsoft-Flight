@@ -627,6 +627,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'pa28', maker: 'Piper', name: 'PA-28-181 Archer', family: 'Cherokee', category: 'General aviation',
+    cockpit: { glb: 'models/pa28-cockpit.glb', meta: 'models/pa28-cockpit.meta.json', credit: 'FlightGear Piper PA-28 Cherokee cockpit (GPL v2)' },
     length: 7.25, span: 10.67, height: 2.22, wingArea: 15.8, mtow: 1157, oew: 690, fuel: 140,
     engines: { count: 1, type: 'piston', power: 134, name: 'Lycoming O-360-A4M (180 hp)', propD: 1.93, blades: 2 },
     perf: { mmo: 0.25, vmo: 154, cruiseKtas: 128, ceiling: 13240, range: 1185, seats: '4' },

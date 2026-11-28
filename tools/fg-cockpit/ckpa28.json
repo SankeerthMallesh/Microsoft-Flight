@@ -1,0 +1,11 @@
+{
+ "exterior": "Models/pa28.ac", "extNames": "^(fuselage|bol)$",
+ "xcg": 2.6827, "groundFG": -1.398, "groundZ": -0.95,
+ "keep": "^Models/Interior/",
+ "keepNames": "^(fuselage|ailes|ailes2|porteG|voletD|voletG|aileronD|aileronG|bol)$",
+ "dropNames": "vitre|[Gg]lass|reflect|halo|^hud|^HUD|^HDR|^vitres$|^lampe|projo",
+ "dropSrcNames": "Instruments/(ai|alt|asi|hdg|turn|vsi)/[a-z]+\\.ac:(?!(face\\.00[13]|face\\.01[23]|roll|HDGgauge|fond\\.0(01|02|04|27|28))$)",
+ "darkScreens": true,
+ "screens": { "asi": ["face.003"], "ai": ["roll"], "alt": ["face.001"], "tc": ["face.012"], "hi": ["HDGgauge"], "vsi": ["face.013"] },
+ "eyeFG": [-1.29123, -0.24073, 0.27526], "pitchDeg": -8
+}

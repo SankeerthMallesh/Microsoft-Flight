@@ -111,6 +111,12 @@ Converted the same way. OpenSkies draws its live six-pack (airspeed, attitude, a
 onto the six gauge faces. Used for the Cessna 172S (no open-licence 172 cockpit is on the FlightGear aircraft mirror; the 182S has
 the same Cessna single-engine panel layout), moved 0.37 m forward and 0.12 m down for the 172's shorter nose and lower cabin.
 
+| File | Original | Authors | License |
+| --- | --- | --- | --- |
+| `pa28-cockpit.glb` | Piper PA-28 "Cherokee" for [FlightGear](https://www.flightgear.org/) (cabin interior, panel, gauges, radios, plus the cabin shell and wings seen from the seat), from the official FlightGear aircraft download mirror | Emmanuel Baranger (3D, FDM), 5H1N0B1 (systems), VonS (FDM) | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way; OpenSkies draws its live six-pack onto the six flight-instrument faces.
+
 ### Shared flight decks for types with no open-licence deck of their own
 
 No GPL/CC deck exists for these types, so each reuses the closest open deck above, repositioned to its own nose and eye height:

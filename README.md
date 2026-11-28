@@ -130,6 +130,7 @@ js/cockpit/instruments.js  PFD / ND / EICAS
 - The 3D A300-600 flight deck comes from the [FlightGear](https://www.flightgear.org/) Airbus A300-600 (Pierre Duval, Toryx, Airbus330), GPL v2.
 - The 3D Dash 8 Q400 flight deck comes from the [FlightGear](https://www.flightgear.org/) Bombardier QSeries (MaverickAlex, Florian K, Benedikt Wolf, Joshua Davidson), GPL v2 or later.
 - The 3D Cessna cockpit (used for the 172S) comes from the [FlightGear](https://www.flightgear.org/) Cessna 182S (Heiko Schulz, Gilberto Agostinho, Benedikt Hallinger and contributors), GPL v2.
+- The 3D PA-28 cockpit comes from the [FlightGear](https://www.flightgear.org/) Piper PA-28 Cherokee (Emmanuel Baranger, 5H1N0B1, VonS), GPL v2.
 - The 3D ATR 72/42 flight deck comes from the [FlightGear](https://www.flightgear.org/) ATR 72-500 (Ryan Miller and contributors), GPL v2.
 - The F-15C Eagle (exterior and 3D cockpit) comes from the [FlightGear](https://www.flightgear.org/) F-15 (3D model by Enrique Laso; systems, cockpit and FDM by Richard Harrison and contributors), GPL v2.
 - The F-16C Fighting Falcon (exterior and 3D cockpit) comes from the [FlightGear](https://www.flightgear.org/) F-16 (Erik Hofman; Martin "Pegasus" Schmitt and Prohm "Rama" Snitwong cockpit; Nikolai V. Chr. "Leto"; J Maverick 16; Pensacola liveries and contributors), GPL v2.
