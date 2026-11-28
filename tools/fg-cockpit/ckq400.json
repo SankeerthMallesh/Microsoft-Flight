@@ -1,0 +1,11 @@
+{
+ "exterior": "Models/q400.ac", "extNames": "^fuselage$",
+ "xcg": 14.0118, "groundFG": -0.012, "groundZ": -2.345,
+ "keep": "^Models/Cockpit/(?!.*(-200\\.ac|/123/|Instruments/(EADI|EHSI|ASI|ALT|RMI|VSI)/|MainPanel/engine_instruments/))",
+ "dropNames": "avail_screen|test_screen|screen\\.(ED|ND|SYS|sys_data)$|[Gg]lass|reflect|halo|_lit$|\\.light(\\.\\d+)?$|^hud|^HUD",
+ "darkScreens": true,
+ "decimateOver": 3000, "decimateMin": 0.25,
+ "screens": { "pfd": ["du1.screen"], "nd": ["du2.screen.PFD"], "eicas": ["du3.screen"], "nd2": ["du4.screen.PFD"], "pfd2": ["du5.screen"], "isis": ["IESI.screen"] },
+ "screenCrop": { "pfd": [0, 1, 0.25, 1], "nd": [0, 1, 0.25, 1], "eicas": [0, 1, 0.25, 1], "nd2": [0, 1, 0.25, 1], "pfd2": [0, 1, 0.25, 1] },
+ "eyeFG": [-11.4083, -0.44, 2.682], "pitchDeg": -12
+}

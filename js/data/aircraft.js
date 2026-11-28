@@ -411,6 +411,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'dash8-400', maker: 'De Havilland Canada', name: 'Dash 8-400', family: 'Dash 8', category: 'Turboprop',
+    cockpit: { glb: 'models/dash8-400-cockpit.glb', meta: 'models/dash8-400-cockpit.meta.json', credit: 'FlightGear Dash 8 Q400 flight deck (GPL v2)' },
     length: 32.81, span: 28.42, height: 8.34, wingArea: 63.08, mtow: 29574, oew: 17185, fuel: 5320,
     engines: { count: 2, type: 'turboprop', power: 3781, name: 'P&W Canada PW150A', propD: 4.11, blades: 6 },
     perf: { mmo: 0.6, vmo: 286, cruiseKtas: 360, ceiling: 27000, range: 2040, seats: '78–90' },

@@ -96,6 +96,13 @@ Converted the same way (dense parts decimated); OpenSkies draws its live PFD, ND
 Converted the same way; FlightGear's EADI/EHSI page objects were removed so OpenSkies' live PFD and ND sit on the EFIS tubes and its
 engine display on the ECAM screen. The eye was raised above FlightGear's freighter view to clear the glareshield.
 
+| File | Original | Authors | License |
+| --- | --- | --- | --- |
+| `dash8-400-cockpit.glb` | Bombardier QSeries (Dash 8 Q400) for [FlightGear](https://www.flightgear.org/) (flight deck, overhead, glareshield, pedestal, side and circuit-breaker panels, display units), from the official FlightGear aircraft download mirror | MaverickAlex (original Dash 8), Florian K (cockpit and exterior 3D), Benedikt Wolf (D-ECHO; systems, instruments, 3D), Joshua Davidson (Octal450; FDM) | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) or later |
+
+Converted the same way; the Q100–Q300 instruments and variant panels were left out, so the five Q400 display units carry
+OpenSkies' live PFD, ND and engine display (top square of each portrait display) and the standby display.
+
 ### Shared flight decks for types with no open-licence deck of their own
 
 No GPL/CC deck exists for these types, so each reuses the closest open deck above, repositioned to its own nose and eye height:
