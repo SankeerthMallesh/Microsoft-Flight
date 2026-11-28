@@ -21,7 +21,7 @@
   "gearR": ":(wlg|blg)\\.r[fr]$"
  },
  "decal": {
-  "tex": "/tmp/claude-0/-home-user-Microsoft-Flight/f6973abe-636d-50c9-ae1f-049b1d95449c/scratchpad/fg/747-8i/747-8i/Models/freighter.png",
+  "tex": "<FlightGear 747-8i.zip>/747-8i/Models/freighter.png",
   "mats": "^M_747_400_l",
   "objects": ":fuselage$"
  },
