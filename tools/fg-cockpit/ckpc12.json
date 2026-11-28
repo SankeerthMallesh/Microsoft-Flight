@@ -1,0 +1,11 @@
+{
+ "exterior": "Models/pc12.ac", "extNames": "^(fuselage|bol)$",
+ "xcg": 5.3705, "groundFG": -2.113, "groundZ": -1.375,
+ "keep": "^Models/Interior/",
+ "keepNames": "^(fuselage|ailes|ailes2|ailes3|porteG|porteD|voletD|voletG|aileronD|aileronG|bol|baie)$",
+ "dropNames": "vitre|[Gg]lass|reflect|halo|^hud|^HUD|^HDR|^lampe|projo",
+ "darkScreens": true,
+ "decimateOver": 4000, "decimateMin": 0.25,
+ "screens": { "asi": ["face.003"], "ai": ["KI256.fond"], "alt": ["face"], "hi": ["face.014"], "vsi": ["VSI.face"] },
+ "eyeFG": [-3.34398, -0.32962, 0.33115], "pitchDeg": -8
+}

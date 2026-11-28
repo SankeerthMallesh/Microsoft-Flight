@@ -129,6 +129,13 @@ Converted the same way; OpenSkies draws its live PFD and moving map onto the two
 
 Converted the same way; OpenSkies draws its live PFD and ND on the EADI/EHSI and live airspeed and turn coordinator gauges.
 
+| File | Original | Authors | License |
+| --- | --- | --- | --- |
+| `pc12-cockpit.glb` | Pilatus PC-12 for [FlightGear](https://www.flightgear.org/) (cockpit interior, panel, gauges, radios, plus the cabin shell and wings), from the official FlightGear aircraft download mirror | Emmanuel Baranger (3D, FDM) and FlightGear contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way; OpenSkies draws live airspeed, attitude, altimeter, HSI and vertical-speed gauges on the pilot's panel.
+The open model has the earlier analog PC-12 panel, not the NGX's glass deck (no open-licence NGX deck exists).
+
 ### Shared flight decks for types with no open-licence deck of their own
 
 No GPL/CC deck exists for these types, so each reuses the closest open deck above, repositioned to its own nose and eye height:
