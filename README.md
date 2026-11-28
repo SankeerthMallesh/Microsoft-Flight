@@ -137,6 +137,7 @@ js/cockpit/instruments.js  PFD / ND / EICAS
 - The 3D Embraer flight deck (used for the E175, E190, E190-E2 and E195-E2) comes from the [FlightGear](https://www.flightgear.org/) Embraer ERJ-145 (Emmanuel Baranger and contributors), GPL v2.
 - The 3D business-jet flight deck (used for the G650ER, Global 7500 and Citation CJ4) comes from the [FlightGear](https://www.flightgear.org/) Pilatus PC-24 (Emmanuel Baranger and contributors), GPL v2.
 - The detailed Boeing 757-200 exterior comes from the [FlightGear](https://www.flightgear.org/) 757-200 (Liam Gathercole, Skyop, Isaias Prestes, Juuso Tapaninen, John Williams, evaair214 and contributors), GPL v2, converted so every livery paints on it.
+- The detailed 777-200ER and 777F exteriors come from the [FlightGear](https://www.flightgear.org/) Boeing 777 Series (Syd Adams and contributors), GPL v2.
 - The 3D ATR 72/42 flight deck comes from the [FlightGear](https://www.flightgear.org/) ATR 72-500 (Ryan Miller and contributors), GPL v2.
 - The F-15C Eagle (exterior and 3D cockpit) comes from the [FlightGear](https://www.flightgear.org/) F-15 (3D model by Enrique Laso; systems, cockpit and FDM by Richard Harrison and contributors), GPL v2.
 - The F-16C Fighting Falcon (exterior and 3D cockpit) comes from the [FlightGear](https://www.flightgear.org/) F-16 (Erik Hofman; Martin "Pegasus" Schmitt and Prohm "Rama" Snitwong cockpit; Nikolai V. Chr. "Leto"; J Maverick 16; Pensacola liveries and contributors), GPL v2.
