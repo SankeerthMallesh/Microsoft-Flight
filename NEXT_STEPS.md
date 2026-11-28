@@ -46,10 +46,13 @@ If the user hands you a zip of the game, it should match the GitHub `main` branc
 
 ## Status at handoff (59 aircraft types)
 
-**No 3D cockpit yet (28):**
-a220-300, a330-200, a330-300, a330-900, a340-600, a350-900, a350-1000, a300-600f,
-b717-200, b757-200, b767-300er, b767-400er, md-11f,
-e175, e190, e190-e2, e195-e2, dash8-400, c919, ssj100, g650, global7500, cj4, kingair350, pc12, sr22, pa28, c172
+**3D cockpits: DONE for all 59 types** (session of 2026-11-28, every one checked in game with key `1`).
+New FlightGear decks: 757-200 (also 767-300ER), 717, MD-11, A300-600, Dash 8 Q400, C182S (used for C172), PA-28, SR22T,
+King Air, PC-12, ERJ-145 (used for the four E-Jets), PC-24 (used for G650/Global 7500/CJ4).
+Shared decks for types with no open deck: A380 deck → A220, C919, A350-900/1000; A320 deck → SSJ100, A330s, A340-600; 777 deck → 767-400ER.
+Steam-gauge decks get live round gauges: map `asi`, `ai`, `alt`, `tc`, `hi`, `vsi` in the cockpit config `screens` (see `ckc182.json`);
+`js/main.js` crops each gauge from the live six-pack onto the face.
+Cross-size deck offsets: `scratchpad xofs` rule = put the eye ~2.6 m (narrow-body) / 3.3 m (wide-body) behind the nose at (procedural eye height − 0.3 m).
 
 **No detailed exterior yet (about 49):**
 a220-300, a319neo, a321neo, a330-200, a330-300, a330-900, a340-600, a350-900, a350-1000, a380-800, a300-600f,
@@ -66,12 +69,9 @@ node -e "import('./js/data/aircraft.js').then(m=>{const L=Object.values(m).find(
 
 ## Order of work
 
-1. ~~Quick cockpit wins~~ **DONE (commit 54a1576, not yet screenshot-checked in game):** A320 deck → a319neo, a321neo; 737 deck → b737-700, b737-900er, max7, max9, max10. 777 deck already covers 777-200ER, 777F, 777-9.
-   Offset rule for a shared deck: `offset = [xcg(type) − xcg(base), 0, groundZ(type) − groundZ(base)]` from `buildAircraft(ac).physics` (reproduces the 777-200ER and MAX 8 offsets exactly).
-   **First job next session:** run the game (key `1`) for these seven and screenshot each cockpit.
-2. **New cockpits:**
-   - FlightGear: A330/A340, A350, 757/767, MD-11, E-Jets, Dash 8 Q400, Cessna 172, Piper PA-28, SR22, King Air, PC-12, CJ4, business jets.
-   - A220, C919 and SSJ100 have no FlightGear deck: use the closest modern glass deck with a credit note.
+1. ~~Quick cockpit wins~~ DONE and screenshot-checked.
+   Offset rule for a shared deck: `offset = [xcg(type) − xcg(base), 0, groundZ(type) − groundZ(base)]` from `buildAircraft(ac).physics`.
+2. ~~New cockpits~~ DONE (see status above). Known gaps: the C172 uses the 182S cabin; the PC-12 deck is the older analog panel (not NGX).
 3. **Exteriors, family by family:** 787 → 747 → A320 family → A350 → A330/A340 → 757/767 → E-Jets/CRJ/ATR/Dash 8 → bizjets → GA.
 4. **Landing gear physics** (`js/sim/flightmodel.js`, ground contact). Design worked out last session (not yet written):
    - Contact points in `phys.gear` are the *static* wheel bottoms. Fully extended gear hangs `ext = dt0 + xs` lower.
