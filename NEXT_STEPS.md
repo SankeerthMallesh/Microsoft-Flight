@@ -76,7 +76,14 @@ node -e "import('./js/data/aircraft.js').then(m=>{const L=Object.values(m).find(
    - Ground effect that grows as the wing nears the ground, so the plane floats in the flare.
    - Mach effects: buffet and tuck.
    - Validate against real takeoff and landing distances in `tools/fdm-harness.mjs` (add references there if missing).
-6. When finished, update the README credits and give the user the deploy script below.
+6. **Graphics + FPS (user wants Unreal/MSFS-like realism without crashing the PC):**
+   - Profile first: `js/world.js` `adaptQuality`.
+   - Improve realism: lighting, atmosphere, volumetric-looking clouds, water, night lights, PBR materials on aircraft.
+   - Hold a steady 60 fps on mid-range GPUs.
+   - Safety already in place: 60 fps cap (`viewer.targetFrameRate`) and a scenery cache scaled to `navigator.deviceMemory`.
+   - Add a WebGL context-lost handler that drops quality and recovers instead of freezing.
+   - Never lower the resolution floor below 1.0.
+7. When finished, update the README credits and give the user the deploy script below.
 
 ## Deploy script for the user (keep it unchanged)
 
