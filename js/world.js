@@ -32,6 +32,8 @@ export class World {
       contextOptions: { webgl: { powerPreference: 'high-performance', preserveDrawingBuffer: !!settings.preserveBuffer } },
     });
     this.viewer = viewer;
+    // cap at 60 fps: high-refresh monitors otherwise run the GPU flat out (heat, fan noise, driver resets)
+    viewer.targetFrameRate = 60;
     const scene = viewer.scene;
     scene.globe.enableLighting = true;
     scene.globe.depthTestAgainstTerrain = true;
@@ -102,13 +104,16 @@ export class World {
         // stayed soft even after the camera had settled. Keep a tighter LOD target and let
         // the adaptive controller below trade detail only when the frame budget is exceeded.
         const q = this.settings.quality || 'medium';
+        const ram = navigator.deviceMemory || 8; // GB, Chrome/Edge report up to 8
+        const memScale = ram <= 2 ? 0.35 : ram <= 4 ? 0.55 : 1;
         const sse = { high: 3.5, medium: 5.5, low: 9 }[q] ?? 5.5;
         this.baseSSE = sse;
         this._adaptiveSSELimit = sse + (q === 'low' ? 8 : 7); // room to trade distant tile detail instead of pixels
         const ts = await Cesium.createGooglePhotorealistic3DTileset({ onlyUsingWithGoogleGeocoder: true }, {
           maximumScreenSpaceError: sse,
-          cacheBytes: ({ high: 1024, medium: 768, low: 512 }[q] ?? 768) * 1024 * 1024,
-          maximumCacheOverflowBytes: ({ high: 512, medium: 384, low: 256 }[q] ?? 384) * 1024 * 1024,
+          // scale the scenery cache to the machine's RAM so low-memory PCs never run out and crash the tab
+          cacheBytes: Math.round(({ high: 1024, medium: 768, low: 512 }[q] ?? 768) * memScale) * 1024 * 1024,
+          maximumCacheOverflowBytes: Math.round(({ high: 512, medium: 384, low: 256 }[q] ?? 384) * memScale) * 1024 * 1024,
           preloadFlightDestinations: true,
           // Flight views move continuously. Do not defer requested tiles just because the camera is moving,
           // and do not intentionally soften the edge of the screen where distant skylines often sit.
