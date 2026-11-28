@@ -37,9 +37,9 @@ If the user hands you a zip of the game, it should match the GitHub `main` branc
 
 ## Status at handoff (59 aircraft types)
 
-**No 3D cockpit yet (35):**
-a220-300, a319neo, a321neo, a330-200, a330-300, a330-900, a340-600, a350-900, a350-1000, a300-600f,
-b737-700, b737-900er, b737-max7, b737-max9, b737-max10, b717-200, b757-200, b767-300er, b767-400er, md-11f,
+**No 3D cockpit yet (28):**
+a220-300, a330-200, a330-300, a330-900, a340-600, a350-900, a350-1000, a300-600f,
+b717-200, b757-200, b767-300er, b767-400er, md-11f,
 e175, e190, e190-e2, e195-e2, dash8-400, c919, ssj100, g650, global7500, cj4, kingair350, pc12, sr22, pa28, c172
 
 **No detailed exterior yet (about 49):**
@@ -57,13 +57,23 @@ node -e "import('./js/data/aircraft.js').then(m=>{const L=Object.values(m).find(
 
 ## Order of work
 
-1. **Quick cockpit wins** (reuse existing decks): A320 deck → a319neo, a321neo; 737 deck → b737-700, b737-900er, max7, max9, max10.
-   Check that the 777 deck covers 777-200ER, 777F and 777-9 (it already covers 777F).
+1. ~~Quick cockpit wins~~ **DONE (commit 54a1576, not yet screenshot-checked in game):** A320 deck → a319neo, a321neo; 737 deck → b737-700, b737-900er, max7, max9, max10. 777 deck already covers 777-200ER, 777F, 777-9.
+   Offset rule for a shared deck: `offset = [xcg(type) − xcg(base), 0, groundZ(type) − groundZ(base)]` from `buildAircraft(ac).physics` (reproduces the 777-200ER and MAX 8 offsets exactly).
+   **First job next session:** run the game (key `1`) for these seven and screenshot each cockpit.
 2. **New cockpits:**
    - FlightGear: A330/A340, A350, 757/767, MD-11, E-Jets, Dash 8 Q400, Cessna 172, Piper PA-28, SR22, King Air, PC-12, CJ4, business jets.
    - A220, C919 and SSJ100 have no FlightGear deck: use the closest modern glass deck with a credit note.
 3. **Exteriors, family by family:** 787 → 747 → A320 family → A350 → A330/A340 → 757/767 → E-Jets/CRJ/ATR/Dash 8 → bizjets → GA.
-4. **Landing gear physics** (`js/sim/flightmodel.js`, ground contact):
+4. **Landing gear physics** (`js/sim/flightmodel.js`, ground contact). Design worked out last session (not yet written):
+   - Contact points in `phys.gear` are the *static* wheel bottoms. Fully extended gear hangs `ext = dt0 + xs` lower.
+   - Deflection `d = pen + ext`. Tyre only below `dt0` (0.03 m, GA 0.02): `F = Fpre·d/dt0`. Strut beyond: `x = d − dt0`, air spring `F = Fpre·(L/(L−x))^1.3`, `Fpre = 0.3·Fst`, `xs = 0.603·L`, stroke `S = 0.9·L` then bump stop `+20·Fst·(x−S)`.
+   - `Fst` = gear's geometric static share (from nose/main x about the CG, model x = 0) × design weight `(oew + mtow)/2` × g, so the aircraft sits exactly at the builder pose.
+   - Stroke: GA 0.15, mains `clamp(0.3 + mtow/1e6·0.4, 0.3, 0.55)`, nose 0.75 × main, fighters 0.3 (F/A-18 0.45). Static stiffness ≈ today's (~7–8 Fst/m), so the harness should stay close.
+   - Damping: linear ζ 0.5 compression / 1.2 rebound on local stiffness and `share·mass`, plus orifice `0.6·Fst/9 · v|v|` in compression.
+   - Tyres: lateral Pacejka `sin(1.4·atan(B·α))`, `B = 2.08/αpeak` (6° airliner, 8° GA); below 2 m/s keep today's linear velocity clamp; friction circle `√(1 − (Fl/μpFn)²)` (min 0.3).
+   - Brakes: airliners/fighters anti-skid `μ = min(0.5·br, 0.9·μp)`; GA no anti-skid, capacity `0.36·br`, locks if > μp → sliding `0.75·μp`, lateral × 0.25. μp dry 0.6, wet 0.3 × (1 − 0.25·clamp((gs−40)/100)) × hydroplane `1 − 0.55·smoothstep((gs − 0.85Vp)/(0.3Vp))`, `Vp = 9√psi` (200 airliner, 35 GA, 300 fighter).
+   - Steering: pedals ±7° (A320 6°, GA 10°), tiller 70° tapering with speed (GA castering 30° below 15 kt, fighters 45°). `main.js` already feeds yaw+roll into the tiller below 40 kt.
+   - Visual compression: translate each leg node in `animateParts` (`js/world.js`) by `ext − d`, clamped to [−0.15, +0.12] m (nose→'nose', mainL→'left', mainR→'right', body gear → average of mains). Fixed-gear legs are part of the body: no visual.
    - Oleo struts: a spring-damper with preload and stroke, separate compression and rebound damping, and a bump stop.
    - Tyres: side grip that falls off as the tyre slides (a slip-angle curve), plus rolling resistance.
    - Wheels can lock under braking or hydroplane on wet runways (wet only).
