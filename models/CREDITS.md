@@ -44,6 +44,11 @@ Converted the same way (configs `tools/livery-prep/fg/a319neo.json`, `a321neo.js
 and −2.13 m behind the wing) for the A319neo and stretched (+4.27 m / +2.67 m, the real A321 plugs) for the A321neo. The model's own
 window geometry is kept, so no window decal is used.
 
+| `md-11f.glb` | McDonnell Douglas MD-11F (GE) for [FlightGear](https://www.flightgear.org/) (exterior, landing gear incl. centre gear), from the official FlightGear aircraft download mirror | Josh Davidson (Octal450), Semir Gebran (CaptB), John Williams (tikibar), Jormapaappa1235 (3D, textures) | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (config `tools/livery-prep/fg/md-11f.json`); the fin is part of the FlightGear fuselage mesh, so faces above
+the tail-engine fairing are mapped as fin (`finSplit`, new in `bl_fg_airliner.py`).
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |

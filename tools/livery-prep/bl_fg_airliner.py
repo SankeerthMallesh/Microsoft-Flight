@@ -222,9 +222,19 @@ if dec:
 
 # ---------------------------------------------------------------- livery UVs
 F = lay['fin']
-fpts = np.array([[xcg - v.co.x, v.co.y, v.co.z] for o in fin for v in o.data.vertices]) if fin else None
-if fin:
-    fz0 = cfg.get('finRootZ', fpts[:, 2].min()); fz1 = fpts[:, 2].max(); fh = fz1 - fz0
+# optional `finSplit` {"z": model z, "xn": distance from the nose}: fuselage faces above z and aft of xn are fin
+# (models whose fin is part of the fuselage mesh, e.g. the MD-11)
+fsp = cfg.get('finSplit')
+def in_fin(c): return fsp is not None and c.z > fsp['z'] and xcg - c.x > fsp['xn']
+fl = [[xcg - v.co.x, v.co.y, v.co.z] for o in fin for v in o.data.vertices]
+if fsp:
+    for o in fus:
+        for p in o.data.polygons:
+            if in_fin(p.center): fl += [[xcg - o.data.vertices[i].co.x, o.data.vertices[i].co.y, o.data.vertices[i].co.z] for i in p.vertices]
+fpts = np.array(fl) if fl else None
+if fpts is not None:
+    fin = fin or [None]
+    fz0 = cfg.get('finRootZ', fsp['z'] if fsp else fpts[:, 2].min()); fz1 = fpts[:, 2].max(); fh = fz1 - fz0
     hs, les, tes = [], [], []
     for h0 in np.linspace(0.1, 0.92, 10):
         sel = fpts[np.abs((fpts[:, 2] - fz0) / fh - h0) < 0.05]
@@ -253,7 +263,7 @@ def uv_fin(p, side):
     return u, v
 paint_mats = re.compile(cfg.get('paintMats', '.'))
 nf = 0
-for o in fus + fin:
+for o in fus + [o for o in fin if o is not None]:
     kind = 'fin' if o in fin_set else 'fus'
     mats = [m.name if m else '' for m in o.data.materials]
     o.data.materials.append(liv); li = len(o.data.materials) - 1
@@ -263,8 +273,9 @@ for o in fus + fin:
         if f.material_index < len(mats) and not paint_mats.search(mats[f.material_index]): continue
         f.material_index = li; nf += 1
         c = f.calc_center_median(); side = 1 if c.y >= 0 else -1
+        fk = kind == 'fin' or (kind == 'fus' and in_fin(c))
         for lp in f.loops:
-            u, v = (uv_fin if kind == 'fin' else uv_fus)(lp.vert.co, side)
+            u, v = (uv_fin if fk else uv_fus)(lp.vert.co, side)
             lp[uvl].uv = (max(0.001, min(0.999, u)), 1 - max(0.001, min(0.999, v)))
     bm.to_mesh(o.data); bm.free()
 print('livery faces', nf)

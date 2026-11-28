@@ -371,6 +371,7 @@ export const AIRCRAFT = [
   // ------------------------------------------------------------- McDONNELL
   {
     id: 'md-11f', maker: 'McDonnell Douglas', name: 'MD-11F', family: 'MD-11', category: 'Cargo',
+    detailed: { glb: 'models/md-11f.glb', meta: 'models/md-11f.meta.json', credit: 'FlightGear McDonnell Douglas MD-11F by Josh Davidson, Semir Gebran, John Williams, Jormapaappa1235 and contributors (GPL v2) — modified' },
     cockpit: { glb: 'models/md-11f-cockpit.glb', meta: 'models/md-11f-cockpit.meta.json', credit: 'FlightGear McDonnell Douglas MD-11 flight deck (GPL v2)' },
     length: 61.6, span: 51.97, height: 17.6, wingArea: 338.9, mtow: 286000, oew: 128000, fuel: 117000,
     engines: { count: 3, type: 'turbofan', thrust: 274, name: 'GE CF6-80C2 / PW4462' },

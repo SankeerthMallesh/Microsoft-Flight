@@ -1,0 +1,34 @@
+{
+ "exterior": "Models/MD-11F-GE.ac",
+ "extNames": "^(fuselage|fuselage\\.cone)$",
+ "xcg": 24.2935,
+ "groundFG": -5.39,
+ "groundZ": -4.61,
+ "keep": "Models/MD-11F-GE\\.ac$",
+ "drop": ":(.*_fast|wiper\\..*)$",
+ "fuselage": ":(fuselage|fuselage\\.cone|fuselage\\.cone_2|cargo\\.door|[lr]door\\.\\d|cargo\\d)$",
+ "fin": ":(rudder\\.[lu]|rudder_trailing\\.[lu])$",
+ "finSplit": {
+  "z": 6.78,
+  "xn": 48.5
+ },
+ "paintMats": "^Material\\.003",
+ "engine": ":(engines(\\.00[1-6])?|left\\.reverser|right\\.reverser.*|center\\.reverser.*|Intakes|engines_2_duct\\.x)$",
+ "glass": ":(Windshield|ldglight\\.(left|right)\\.glass|wing\\.glass\\.(left|right))$",
+ "gear": {
+  "gearN": ":(front\\.strut\\..*|nose\\..*|tyres|lgdoor\\.(left|right)\\.front\\.2)$",
+  "gearL": ":(left\\.(arm\\d|scissor\\..*|strut\\..*|main\\.door)|tyres\\.left\\..*|central\\.(strut|scissor)\\..*|tyres\\.central)$",
+  "gearR": ":(right\\.(arm\\d|scissor\\..*|strut\\..*|main\\.door)|tyres\\.right\\..*)$"
+ },
+ "tires": {
+  "gearN": ":tyres$",
+  "gearL": ":tyres\\.left\\.(front|back)$",
+  "gearR": ":tyres\\.right\\.(front|back)$"
+ },
+ "decal": {
+  "tex": "<FlightGear MD-11.zip>/MD-11/Models/MD-11F.png",
+  "mats": "^Material\\.003",
+  "objects": ":fuselage$"
+ },
+ "maxTex": 2048
+}
