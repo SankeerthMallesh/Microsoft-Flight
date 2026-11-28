@@ -70,6 +70,20 @@ Converted the same way; OpenSkies draws its live PFD, ND, EICAS and standby onto
 Converted the same way. The -500's analog engine gauges were replaced by a centre display unit (as on the -600) carrying OpenSkies'
 live engine display; the live PFD and ND sit on the EADI/EHSI tubes. The ATR 42-600 reuses this flight deck.
 
+| File | Original | Authors | License |
+| --- | --- | --- | --- |
+| `b757-200-cockpit.glb` | Boeing 757-200 for [FlightGear](https://www.flightgear.org/) (flight deck, overhead, glareshield, MCP, pedestal, yokes, CDUs and standby instruments), from the official FlightGear aircraft download mirror | Liam Gathercole, Skyop, Isaias Prestes (original model); Juuso Tapaninen (exterior and cockpit rework); John Williams (tikibar); Jaap Keuter and other FlightGear contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way; FlightGear's EADI/EHSI/EICAS page objects were removed so OpenSkies' live PFD, ND and EICAS sit on the
+display tubes. The 767-300ER reuses this flight deck (the 757 and 767 share a common flight deck and type rating).
+
+### Shared flight decks for types with no open-licence deck of their own
+
+No GPL/CC deck exists for these types, so each reuses the closest open deck above, repositioned to its own nose and eye height:
+A220-300, C919 and A350-900/1000 use the A380 deck (sidestick glass decks; the A350 deck is derived from the A380's); SSJ100,
+A330-200/300/900 and A340-600 use the A320-family deck (the FlightGear A340-600 deck is only a 39-object placeholder, and the
+A330/A340 share the A320's layout); the 767-400ER uses the 777 deck (it has 777-style LCDs).
+
 ## Military jets
 
 | File | Original model | Author | License |
