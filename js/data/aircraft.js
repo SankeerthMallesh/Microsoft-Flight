@@ -334,6 +334,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'b787-8', maker: 'Boeing', name: '787-8 Dreamliner', family: '787', category: 'Wide-body',
+    detailed: { glb: 'models/b787-8.glb', meta: 'models/b787-8.meta.json', credit: 'FlightGear Boeing 787-8 Dreamliner by Joshua W, Omega95, Redneck and contributors (GPL v2) — modified' },
     cockpit: { glb: 'models/b787-9-cockpit.glb', meta: 'models/b787-9-cockpit.meta.json', offset: [-2.7596, 0, 0], credit: 'FlightGear Boeing 787-8 flight deck (GPL v2), adapted for the 787-8' },
     length: 56.72, span: 60.12, height: 16.92, wingArea: 377, mtow: 227930, oew: 119950, fuel: 101000,
     engines: { count: 2, type: 'turbofan', thrust: 280, name: 'GEnx-1B / Trent 1000' },
@@ -344,6 +345,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'b787-9', maker: 'Boeing', name: '787-9 Dreamliner', family: '787', category: 'Wide-body',
+    detailed: { glb: 'models/b787-9.glb', meta: 'models/b787-9.meta.json', credit: 'FlightGear Boeing 787-8 Dreamliner by Joshua W, Omega95, Redneck and contributors (GPL v2) — modified, stretched to the 787-9' },
     cockpit: { glb: 'models/b787-9-cockpit.glb', meta: 'models/b787-9-cockpit.meta.json', credit: 'FlightGear Boeing 787-8 flight deck (GPL v2)' },
     length: 62.81, span: 60.12, height: 17.02, wingArea: 377, mtow: 254011, oew: 128850, fuel: 101500,
     engines: { count: 2, type: 'turbofan', thrust: 320, name: 'GEnx-1B / Trent 1000' },
@@ -354,6 +356,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'b787-10', maker: 'Boeing', name: '787-10 Dreamliner', family: '787', category: 'Wide-body',
+    detailed: { glb: 'models/b787-10.glb', meta: 'models/b787-10.meta.json', credit: 'FlightGear Boeing 787-8 Dreamliner by Joshua W, Omega95, Redneck and contributors (GPL v2) — modified, stretched to the 787-10' },
     cockpit: { glb: 'models/b787-9-cockpit.glb', meta: 'models/b787-9-cockpit.meta.json', offset: [2.652, 0, 0], credit: 'FlightGear Boeing 787-8 flight deck (GPL v2), adapted for the 787-10' },
     length: 68.28, span: 60.12, height: 17.02, wingArea: 377, mtow: 254011, oew: 135500, fuel: 101500,
     engines: { count: 2, type: 'turbofan', thrust: 340, name: 'GEnx-1B / Trent 1000' },

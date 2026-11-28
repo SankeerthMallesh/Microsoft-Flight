@@ -27,6 +27,12 @@ and the gear grouped into nose/left/right nodes with measured wheel contacts.
 Converted the same way (configs `tools/livery-prep/fg/b777-200er.json`, `b777f.json`); the base textures had their airline paint
 painted out so only windows, doors and markings remain as the decal (the freighter has no window decal).
 
+| `b787-8.glb`, `b787-9.glb`, `b787-10.glb` | Boeing 787-8 Dreamliner for [FlightGear](https://www.flightgear.org/) (exterior), from the official FlightGear aircraft download mirror | Joshua W (original model), Omega95, Redneck, Jentron, Hooray, Thomas Albrecht and other FlightGear contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (configs `tools/livery-prep/fg/b787-*.json`); the Boeing house colours were painted out of the base texture
+(windows and doors kept as the decal). The 787-9 and 787-10 are the 787-8 model with fuselage plugs ahead of and behind the wing
+(+6.1 m and +11.6 m), matching their real lengths.
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |

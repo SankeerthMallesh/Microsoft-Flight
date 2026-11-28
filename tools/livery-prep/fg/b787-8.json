@@ -1,0 +1,32 @@
+{
+ "exterior": "Models/787-8.ac",
+ "extNames": "^fuselage\\.001$",
+ "groundFG": -4.1555,
+ "groundZ": -4.4499,
+ "keep": "Models/787-8\\.ac$",
+ "drop": ":(lbeacon.*|ubeacon.*|.*light.*|lights\\..*|tlight.*|logolts|winglts|.*navlite|.*landlt.*|lltcover.*|.*turnoff.*|lhlight|rhlight|nwlightedfuse|cargo_inside)$",
+ "fuselage": ":(fuselage\\.00[12]|bodyfairing)$",
+ "fin": ":(fin|rudder)$",
+ "paintMats": "^skin\\.001_tex",
+ "engine": ":(no[12]enge|lhreverser|rhreverser|lreverse|rreverse)$",
+ "gear": {
+  "gearN": ":(NGear|NGearStrut|NoseWheel|lhnosedoor|rhnosedoor)$",
+  "gearL": ":(LeftGear.*|LeftWheel.*|leftgear\\..*|RGear\\.001|Mesh\\.00[12]|lhobdoor)$",
+  "gearR": ":(RightGear.*|RightWheel.*|rightgear\\..*|RGear|Mesh\\.(328|395)|rhobdoor)$"
+ },
+ "tires": {
+  "gearN": ":NoseWheel$",
+  "gearL": ":LeftWheel(Front|Back)$",
+  "gearR": ":RightWheel(Front|Back)$"
+ },
+ "baseTex": {
+  "BOE": "b787-white.png"
+ },
+ "decal": {
+  "tex": "b787-white.png",
+  "mats": "^skin\\.001_tex",
+  "objects": ":fuselage\\.001$"
+ },
+ "maxTex": 2048,
+ "xcg": 23.8663
+}
