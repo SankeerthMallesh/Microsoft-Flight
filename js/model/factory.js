@@ -41,6 +41,15 @@ function detailedPhysics(phys, meta) {
   if (tail && p.tailAngle) tail.z = gz + Math.tan(p.tailAngle * Math.PI / 180) * (mx - tail.x);
   // optional animated control surfaces / thrust-vectoring nozzles exported with the model (hinge lines in model space)
   p.anim = { surfaces: meta.surfaces || [], gear: ['gearN', 'gearL', 'gearR'].filter((k) => c[k]).map((k) => ({ node: k, kind: 'hide', pivot: c[k] })) };
+  // propeller hubs measured on the detailed model: the procedural (spinning) propellers are placed there
+  if (meta.props) {
+    p.engines = p.engines.map((e) => {
+      if (e.type !== 'prop') return e;
+      const h = meta.props.reduce((best, q) => (Math.abs(q[1] - e.y) < Math.abs(best[1] - e.y) ? q : best), meta.props[0]);
+      return { ...e, x: h[0], y: h[1], z: h[2] };
+    });
+    p.detailedProps = true;
+  }
   p.detailed = true;
   return p;
 }
@@ -59,6 +68,10 @@ export async function getAircraftGLB(acId, liveryId) {
       const { bytes } = await paintLivery(geo.layout, livery, { detailed: true });
       const physics = detailedPhysics(geo.physics, raw.meta);
       const gearNodes = physics.procGear ? geo.nodes.filter((n) => /^gear/.test(n.name)) : [];
+      if (physics.detailedProps) {
+        const names = new Set(physics.engines.filter((e) => e.type === 'prop').map((e) => e.node));
+        gearNodes.push(...geo.nodes.filter((n) => names.has(n.name)));
+      }
       const glb = patchDetailedGLB(raw.glb, bytes, { engine: livery.engine || '#d9dce0', wing: livery.wing || '#c3c8cf' }, gearNodes);
       out = { glb, layout: geo.layout, physics, detailed: true, credit: ac0.detailed.credit };
     } catch (e) { console.warn('Detailed model unavailable, using procedural model:', e); }

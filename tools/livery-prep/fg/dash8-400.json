@@ -1,0 +1,26 @@
+{
+ "exterior": "Models/q400.ac",
+ "extNames": "^fuselage$",
+ "xcg": 14.0118,
+ "groundFG": -0.012,
+ "groundZ": -2.345,
+ "keep": "Models/q400\\.ac$",
+ "drop": ":(fuselage\\.int|propdisc[LR])$",
+ "props": ":prop[LR]$",
+ "fuselage": ":(fuselage|door(C|F|LH|RF|RH))$",
+ "fin": ":(vstab|vstab2|rudder)$",
+ "paintMats": ".",
+ "engine": ":Engines$",
+ "glass": ":(Windows|Windows\\.001)$",
+ "gear": {
+  "gearN": ":(gearF|WheelN|GeardoorNH[LR])$",
+  "gearL": ":(gearL[12]|WheelL|GeardoorLH[LR])$",
+  "gearR": ":(gearR[12]|WheelR|GeardoorRH[LR])$"
+ },
+ "tires": {
+  "gearN": ":WheelN$",
+  "gearL": ":WheelL$",
+  "gearR": ":WheelR$"
+ },
+ "maxTex": 2048
+}

@@ -47,6 +47,18 @@ for cut, dL in cfg.get('plugs', []):
             if xcg - v.co.x > cut: v.co.x -= dL
         o.data.update()
 print('nose FG', noseFG, 'objects', len(objs))
+# optional `props`: regex of propeller objects. Their hub centres (bbox centres, model space) go into meta.props and
+# the objects are removed: the game spins its own procedural propellers at those hubs (static FG blades would freeze)
+prop_hubs = []
+if cfg.get('props'):
+    prx = re.compile(cfg['props'])
+    for o in [o for o in objs if prx.search(full(o))]:
+        vs = [v.co for v in o.data.vertices]
+        prop_hubs.append([(min(v[k] for v in vs) + max(v[k] for v in vs)) / 2 for k in range(3)])
+        bpy.data.objects.remove(o, do_unlink=True)
+    objs = [o for o in bpy.data.objects if o.type == 'MESH']
+    prop_hubs.sort(key=lambda h: -h[1])
+    print('prop hubs', prop_hubs)
 
 L = lay['length']
 match = lambda k: [o for o in objs if re.search(cfg[k], full(o))] if cfg.get(k) else []
@@ -326,6 +338,7 @@ for im in bpy.data.images:
 allp = [v.co for o in bpy.data.objects if o.type == 'MESH' for v in o.data.vertices]
 bbox = [[min(p[k] for p in allp) for k in range(3)], [max(p[k] for p in allp) for k in range(3)]]
 meta = {'bbox': bbox, 'contacts': contacts, 'faces': sum(len(o.data.polygons) for o in bpy.data.objects if o.type == 'MESH')}
+if prop_hubs: meta['props'] = prop_hubs
 json.dump(meta, open(out.replace('.glb', '.meta.json'), 'w'), indent=1)
 print('META', json.dumps(meta))
 bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=False, export_apply=True, export_image_format='AUTO')

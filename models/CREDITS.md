@@ -57,6 +57,11 @@ Converted the same way (config `tools/livery-prep/fg/a300-600f.json`; no window 
 
 Converted the same way (config `tools/livery-prep/fg/b717-200.json`; the model's own window geometry is kept).
 
+| `dash8-400.glb` | Bombardier QSeries (Dash 8 Q400) for [FlightGear](https://www.flightgear.org/) (exterior, nacelles, landing gear), from the official FlightGear aircraft download mirror | MaverickAlex, Florian K (3D), Benedikt Wolf (D-ECHO), Joshua Davidson (Octal450) | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) or later |
+
+Converted the same way (config `tools/livery-prep/fg/dash8-400.json`); the FlightGear propeller blades are replaced by OpenSkies'
+spinning propellers at the measured hubs (`props`, new in `bl_fg_airliner.py`).
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |
