@@ -165,7 +165,7 @@ kbd { background: #222a33; border: 1px solid #3a4652; border-radius: 5px; paddin
 @keyframes spin { to { transform: rotate(360deg); } }
 .bar { height: 4px; background: rgba(255, 255, 255, 0.1); border-radius: 4px; overflow: hidden; margin-top: 12px; }
 .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.3s; }
-#toasts { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
+#toasts { position: fixed; top: 104px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
 .toast { background: rgba(10, 14, 20, 0.85); border: 1px solid var(--line); padding: 8px 16px; border-radius: 99px; font-size: 0.92rem; font-weight: 600; animation: fadein 0.2s; }
 .toast.warn { color: var(--warn); } .toast.bad { color: var(--bad); } .toast.good { color: var(--good); }
 @keyframes fadein { from { opacity: 0; transform: translateY(-6px); } }

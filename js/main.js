@@ -40,6 +40,10 @@ window.addEventListener('pointerdown', startMusicOnGesture); window.addEventList
 const fileToken = (window.OPENSKIES_CONFIG && String(window.OPENSKIES_CONFIG.ionToken || '').trim()) || '';
 if (fileToken && !settings.ionToken) settings.ionToken = fileToken;
 const plan = Object.assign({ acId: 'b737-800', liveryId: 'southwest', airport: 'KDAL', runway: null, start: 'runway', hour: 11, weather: 'scattered', windDir: 270, windSpd: 8, turb: 0.3, fuel: 40, payload: 60, dest: null, destRwy: '' }, store.get('plan', {}));
+// a saved plan without a livery must not inherit the default Southwest scheme on another type
+if (!store.get('plan', {}).liveryId && !liveriesFor(plan.acId).some((l) => l.id === plan.liveryId)) {
+  const lvs = liveriesFor(plan.acId); plan.liveryId = (lvs.find((l) => l.id !== 'plain-white') || lvs[0] || { id: 'plain-white' }).id;
+}
 const app = { screen: 'menu', history: [], world: null, hangar: null, fm: null, ap: null, rwy: null, paused: false, flying: false, view: 'chase', panel: true, ndRange: 20, nearby: [], lastNear: 0 };
 const wxSys = new LiveWeather();
 window.__wx = wxSys; // console debugging
@@ -120,6 +124,10 @@ function startFacts() {
   $('loading').classList.add('cinematic');
   const ac = getAircraft(plan.acId), lv = getLivery(plan.liveryId), ap = getAirport(plan.airport);
   $('ldFlight').innerHTML = `<b>${ac.maker} ${ac.name}</b> · ${lv.name}<br>${ap ? ap.i + ' · ' + ap.n : ''}${plan.dest ? ' → ' + plan.dest : ''}`;
+  // fixed-gear types (C172, PA-28, SR22...) have no gear lever or gear lights
+  const fixedGear = !!(ac.geo && ac.geo.fixedGear);
+  for (const id of ['gearLever']) $(id).style.display = fixedGear ? 'none' : '';
+  const gl = document.querySelector('.side-controls .lights'); if (gl) gl.style.display = fixedGear ? 'none' : '';
   nextFact(); factTimer = setInterval(nextFact, 9000);
 }
 function stopFacts() {

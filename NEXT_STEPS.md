@@ -117,14 +117,17 @@ To do, for every detailed model (and every new exterior from the list above):
 All four loaded, spawned on the runway and switched to the cockpit view with **no JavaScript crashes**.
 The test had no Cesium token, so the Google 3D scenery was not tested. Fix these:
 
-1. **Wrong default livery:** starting the A350-900 with no livery chosen gave it **Southwest colours**.
+1. **FIXED (main.js):** a plan with no saved livery now picks the type's own livery. Still to do:
+   **Wrong default livery:** starting the A350-900 with no livery chosen gave it **Southwest colours**.
    It should fall back to the type's own first livery (or the house livery), never another airline's 737 scheme.
    Also check the A350 exterior: from the chase camera it looked short, with vertical blended winglets like a 737.
-2. **The C172 has airliner systems:**
+2. **PARTLY FIXED:** the gear lever and gear lights are now hidden on fixed-gear types. Still to do:
+   **The C172 has airliner systems:**
    - It shows an airliner autopilot bar (A/T, FLCH, VNAV, LNAV, APP, CMD) and a **GEAR** panel with gear lights, though the 172 has fixed gear.
    - Show a GA autopilot instead (KAP140-style HDG/NAV/APR/ALT/VS, no autothrottle) and hide the gear panel on fixed-gear types: C172, PA-28, SR22, and check the PC-12.
    - In the C172 engine panel the two "FUEL x gal" labels overlap.
-3. **Overlapping banners:** the "Parking brake set" toast sits on top of the key-help bar, and the help bar runs under the mini map at 1280×720.
+3. **PARTLY FIXED:** toasts were moved below the help bar (top: 104px in `css/style.css`). Still to do:
+   **Overlapping banners:** the "Parking brake set" toast sits on top of the key-help bar, and the help bar runs under the mini map at 1280×720.
    Move toasts below the help bar and let the help bar start right of the mini map (or wrap).
 4. **The C172 has no 3D cockpit:** cockpit view shows a window frame plus a 2D panel. It is covered by the cockpit list above.
 5. **Network calls (check on the live site):** locally, the browser blocks Overpass (OSM buildings) and the direct ADS-B calls (airplanes.live, adsb.lol, adsb.fi, OpenSky) because those sites don't allow other origins (CORS).
