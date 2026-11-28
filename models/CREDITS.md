@@ -67,6 +67,10 @@ spinning propellers at the measured hubs (`props`, new in `bl_fg_airliner.py`).
 Converted the same way (configs `tools/livery-prep/fg/atr72-600.json`, `atr42-600.json`), with OpenSkies' spinning propellers at the
 measured hubs. The ATR 42 is the ATR 72 fuselage shortened by 4.5 m (it keeps the ATR 72's 27 m wing; the real ATR 42 spans 24.6 m).
 
+| `crj700.glb`, `crj900.glb` | CRJ700 family for [FlightGear](https://www.flightgear.org/) (CRJ700 and CRJ900 exteriors, engines, landing gear), from the official FlightGear aircraft download mirror | Ryan "Skyop" Miller, Henning S., D-JSB, Daniel M. and other FlightGear contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (configs `tools/livery-prep/fg/crj700.json`, `crj900.json`; decal from the package's blank paint texture).
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |

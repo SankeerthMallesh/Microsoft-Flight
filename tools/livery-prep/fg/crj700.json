@@ -1,0 +1,30 @@
+{
+ "exterior": "Models/CRJ700.ac",
+ "extNames": "^Fuselage\\.001$",
+ "xcg": 16.4254,
+ "groundFG": -3.8103,
+ "groundZ": -1.945,
+ "keep": "Models/CRJ(700|900)(-engine|-maingear|-nosegear)?\\.ac$",
+ "drop": ":(.*Int|Stairs|StairHandles|CargoRoom|RAT|RATBlades|Blades(\\.001)?|Interior.*|LandingLts)$",
+ "fuselage": ":(Fuselage\\.001|Belly\\.001|LeftDoor|RightDoor|CargoDoor(Aft|Ctr)|APUDoor|PwrHatch)$",
+ "fin": ":(Vstab\\.001|Rudder)$",
+ "paintMats": "^Material",
+ "engine": ":(Nacelle(\\.001)?|NacelleRear(\\.001)?|Reverser(\\.001)?|ReverserRear(\\.001)?)$",
+ "glass": ":(Windows|CockpitWindows|LandingLtLens)$",
+ "gear": {
+  "gearN": "nosegear\\.ac:",
+  "gearL": "(maingear\\.ac:LG.*|:GearLDoor1)$",
+  "gearR": "(maingear\\.ac:RG.*|:GearRDoor1)$"
+ },
+ "tires": {
+  "gearN": ":NGTires$",
+  "gearL": ":LGTires$",
+  "gearR": ":RGTires$"
+ },
+ "decal": {
+  "tex": "<FlightGear CRJ700-family.zip>/CRJ700-family/Models/CRJ700-Blank.png",
+  "mats": "^Material",
+  "objects": ":Fuselage\\.001$"
+ },
+ "maxTex": 2048
+}
