@@ -105,6 +105,7 @@ export const AIRCRAFT = [
   // ---------------------------------------------------------------- AIRBUS
   {
     id: 'a220-300', maker: 'Airbus', name: 'A220-300', family: 'A220', category: 'Narrow-body',
+    cockpit: { glb: 'models/a380-800-cockpit.glb', meta: 'models/a380-800-cockpit.meta.json', offset: [-13.448, 0, -0.389], credit: 'FlightGear Airbus A380 flight deck (GPL v2), used as the closest sidestick glass deck for the A220 (no open-licence A220 deck exists)' },
     length: 38.7, span: 35.1, height: 11.5, wingArea: 112.3, mtow: 70900, oew: 37080, fuel: 17250,
     engines: { count: 2, type: 'turbofan', thrust: 103.6, name: 'P&W PW1500G' },
     perf: { mmo: 0.82, vmo: 330, cruiseMach: 0.78, ceiling: 41000, range: 6700, seats: '130–160' },
@@ -172,6 +173,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'a350-900', maker: 'Airbus', name: 'A350-900', family: 'A350', category: 'Wide-body',
+    cockpit: { glb: 'models/a380-800-cockpit.glb', meta: 'models/a380-800-cockpit.meta.json', offset: [-1.599, 0, 0.189], credit: 'FlightGear Airbus A380 flight deck (GPL v2), used as the closest match for the A350 (the A350 deck is derived from the A380; no open-licence A350 deck exists)' },
     length: 66.8, span: 64.75, height: 17.05, wingArea: 442, mtow: 283000, oew: 142400, fuel: 110500,
     engines: { count: 2, type: 'turbofan', thrust: 374, name: 'RR Trent XWB-84' },
     perf: { mmo: 0.89, vmo: 340, cruiseMach: 0.85, ceiling: 43100, range: 15372, seats: '300–350' },
@@ -181,6 +183,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'a350-1000', maker: 'Airbus', name: 'A350-1000', family: 'A350', category: 'Wide-body',
+    cockpit: { glb: 'models/a380-800-cockpit.glb', meta: 'models/a380-800-cockpit.meta.json', offset: [1.802, 0, 0.189], credit: 'FlightGear Airbus A380 flight deck (GPL v2), used as the closest match for the A350 (the A350 deck is derived from the A380; no open-licence A350 deck exists)' },
     length: 73.79, span: 64.75, height: 17.08, wingArea: 464.3, mtow: 319000, oew: 155000, fuel: 124700,
     engines: { count: 2, type: 'turbofan', thrust: 431, name: 'RR Trent XWB-97' },
     perf: { mmo: 0.89, vmo: 340, cruiseMach: 0.85, ceiling: 41450, range: 16100, seats: '350–410' },
@@ -422,6 +425,7 @@ export const AIRCRAFT = [
   // ----------------------------------------------------------- OTHER JETS
   {
     id: 'c919', maker: 'COMAC', name: 'C919', family: 'C919', category: 'Narrow-body',
+    cockpit: { glb: 'models/a380-800-cockpit.glb', meta: 'models/a380-800-cockpit.meta.json', offset: [-13.584, 0, -0.323], credit: 'FlightGear Airbus A380 flight deck (GPL v2), used as the closest sidestick glass deck for the C919 (no open-licence C919 deck exists)' },
     length: 38.9, span: 35.8, height: 11.95, wingArea: 129.15, mtow: 72500, oew: 42100, fuel: 19500,
     engines: { count: 2, type: 'turbofan', thrust: 129.7, name: 'CFM LEAP-1C' },
     perf: { mmo: 0.82, vmo: 340, cruiseMach: 0.785, ceiling: 39800, range: 5555, seats: '158–192' },
@@ -431,6 +435,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'ssj100', maker: 'Sukhoi', name: 'Superjet 100', family: 'SSJ', category: 'Regional jet',
+    cockpit: { glb: 'models/a320neo-cockpit.glb', meta: 'models/a320neo-cockpit.meta.json', offset: [-2.885, 0, -0.186], credit: 'FlightGear A320-family flight deck (GPL v2), used as the closest sidestick deck for the Superjet 100 (no open-licence SSJ100 deck exists)' },
     length: 29.94, span: 27.8, height: 10.28, wingArea: 83.8, mtow: 45880, oew: 24250, fuel: 12690,
     engines: { count: 2, type: 'turbofan', thrust: 77.8, name: 'PowerJet SaM146' },
     perf: { mmo: 0.81, vmo: 320, cruiseMach: 0.78, ceiling: 40000, range: 3048, seats: '87–108' },
