@@ -314,7 +314,9 @@ export class FlightModel {
       const phi = clamp(euler.roll, fz ? -1.45 : -1.2, fz ? 1.45 : 1.2);
       const qd = (thDot + this.w[2] * Math.sin(phi)) / Math.cos(phi);
       const kq = this.isGA ? 4 : 2.5;
-      const cmOther = d.Cma * (s.alpha - d.a0) + d.Cmq * s.qh + d.Cmflap * this.flap;
+      // engine thrust lines off the CG (e.g. afterburning fighters) pitch the nose: the law trims that out too
+      let mT = 0; if (fz) for (const e of this.engines) mT += e.pos[2] * (e.thrust || 0);
+      const cmOther = d.Cma * (s.alpha - d.a0) + d.Cmq * s.qh + d.Cmflap * this.flap + mT / (qS * this.c);
       const cmReq = (this.Iyy * kq * (qd - this.w[1])) / (qS * this.c) - cmOther;
       de = clamp(cmReq / d.Cmde, -1, 1);
       // --- roll
