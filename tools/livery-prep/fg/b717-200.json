@@ -1,0 +1,25 @@
+{
+ "exterior": "Models/717-200.ac",
+ "extNames": "^Fuselage$",
+ "xcg": 18.5621,
+ "groundFG": -4.41,
+ "groundZ": -2.47,
+ "keep": "Models/717-200\\.ac$",
+ "drop": ":(GearLDoorInt|GearRDoorInt)$",
+ "fuselage": ":(Fuselage|Belly|Belly_0)$",
+ "fin": ":(Vstab|Rudder)$",
+ "paintMats": ".",
+ "engine": ":(TurbofanL|TurbofanR|Reverser(Down|Up)[LR])$",
+ "glass": ":(WindowsCockpit)$",
+ "gear": {
+  "gearN": ":(GearN(StrutHi|StrutLo|Tires)|LGNDoorAft[LR])$",
+  "gearL": ":(GearL(ScissorHi|ScissorLo|StrutHi|StrutLo|Tires|Door))$",
+  "gearR": ":(GearR(ScissorHi|ScissorLo|StrutHi|StrutLo|Tires|Door))$"
+ },
+ "tires": {
+  "gearN": ":GearNTires$",
+  "gearL": ":GearLTires$",
+  "gearR": ":GearRTires$"
+ },
+ "maxTex": 2048
+}

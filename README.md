@@ -143,6 +143,7 @@ js/cockpit/instruments.js  PFD / ND / EICAS
 - The detailed A319neo and A321neo exteriors are the [FlightGear](https://www.flightgear.org/) A320-family A320neo (Josh Davidson, Jonathan Redpath, merspieler, Matthew Maring, Semir Gebran and contributors), GPL v2, shortened/stretched with fuselage plugs.
 - The detailed MD-11F exterior comes from the [FlightGear](https://www.flightgear.org/) MD-11 (Josh Davidson, Semir Gebran, John Williams, Jormapaappa1235), GPL v2.
 - The detailed A300-600F exterior comes from the [FlightGear](https://www.flightgear.org/) Airbus A300-600 (Toryx, Airbus330, Pierre Duval), GPL v2.
+- The detailed 717-200 exterior comes from the [FlightGear](https://www.flightgear.org/) Boeing 717-200 (Gary Neely and Ryan "Skyop" Miller), GPL v2.
 - The 3D ATR 72/42 flight deck comes from the [FlightGear](https://www.flightgear.org/) ATR 72-500 (Ryan Miller and contributors), GPL v2.
 - The F-15C Eagle (exterior and 3D cockpit) comes from the [FlightGear](https://www.flightgear.org/) F-15 (3D model by Enrique Laso; systems, cockpit and FDM by Richard Harrison and contributors), GPL v2.
 - The F-16C Fighting Falcon (exterior and 3D cockpit) comes from the [FlightGear](https://www.flightgear.org/) F-16 (Erik Hofman; Martin "Pegasus" Schmitt and Prohm "Rama" Snitwong cockpit; Nikolai V. Chr. "Leto"; J Maverick 16; Pensacola liveries and contributors), GPL v2.

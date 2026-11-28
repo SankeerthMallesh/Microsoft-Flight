@@ -569,6 +569,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'b717-200', maker: 'Boeing', name: '717-200', family: '717', category: 'Narrow-body',
+    detailed: { glb: 'models/b717-200.glb', meta: 'models/b717-200.meta.json', credit: 'FlightGear Boeing 717-200 by Gary Neely and Ryan "Skyop" Miller (GPL v2) — modified' },
     cockpit: { glb: 'models/b717-200-cockpit.glb', meta: 'models/b717-200-cockpit.meta.json', credit: 'FlightGear Boeing 717-200 flight deck (GPL v2)' },
     length: 37.81, span: 28.47, height: 8.92, wingArea: 92.97, mtow: 54885, oew: 31071, fuel: 11200,
     engines: { count: 2, type: 'turbofan', thrust: 82.3, name: 'RR BR715' },

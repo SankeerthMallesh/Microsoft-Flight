@@ -53,6 +53,10 @@ the tail-engine fairing are mapped as fin (`finSplit`, new in `bl_fg_airliner.py
 
 Converted the same way (config `tools/livery-prep/fg/a300-600f.json`; no window decal on the freighter).
 
+| `b717-200.glb` | Boeing 717-200 for [FlightGear](https://www.flightgear.org/) (exterior, BR715 engines, landing gear), from the official FlightGear aircraft download mirror | Gary Neely (3D) and Ryan "Skyop" Miller (3D, FDM, systems) | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (config `tools/livery-prep/fg/b717-200.json`; the model's own window geometry is kept).
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |
