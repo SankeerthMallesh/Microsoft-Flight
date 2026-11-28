@@ -618,6 +618,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'sr22', maker: 'Cirrus', name: 'SR22T G7', family: 'SR22', category: 'General aviation',
+    cockpit: { glb: 'models/sr22-cockpit.glb', meta: 'models/sr22-cockpit.meta.json', credit: 'FlightGear Cirrus SR22T cockpit (GPL v2)' },
     length: 7.92, span: 11.68, height: 2.71, wingArea: 13.5, mtow: 1633, oew: 1070, fuel: 240,
     engines: { count: 1, type: 'piston', power: 235, name: 'Continental TSIO-550-K (315 hp)', propD: 1.98, blades: 3 },
     perf: { mmo: 0.32, vmo: 205, cruiseKtas: 213, ceiling: 25000, range: 1880, seats: '4–5' },

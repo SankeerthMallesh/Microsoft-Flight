@@ -1,0 +1,12 @@
+{
+ "exterior": "Models/SR22T.ac", "extNames": "^(fuselage|spinner)$",
+ "xcg": 2.9678, "groundFG": -1.364, "groundZ": -1.05,
+ "keep": "^Models/Interior/(?!.*Pilot)",
+ "keepNames": "^(fuselage|wings|doorL|doorR|flapL|flapR|aileronL|aileronR)$",
+ "dropNames": "[Gg]lass|^window|reflect|halo|^hud|^HUD|_lit$|vitre",
+ "darkScreens": true,
+ "decimateOver": 4000, "decimateMin": 0.25,
+ "screens": { "pfd": ["G3X.screen"], "nd": ["Screen1.001"], "isis": ["ai.screen"] },
+ "screenCrop": { "pfd": [0.12, 0.88, 0, 1], "nd": [0.12, 0.88, 0, 1] },
+ "eyeFG": [-1.35, -0.28, 0.505], "pitchDeg": -8
+}

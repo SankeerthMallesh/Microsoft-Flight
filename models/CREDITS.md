@@ -117,6 +117,12 @@ the same Cessna single-engine panel layout), moved 0.37 m forward and 0.12 m dow
 
 Converted the same way; OpenSkies draws its live six-pack onto the six flight-instrument faces.
 
+| File | Original | Authors | License |
+| --- | --- | --- | --- |
+| `sr22-cockpit.glb` | Cirrus SR22T for [FlightGear](https://www.flightgear.org/) (cabin interior, Perspective panel, standby, plus the cabin shell, doors and wings), from the official FlightGear aircraft download mirror | Benedikt Wolf (D-ECHO) | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way; OpenSkies draws its live PFD and moving map onto the two Perspective displays and the standby on the MD302.
+
 ### Shared flight decks for types with no open-licence deck of their own
 
 No GPL/CC deck exists for these types, so each reuses the closest open deck above, repositioned to its own nose and eye height:
