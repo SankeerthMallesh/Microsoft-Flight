@@ -34,6 +34,22 @@ export class World {
     this.viewer = viewer;
     // cap at 60 fps: high-refresh monitors otherwise run the GPU flat out (heat, fan noise, driver resets)
     viewer.targetFrameRate = 60;
+    // if the GPU driver resets (overheating / out of video memory) Cesium cannot recover the WebGL context:
+    // step quality down one level and reload instead of leaving a frozen black screen
+    viewer.canvas.addEventListener('webglcontextlost', (ev) => {
+      ev.preventDefault();
+      try {
+        const k = 'openskies.settings', st = JSON.parse(localStorage.getItem(k) || '{}');
+        st.quality = { high: 'medium', medium: 'low' }[st.quality || 'medium'] || 'low';
+        st.autoQuality = true;
+        localStorage.setItem(k, JSON.stringify(st));
+      } catch { /* storage blocked: reload anyway */ }
+      const d = document.createElement('div');
+      d.textContent = 'Graphics driver reset. Reloading at lower quality to protect your computer.';
+      d.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000c;color:#fff;font:600 20px system-ui;z-index:99999';
+      document.body.appendChild(d);
+      setTimeout(() => location.reload(), 2500);
+    }, false);
     const scene = viewer.scene;
     scene.globe.enableLighting = true;
     scene.globe.depthTestAgainstTerrain = true;

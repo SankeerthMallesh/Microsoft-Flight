@@ -81,7 +81,7 @@ node -e "import('./js/data/aircraft.js').then(m=>{const L=Object.values(m).find(
    - Improve realism: lighting, atmosphere, volumetric-looking clouds, water, night lights, PBR materials on aircraft.
    - Hold a steady 60 fps on mid-range GPUs.
    - Safety already in place: 60 fps cap (`viewer.targetFrameRate`) and a scenery cache scaled to `navigator.deviceMemory`.
-   - Add a WebGL context-lost handler that drops quality and recovers instead of freezing.
+   - Done: WebGL context-lost handler steps quality down and reloads instead of freezing (`js/world.js`).
    - Never lower the resolution floor below 1.0.
 7. When finished, update the README credits and give the user the deploy script below.
 
