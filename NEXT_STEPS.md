@@ -85,6 +85,33 @@ node -e "import('./js/data/aircraft.js').then(m=>{const L=Object.values(m).find(
    - Never lower the resolution floor below 1.0.
 7. When finished, update the README credits and give the user the deploy script below.
 
+## Moving parts: wings, tail, gear must not look frozen (user request)
+
+Status at handoff:
+- Procedural models already animate ailerons, elevators, rudder, flaps, spoilers and gear retraction (`animateParts` in `js/world.js`).
+- Detailed models F-22A and F-35A have moving surfaces through `surfaces` in their `models/*.meta.json`.
+- **Frozen:** the detailed b737-800, b737-max8, a320neo, b777-300er, f14d, f15c, f16c and fa18ef GLBs have no `surfaces` and no gear animation.
+
+To do, for every detailed model (and every new exterior from the list above):
+1. In Blender, split each control surface into its own node: ailerons, elevators, rudder, flaps, slats, spoilers and speedbrakes.
+   Write node names plus hinge lines (`p0`, `p1` in model coordinates, x forward, y left, z up) into the meta `surfaces` array, the same format as `models/f22a.meta.json`.
+   `js/world.js` must read `meta.surfaces` for detailed models the way it does for the F-22.
+2. **Gear:**
+   - Separate nodes for each leg, door and bogie.
+   - Retract and extend in sequence: doors open, then the leg swings, then the doors close.
+   - Oleo compression driven by the physics strut length; wheels spin with ground speed; bogies tilt; the nosewheel steers.
+3. **F-14D:** wing sweep animation (20° to 68°, driven by Mach).
+   **F-15C:** the large dorsal speedbrake.
+   **Fighters:** nozzle area that opens in afterburner.
+4. **Wing flex:** the tips bend up with load factor (g) and bounce on touchdown and in turbulence.
+   Use a vertex shader or a bend-bone setup; around 2–3 % of the span at 1 g for airliners (787 more), and none for fighters.
+5. **Engines and props:**
+   - Fan and prop spin speed follows N1 or RPM (blur disc at high RPM).
+   - Reversers open on landing.
+6. **Surface deflections:** driven by `fm.surf` (de, da, dr), `fm.flap`, `fm.spoiler` and `fm.gearPos`.
+   Add rate limits, realistic maximum angles per type, and ground spoilers that deploy at touchdown.
+   They should also move during the pre-flight control check on the ground.
+
 ## Deploy script for the user (keep it unchanged)
 
 ```bash
