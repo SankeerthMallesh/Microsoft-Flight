@@ -38,6 +38,12 @@ Converted the same way (configs `tools/livery-prep/fg/b787-*.json`); the Boeing 
 Converted the same way (configs `tools/livery-prep/fg/b747-8i.json`, `b747-8f.json`; the decal base is the package's own plain
 `fuselage.png` / `freighter.png`, given here as a path inside the FlightGear zip). The four main gear legs are grouped into left/right.
 
+| `a319neo.glb`, `a321neo.glb` | Airbus A320-family for [FlightGear](https://www.flightgear.org/) (A320neo CFM LEAP exterior, sharklets, landing gear), from the official FlightGear aircraft download mirror | Josh Davidson (Octal450), Jonathan Redpath, merspieler, Matthew Maring, Thorsten Herrmann, Semir Gebran and contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (configs `tools/livery-prep/fg/a319neo.json`, `a321neo.json`): the A320neo fuselage is shortened (−1.6 m ahead of
+and −2.13 m behind the wing) for the A319neo and stretched (+4.27 m / +2.67 m, the real A321 plugs) for the A321neo. The model's own
+window geometry is kept, so no window decal is used.
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |

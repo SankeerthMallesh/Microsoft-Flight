@@ -1,0 +1,35 @@
+{
+ "exterior": "Models/Fuselages/A320neo/res/fuselage.ac",
+ "extNames": "^Fuselage\\.006$",
+ "groundFG": -2.838,
+ "keep": ".",
+ "drop": ":(.*int|CargoHold\\d|GearLDoor\\.axis)$",
+ "fuselage": "fuselage\\.ac:(Fuselage\\.006|Door[LR]\\d|Cargo\\d)$",
+ "fin": "vstab\\.ac:(Vstab|Rudder_[01])$",
+ "paintMats": ".",
+ "engine": "nacelle\\.cfmleapx\\.ac:(Nacelle(\\.001)?|Reverser(\\.001)?)$",
+ "glass": ":Windsheild$",
+ "gear": {
+  "gearN": "a320\\.nlg(\\.tires)?\\.ac:",
+  "gearL": "(a320\\.mlg\\.left\\.ac:|a320\\.mlg\\.tires\\.ac:(Tires|Bearing)\\.001$)",
+  "gearR": "(a320\\.mlg\\.right\\.ac:|a320\\.mlg\\.tires\\.ac:(Tires|Bearing)\\.002$)"
+ },
+ "tires": {
+  "gearN": "nlg\\.tires\\.ac:Tires$",
+  "gearL": "mlg\\.tires\\.ac:Tires\\.001$",
+  "gearR": "mlg\\.tires\\.ac:Tires\\.002$"
+ },
+ "maxTex": 2048,
+ "xcg": 13.1856,
+ "groundZ": -3.5008,
+ "plugs": [
+  [
+   11.5,
+   -1.6
+  ],
+  [
+   17.74,
+   -2.13
+  ]
+ ]
+}

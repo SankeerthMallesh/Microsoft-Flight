@@ -115,6 +115,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'a319neo', maker: 'Airbus', name: 'A319neo', family: 'A320', category: 'Narrow-body',
+    detailed: { glb: 'models/a319neo.glb', meta: 'models/a319neo.meta.json', credit: 'FlightGear A320-family (A320neo) by Josh Davidson, Jonathan Redpath, merspieler, Matthew Maring, Semir Gebran and contributors (GPL v2) — modified, shortened to the A319neo' },
     cockpit: { glb: 'models/a320neo-cockpit.glb', meta: 'models/a320neo-cockpit.meta.json', offset: [-1.961, 0, -0.016], credit: 'FlightGear A320-family flight deck (GPL v2), adapted for the A319neo' },
     length: 33.84, span: 35.8, height: 11.76, wingArea: 122.6, mtow: 75500, oew: 44500, fuel: 21400,
     engines: { count: 2, type: 'turbofan', thrust: 120.6, name: 'CFM LEAP-1A / PW1100G' },
@@ -136,6 +137,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'a321neo', maker: 'Airbus', name: 'A321neo', family: 'A320', category: 'Narrow-body',
+    detailed: { glb: 'models/a321neo.glb', meta: 'models/a321neo.meta.json', credit: 'FlightGear A320-family (A320neo) by Josh Davidson, Jonathan Redpath, merspieler, Matthew Maring, Semir Gebran and contributors (GPL v2) — modified, stretched to the A321neo' },
     cockpit: { glb: 'models/a320neo-cockpit.glb', meta: 'models/a320neo-cockpit.meta.json', offset: [3.34, 0, -0.016], credit: 'FlightGear A320-family flight deck (GPL v2), adapted for the A321neo' },
     length: 44.51, span: 35.8, height: 11.76, wingArea: 122.6, mtow: 97000, oew: 50100, fuel: 26300,
     engines: { count: 2, type: 'turbofan', thrust: 147, name: 'CFM LEAP-1A / PW1100G' },
