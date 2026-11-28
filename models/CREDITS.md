@@ -103,6 +103,14 @@ engine display on the ECAM screen. The eye was raised above FlightGear's freight
 Converted the same way; the Q100–Q300 instruments and variant panels were left out, so the five Q400 display units carry
 OpenSkies' live PFD, ND and engine display (top square of each portrait display) and the standby display.
 
+| File | Original | Authors | License |
+| --- | --- | --- | --- |
+| `c182s-cockpit.glb` | Cessna 182S for [FlightGear](https://www.flightgear.org/) (cabin interior, panel, avionics stack, gauges, yokes, seats, plus the cabin shell, wings and struts seen from the seat), from the official FlightGear aircraft download mirror | Heiko Schulz (HHS81; 3D model, textures), Gilberto Agostinho, Benedikt Hallinger, onox, Wayne Bragg, Ron Jensen, Daniel Dubreuil, Stuart Buchanan, David Megginson and contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way. OpenSkies draws its live six-pack (airspeed, attitude, altimeter, turn coordinator, heading, vertical speed)
+onto the six gauge faces. Used for the Cessna 172S (no open-licence 172 cockpit is on the FlightGear aircraft mirror; the 182S has
+the same Cessna single-engine panel layout), moved 0.37 m forward and 0.12 m down for the 172's shorter nose and lower cabin.
+
 ### Shared flight decks for types with no open-licence deck of their own
 
 No GPL/CC deck exists for these types, so each reuses the closest open deck above, repositioned to its own nose and eye height:

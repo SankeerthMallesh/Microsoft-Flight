@@ -21,7 +21,7 @@ import { Audio } from './audio.js';
 import { ATC } from './atc.js';
 import { drawPFD, drawND, drawEICAS } from './cockpit/instruments.js';
 import { drawHUD } from './cockpit/hud.js';
-import { panelStyleFor, drawAirbusPFD, drawECAM, drawSixPack, drawEngineStrip } from './cockpit/panels.js';
+import { panelStyleFor, drawAirbusPFD, drawECAM, drawSixPack, drawEngineStrip, sixPackLayout } from './cockpit/panels.js';
 import { D2R, R2D, KT, FT, NM, G0, clamp, isa, destination, eulerToQuat, wrap360, wrap180, distance, bearing } from './sim/math.js';
 
 const $ = (id) => document.getElementById(id);
@@ -852,7 +852,32 @@ function instrumentState() {
   };
 }
 // live displays projected onto the 3D cockpit's screens (CSS homography of the canvas onto the screen quad)
-const CK_SCREENS = [['pfd', drawPFD], ['nd', drawND], ['eicas', drawEICAS], ['pfd2', drawPFD], ['nd2', drawND], ['isis', drawPFD], ['hud', drawHUD]];
+// steam-gauge decks (GA): the live six-pack is drawn once per frame on a hidden canvas and each round gauge is
+// cropped (circular) onto the matching gauge face of the 3D panel
+const SIX_W = 480, SIX_H = 320;
+function sixPackFrame(s) {
+  let six = document.getElementById('ck3dSix');
+  if (!six) {
+    six = document.createElement('canvas'); six.id = 'ck3dSix'; six.dataset.dpr = '1.5';
+    Object.assign(six.style, { position: 'fixed', left: '-10000px', top: '0', width: SIX_W + 'px', height: SIX_H + 'px', visibility: 'hidden', pointerEvents: 'none' });
+    document.body.appendChild(six);
+  }
+  if (six._tick !== app.ckTick) { six._tick = app.ckTick; drawSixPack(six, s); }
+  return six;
+}
+const gauge = (k) => (c, s) => {
+  const six = sixPackFrame(s), L = sixPackLayout(SIX_W, SIX_H), [x, y] = L[k], r = L.r * 1.04, d = six.width / SIX_W;
+  const px = Math.round(CK_PX * 1.2);
+  if (c.width !== px) { c.width = px; c.height = px; }
+  const g = c.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, px, px);
+  g.save(); g.beginPath(); g.arc(px / 2, px / 2, px / 2, 0, Math.PI * 2); g.clip();
+  g.drawImage(six, (x - r) * d, (y - r) * d, 2 * r * d, 2 * r * d, 0, 0, px, px);
+  g.restore();
+};
+const GAUGES = ['asi', 'ai', 'alt', 'tc', 'hi', 'vsi'];
+const CK_SCREENS = [['pfd', drawPFD], ['nd', drawND], ['eicas', drawEICAS], ['pfd2', drawPFD], ['nd2', drawND], ['isis', drawPFD], ['hud', drawHUD],
+  ...GAUGES.map((k) => [k, gauge(k)])];
 const CK_PX = 320;
 function homography(q) {
   // maps unit square (0,0),(1,0),(1,1),(0,1) -> quad q (TL,TR,BR,BL)
@@ -876,7 +901,7 @@ function drawCockpit3D(s) {
     // first officer's side and standby refresh at half rate (they are usually off to the side)
     if (/2$|isis/.test(k) && app.ckTick % 2 && c.width) continue;
     CK_SCREENS.find((e) => e[0] === k)[1](c, s);
-    if (k === 'hud') continue; // HUD: transparent collimated symbology, no display glass effects
+    if (k === 'hud' || GAUGES.includes(k)) continue; // HUD / round gauges: no display glass effects
     // cover glass: soft diagonal glare + slight edge falloff, like a real display unit
     const g = c.getContext('2d'), w = c.width, h = c.height;
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0);

@@ -376,7 +376,7 @@ const asiA = (v, max) => -Math.PI / 2 + clamp(v / max, 0, 1) * Math.PI * 1.85;
 const vsiA = (v) => Math.PI + clamp(v / 2000, -1, 1) * Math.PI * 0.92;
 
 // static faces (everything that does not move) are rendered once per size into an offscreen canvas
-function sixPackLayout(w, h) {
+export function sixPackLayout(w, h) {
   const cw = w / 3, ch = h / 2, r = Math.min(cw * 0.42, ch * 0.44);
   const c = (i, j) => [cw * (i + 0.5), ch * (j + 0.5)];
   return { r, asi: c(0, 0), ai: c(1, 0), alt: c(2, 0), tc: c(0, 1), hi: c(1, 1), vsi: c(2, 1) };

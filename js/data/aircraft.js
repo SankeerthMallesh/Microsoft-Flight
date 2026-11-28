@@ -471,6 +471,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'c172', maker: 'Cessna', name: '172S Skyhawk', family: 'Cessna 172', category: 'General aviation',
+    cockpit: { glb: 'models/c182s-cockpit.glb', meta: 'models/c182s-cockpit.meta.json', offset: [0.37, 0, -0.12], credit: 'FlightGear Cessna 182S cockpit (GPL v2), used for the 172S (same Cessna single-engine panel layout)' },
     length: 8.28, span: 11.0, height: 2.72, wingArea: 16.2, mtow: 1157, oew: 767, fuel: 145,
     engines: { count: 1, type: 'piston', power: 134, name: 'Lycoming IO-360-L2A (180 hp)', propD: 1.93, blades: 2 },
     perf: { mmo: 0.3, vmo: 163, cruiseKtas: 124, ceiling: 14000, range: 1185, seats: '4' },

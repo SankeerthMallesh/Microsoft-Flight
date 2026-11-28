@@ -1,0 +1,11 @@
+{
+ "exterior": "Models/c182s.ac", "extNames": "^(Fuselage\\.001|Spinner)$",
+ "xcg": 2.7554, "groundFG": -1.19, "groundZ": -1.075,
+ "keep": "^Models/(interior-model\\.ac|Instruments/)",
+ "keepNames": "^(Fuselage\\.001|Door\\.[LR]|WindowFrame\\.[LR]|MainStrut\\.[LR]|Flap\\.[LR]|Aileron\\.[LR])$",
+ "dropNames": "^CS\\.|\\.cs$|Em$|[Gg]lass|Glas$|reflect|halo|^hud|^HUD|^Windscreen|^Window\\.",
+ "dropSrcNames": "Instruments/(Airspeed|AI|alt2|turn-gauge|hi|vsi)\\.ac:(?!(Airspeed\\.IAS|Roll|ALTface|TURNgauge(\\.001)?|face|fond|Face|Bezel\\.00[23]|Case)$)",
+ "darkScreens": true,
+ "screens": { "asi": ["Airspeed.IAS"], "ai": ["Roll"], "alt": ["ALTface"], "tc": ["TURNgauge.001"], "hi": ["face"], "vsi": ["Face"] },
+ "eyeFG": [1.26, -0.25, 0.59], "pitchDeg": -9
+}
