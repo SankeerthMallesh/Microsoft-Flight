@@ -149,7 +149,11 @@ export function buildAircraft(ac) {
   // half-span for their physics points; their wings come from the model file.)
   const tipDevH = g.tipH || (g.tip === 'sharklet' ? 2.4 : 2.0);
   const tipCantDeg = TIP_CANT[g.tip];
-  const tipOut = !ac.detailed && tipCantDeg != null ? Math.max(0, (g.tip === 'fence' ? tipDevH * 0.6 : tipDevH) * Math.sin(tipCantDeg * D2R) - 0.02) : 0;
+  // A350-style curved tip: a smooth bend from almost level to almost vertical, built from three segments
+  const CURVE = [[0.25, 65], [0.3, 40], [0.45, 17]];
+  const reach = g.tip === 'curved' ? CURVE.reduce((a, [f, c]) => a + f * tipDevH * Math.sin(c * D2R), 0)
+    : tipCantDeg != null ? (g.tip === 'fence' ? tipDevH * 0.6 : tipDevH) * Math.sin(tipCantDeg * D2R) : 0;
+  const tipOut = !ac.detailed && tipCantDeg != null ? Math.max(0, reach - 0.02) : 0;
   const s = b / 2 - tipOut;
   const R = g.d / 2, H0 = (g.dh || g.d) / 2;
   const isProp = ac.engines.type !== 'turbofan';
@@ -426,7 +430,20 @@ export function buildAircraft(ac) {
     }
     pc.grid(rings, side < 0);
   }
-  if (['sharklet', 'blended', 'split', 'curved', 'canted', 'fence', 'md11', 'winglet-small'].includes(g.tip)) {
+  if (g.tip === 'curved') {
+    const sec = wingSection(s);
+    for (const side of [1, -1]) {
+      let cur = { xl: sec.xl + sec.c * 0.06, c: sec.c * 0.88, y: s - 0.02, z: sec.z, cant: CURVE[0][1] * D2R };
+      CURVE.forEach(([f, cDeg], i) => {
+        const hh = f * tipDevH, cant = cDeg * D2R, sw = (38 + i * 10) * D2R;
+        const c = cur.c * (i === CURVE.length - 1 ? 0.42 : 0.72);
+        const top = { xl: cur.xl + hh * Math.tan(sw) + (cur.c - c) * 0.35, c, y: cur.y + hh * Math.sin(cant), z: cur.z + hh * Math.cos(cant), cant: (CURVE[i + 1] || CURVE[i])[1] * D2R };
+        finSurface(body, { ...cur, cant }, top, side, SW.wingletOut, SW.wingletIn);
+        cur = top;
+      });
+    }
+  }
+  if (['sharklet', 'blended', 'split', 'canted', 'fence', 'md11', 'winglet-small'].includes(g.tip)) {
     const h = tipDevH;
     const sec = wingSection(s);
     for (const side of [1, -1]) {
