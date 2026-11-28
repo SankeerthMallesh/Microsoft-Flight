@@ -435,6 +435,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'atr72-600', maker: 'ATR', name: 'ATR 72-600', family: 'ATR', category: 'Turboprop',
+    detailed: { glb: 'models/atr72-600.glb', meta: 'models/atr72-600.meta.json', credit: 'FlightGear ATR 72-500 by Ryan Miller and contributors (GPL v2) — modified' },
     cockpit: { glb: 'models/atr72-600-cockpit.glb', meta: 'models/atr72-600-cockpit.meta.json', credit: 'FlightGear ATR 72-500 flight deck (GPL v2), centre engine display added' },
     length: 27.17, span: 27.05, height: 7.65, wingArea: 61, mtow: 23000, oew: 13311, fuel: 5000,
     engines: { count: 2, type: 'turboprop', power: 2051, name: 'P&W Canada PW127M', propD: 3.93, blades: 6 },
@@ -601,6 +602,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'atr42-600', maker: 'ATR', name: 'ATR 42-600', family: 'ATR', category: 'Turboprop',
+    detailed: { glb: 'models/atr42-600.glb', meta: 'models/atr42-600.meta.json', credit: 'FlightGear ATR 72-500 by Ryan Miller and contributors (GPL v2) — modified, shortened to the ATR 42 (keeps the ATR 72 wing)' },
     cockpit: { glb: 'models/atr72-600-cockpit.glb', meta: 'models/atr72-600-cockpit.meta.json', offset: [-2.131, 0, 0], credit: 'FlightGear ATR 72-500 flight deck (GPL v2), centre engine display added, adapted for the ATR 42' },
     length: 22.67, span: 24.57, height: 7.59, wingArea: 54.5, mtow: 18600, oew: 11550, fuel: 4500,
     engines: { count: 2, type: 'turboprop', power: 1611, name: 'P&W Canada PW127M', propD: 3.93, blades: 6 },

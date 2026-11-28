@@ -62,6 +62,11 @@ Converted the same way (config `tools/livery-prep/fg/b717-200.json`; the model's
 Converted the same way (config `tools/livery-prep/fg/dash8-400.json`); the FlightGear propeller blades are replaced by OpenSkies'
 spinning propellers at the measured hubs (`props`, new in `bl_fg_airliner.py`).
 
+| `atr72-600.glb`, `atr42-600.glb` | ATR 72-500 for [FlightGear](https://www.flightgear.org/) (exterior, nacelles, landing gear), from the official FlightGear aircraft download mirror | Ryan Miller (3D and FDM) and other FlightGear contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (configs `tools/livery-prep/fg/atr72-600.json`, `atr42-600.json`), with OpenSkies' spinning propellers at the
+measured hubs. The ATR 42 is the ATR 72 fuselage shortened by 4.5 m (it keeps the ATR 72's 27 m wing; the real ATR 42 spans 24.6 m).
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |

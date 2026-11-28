@@ -1,0 +1,26 @@
+{
+ "exterior": "Models/ATR-72-500.ac",
+ "extNames": "^Fuselage$",
+ "groundFG": -3.8589,
+ "groundZ": -2.135,
+ "keep": "Models/ATR-72-500(-engine)?\\.ac$",
+ "drop": ":(NoWindows|Stairs|StairHandles|.*Int|PropBlades.*|PropBlur.*)$",
+ "props": ":PropCone(\\.001)?$",
+ "fuselage": ":(Fuselage|Belly|CargoDoor|LeftPAXDoor|RightPAXDoor)$",
+ "fin": ":(Vstab|Rudder)$",
+ "paintMats": ".",
+ "engine": ":(Nacelle(\\.001)?|Rear(\\.001)?)$",
+ "glass": ":CockpitWindows$",
+ "gear": {
+  "gearN": ":GearN(StrutHi|StrutLo|Tires|Bearing|AftDoor[LR])$",
+  "gearL": ":GearL(StrutHi|StrutLo|StrutMi|Tires|Bearing|Door_[01])$",
+  "gearR": ":GearR(StrutHi|StrutLo|StrutMi|Tires|Bearing|Door_[01])$"
+ },
+ "tires": {
+  "gearN": ":GearNTires$",
+  "gearL": ":GearLTires$",
+  "gearR": ":GearRTires$"
+ },
+ "maxTex": 2048,
+ "xcg": 12.2843
+}
