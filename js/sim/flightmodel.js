@@ -51,6 +51,7 @@ export class FlightModel {
     const toBody = (p) => [p[0], -p[1], -p[2]];
     this.gear = phys.gear.map((g) => ({ ...g, rb: toBody([g.x, g.y, g.z]), comp: 0, onGround: false }));
     this.setupGear(ac);
+    this.setupStrips(ac);
     this.strikes = phys.strikes.map((s) => ({ ...s, rb: toBody([s.x, s.y, s.z]) }));
     let engPos = phys.engines.length ? phys.engines : [{ x: 0, y: 0, z: 0 }];
     // single-engine jets drawn by the procedural builder as a pair of rear nacelles: one engine on the centreline
@@ -171,11 +172,25 @@ export class FlightModel {
     const aStall = (clmax - clLin0) / A.clAlpha;
     const aStallNeg = -(clmax * 0.75 + clLin0) / A.clAlpha;
     let CL, stall = 0;
-    if (alpha <= aStall && alpha >= aStallNeg) CL = clLin0 + A.clAlpha * alpha;
-    else if (alpha > aStall) {
-      stall = clamp((alpha - aStall) / (4 * D2R), 0, 1);
+    // strip model: local angle of attack = body alpha + washout + roll-rate (down-going wing sees more) + dihedral
+    // effect of sideslip, plus a tiny persistent asymmetry per stall entry that decides which wing lets go first
+    let stallAsym = 0;
+    if (alpha > aStall - 3 * D2R) {
+      const Vs = Math.max(V, 20), bias = (this.wingDrop || 0) * 0.25 * D2R;
+      for (const side of [1, -1]) { // +1 right wing (body y > 0)
+        for (const st of this.strips) {
+          const y = st.eta * this.b / 2;
+          const aLoc = alpha + st.tw + side * (p * y / Vs) + side * beta * this.dihedral + side * bias;
+          const si = clamp((aLoc - aStall) / (4 * D2R), 0, 1);
+          stall += st.w * si;
+          stallAsym += side * st.w * si * st.eta * 0.5; // contributes y/b of the lost lift
+        }
+      }
+    }
+    if (alpha <= aStall - 3 * D2R && alpha >= aStallNeg) CL = clLin0 + A.clAlpha * alpha;
+    else if (alpha > aStallNeg) {
       const post = Math.max(1.15 * Math.sin(2 * alpha), 0);
-      CL = lerp(clmax, Math.max(clmax * 0.62, post), stall);
+      CL = lerp(Math.min(clLin0 + A.clAlpha * alpha, clmax), Math.max(clmax * 0.62, post), stall);
       if (alpha > 35 * D2R) CL = post;
     } else {
       stall = clamp((aStallNeg - alpha) / (4 * D2R), 0, 1);
@@ -186,7 +201,7 @@ export class FlightModel {
     const machBuf = clamp((M - (ac.perf.mmo || 0.9) - 0.015) * 25, 0, 1);
     this.buffet = this.onGround ? 0 : Math.max(clamp((alpha - aStall + 3 * D2R) / (3.5 * D2R), 0, 1), machBuf);
     // asymmetric stall: one wing lets go first (persistent sign per stall entry), worst with sideslip
-    if (stall > 0.08 && !this.wingDrop) this.wingDrop = (beta !== 0 ? Math.sign(-beta) : 1) * (Math.sin(this.time * 7.3) > 0 ? 1 : -1);
+    if (stall > 0.02 && !this.wingDrop) this.wingDrop = Math.sin(this.time * 7.3) > 0 ? 1 : -1;
     if (stall < 0.02) this.wingDrop = 0;
     // ground effect
     const hge = Math.max(0.5, this.agl + 2);
@@ -218,10 +233,15 @@ export class FlightModel {
 
     // ----- moments
     const swept = !this.isGA && ac.engines.type === 'turbofan';
-    const stallRoll = stall * 0.02 * Math.sin(this.time * 1.7 + 1.3) + (this.law === 'direct' ? this.wingDrop * stall * (swept ? 0.07 : this.isGA ? 0.015 : 0.045) : 0);
+    // lift lost on one wing more than the other rolls the aircraft toward the stalled wing (it autorotates with the
+    // roll rate); swept wings drop harder. Normal-law FBW (protections) damps it.
+    const dCLstall = Math.max(0, clmax * 0.38);
+    const stallRoll = stallAsym * dCLstall * (swept ? 1.6 : this.isGA ? 0.7 : 1.1) * (this.law === 'direct' ? 1 : 0.3) + stall * 0.01 * Math.sin(this.time * 1.7 + 1.3);
     const Cl = d.Clb * beta + d.Clp * (1 - 0.6 * stall) * ph + d.Clr * rh + d.Clda * da * (1 - 0.5 * stall) + d.Cldr * dr + stallRoll - 0.02 * this.spoiler * 0;
     const CmGE = hge < this.b ? -0.035 * (1 - hge / this.b) : 0; // less tail downwash in ground effect -> nose-down
-    const Cm = d.Cma * (alpha - d.a0) + d.Cmq * qh + d.Cmde * de + d.Cmflap * flap + d.Cmgear * this.gearPos - 0.25 * stall * Math.sign(alpha) + CmGE;
+    // Mach tuck: beyond MMO the centre of lift moves aft on a swept wing and the nose drops (airliners / bizjets)
+    const tuck = swept && !this.fighter ? -0.06 * clamp((M - (ac.perf.mmo || 0.86)) / 0.05, 0, 1) : 0;
+    const Cm = d.Cma * (alpha - d.a0) + d.Cmq * qh + d.Cmde * de + d.Cmflap * flap + d.Cmgear * this.gearPos - 0.25 * stall * Math.sign(alpha) + CmGE + tuck;
     const Cn = d.Cnb * beta + d.Cnr * rh + d.Cnp * ph + d.Cndr * dr + d.Cnda * da;
     let Mb = [qbar * this.S * this.b * Cl, qbar * this.S * this.c * Cm, qbar * this.S * this.b * Cn];
 
@@ -432,6 +452,18 @@ export class FlightModel {
     this.updateMass();
   }
 
+  // Spanwise strips for the stall: each wing is cut into N strips (chord from the taper) with linear washout, so the
+  // root reaches its stalling angle first and the stall spreads outboard. Twist is taken about the area-weighted
+  // mean, so the wing as a whole still breaks at the calibrated CLmax angle.
+  setupStrips(ac) {
+    const N = 6, taper = ac.geo?.taper ?? 0.3;
+    const wash = (this.fighter ? 0 : this.isGA ? 2.5 : 3) * D2R;
+    const raw = [];
+    for (let i = 0; i < N; i++) { const eta = (i + 0.5) / N; raw.push({ eta, w: 1 - (1 - taper) * eta, tw: -wash * eta }); }
+    const W = raw.reduce((a, r) => a + r.w, 0), mtw = raw.reduce((a, r) => a + r.w * r.tw, 0) / W;
+    this.strips = raw.map((r) => ({ eta: r.eta, w: r.w / W / 2, tw: r.tw - mtw })); // w: fraction of total wing area
+    this.dihedral = (ac.geo?.dihedral ?? 5) * D2R;
+  }
   // Landing gear: oleo-pneumatic struts with tyre spring, preload, stroke and bump stop. The contact points in phys.gear
   // are the *static* wheel bottoms (aircraft at design weight resting on its struts); a fully extended leg hangs
   // ext = dt0 + xs lower, so the wheel touches first and the strut compresses to the static pose.
