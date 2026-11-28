@@ -6,6 +6,15 @@ Repo: `SankeerthMallesh/Microsoft-Flight` on GitHub, branch `main`.
 Deploy target: Cloudflare Pages project `openskies-flight` (https://openskies-flight.pages.dev).
 If the user hands you a zip of the game, it should match the GitHub `main` branch. Work in the git repo and push to it, not in the zip.
 
+## Before you start (local machine)
+
+- Run the game locally: `python3 -m http.server 8765` in the repo, then open `http://127.0.0.1:8765/`. It needs internet for Cesium (cdn.jsdelivr.net).
+- In-game check with Playwright (headless Chromium + SwiftShader, 1280×720). Menu flow: `#tileFly` → "Open hangar" → `.ac-item[data-ac="<id>"]` → `#hSelect` → type `KDAL` in `#airportSearch` and press Enter → `#startSel` = `runway` → `#flyBtn`. Wait ~25 s, then press `1` for the cockpit.
+  Launch flags: `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`.
+- Model tools (see `tools/fg-cockpit/README.md`): Python 3.11 venv with `bpy==5.0.1 numpy`, `npm i gltfpack@1.3.0`, `pip install pillow`.
+- Physics gate: `node tools/fdm-harness.mjs` must end with `all checks within tolerance`.
+- Work item checklist for each change: build → in-game screenshot → harness (physics) → commit → `git push origin main`.
+
 ## Goal
 
 1. Give **every** aircraft a detailed exterior model (`detailed:`) and a 3D cockpit (`cockpit:`).
