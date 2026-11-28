@@ -114,6 +114,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'a319neo', maker: 'Airbus', name: 'A319neo', family: 'A320', category: 'Narrow-body',
+    cockpit: { glb: 'models/a320neo-cockpit.glb', meta: 'models/a320neo-cockpit.meta.json', offset: [-1.961, 0, -0.016], credit: 'FlightGear A320-family flight deck (GPL v2), adapted for the A319neo' },
     length: 33.84, span: 35.8, height: 11.76, wingArea: 122.6, mtow: 75500, oew: 44500, fuel: 21400,
     engines: { count: 2, type: 'turbofan', thrust: 120.6, name: 'CFM LEAP-1A / PW1100G' },
     perf: { mmo: 0.82, vmo: 350, cruiseMach: 0.78, ceiling: 39800, range: 6850, seats: '120–160' },
@@ -134,6 +135,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'a321neo', maker: 'Airbus', name: 'A321neo', family: 'A320', category: 'Narrow-body',
+    cockpit: { glb: 'models/a320neo-cockpit.glb', meta: 'models/a320neo-cockpit.meta.json', offset: [3.34, 0, -0.016], credit: 'FlightGear A320-family flight deck (GPL v2), adapted for the A321neo' },
     length: 44.51, span: 35.8, height: 11.76, wingArea: 122.6, mtow: 97000, oew: 50100, fuel: 26300,
     engines: { count: 2, type: 'turbofan', thrust: 147, name: 'CFM LEAP-1A / PW1100G' },
     perf: { mmo: 0.82, vmo: 350, cruiseMach: 0.78, ceiling: 39800, range: 7400, seats: '180–244' },
@@ -199,6 +201,7 @@ export const AIRCRAFT = [
   // ---------------------------------------------------------------- BOEING
   {
     id: 'b737-700', maker: 'Boeing', name: '737-700', family: '737 NG', category: 'Narrow-body',
+    cockpit: { glb: 'models/b737-800-cockpit.glb', meta: 'models/b737-800-cockpit.meta.json', offset: [-2.769, 0, -0.021], credit: 'FlightGear 737-800 flight deck (GPL v2), adapted for the 737-700' },
     length: 33.6, span: 35.8, height: 12.5, wingArea: 124.6, mtow: 70080, oew: 38150, fuel: 20900,
     engines: { count: 2, type: 'turbofan', thrust: 116.5, name: 'CFM56-7B' },
     perf: { mmo: 0.82, vmo: 340, cruiseMach: 0.785, ceiling: 41000, range: 6370, seats: '126–149' },
@@ -231,6 +234,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'b737-max9', maker: 'Boeing', name: '737 MAX 9', family: '737 MAX', category: 'Narrow-body',
+    cockpit: { glb: 'models/b737-800-cockpit.glb', meta: 'models/b737-800-cockpit.meta.json', offset: [1.426, 0, -0.326], screenScale: [1.12, 1.04], credit: 'FlightGear 737-800 flight deck (GPL v2), adapted for the 737 MAX' },
     length: 42.16, span: 35.9, height: 12.3, wingArea: 127, mtow: 88310, oew: 50300, fuel: 20700,
     engines: { count: 2, type: 'turbofan', thrust: 130.4, name: 'CFM LEAP-1B' },
     perf: { mmo: 0.82, vmo: 340, cruiseMach: 0.79, ceiling: 41000, range: 6570, seats: '178–220' },
@@ -483,6 +487,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'b737-max7', maker: 'Boeing', name: '737 MAX 7', family: '737 MAX', category: 'Narrow-body',
+    cockpit: { glb: 'models/b737-800-cockpit.glb', meta: 'models/b737-800-cockpit.meta.json', offset: [-1.728, 0, -0.326], screenScale: [1.12, 1.04], credit: 'FlightGear 737-800 flight deck (GPL v2), adapted for the 737 MAX' },
     length: 35.56, span: 35.9, height: 12.3, wingArea: 127, mtow: 80286, oew: 42240, fuel: 20700,
     engines: { count: 2, type: 'turbofan', thrust: 130.4, name: 'CFM LEAP-1B' },
     perf: { mmo: 0.82, vmo: 340, cruiseMach: 0.79, ceiling: 41000, range: 7130, seats: '138–172' },
@@ -492,6 +497,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'b737-900er', maker: 'Boeing', name: '737-900ER', family: '737 NG', category: 'Narrow-body',
+    cockpit: { glb: 'models/b737-800-cockpit.glb', meta: 'models/b737-800-cockpit.meta.json', offset: [1.387, 0, -0.021], credit: 'FlightGear 737-800 flight deck (GPL v2), adapted for the 737-900ER' },
     length: 42.11, span: 35.8, height: 12.5, wingArea: 124.6, mtow: 85139, oew: 44676, fuel: 22800,
     engines: { count: 2, type: 'turbofan', thrust: 121.4, name: 'CFM56-7B27' },
     perf: { mmo: 0.82, vmo: 340, cruiseMach: 0.785, ceiling: 41000, range: 5460, seats: '178–220' },
@@ -501,6 +507,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'b737-max10', maker: 'Boeing', name: '737 MAX 10', family: '737 MAX', category: 'Narrow-body',
+    cockpit: { glb: 'models/b737-800-cockpit.glb', meta: 'models/b737-800-cockpit.meta.json', offset: [2.032, 0, -0.326], screenScale: [1.12, 1.04], credit: 'FlightGear 737-800 flight deck (GPL v2), adapted for the 737 MAX' },
     length: 43.8, span: 35.9, height: 12.5, wingArea: 127, mtow: 89765, oew: 51800, fuel: 20700,
     engines: { count: 2, type: 'turbofan', thrust: 130.4, name: 'CFM LEAP-1B' },
     perf: { mmo: 0.82, vmo: 340, cruiseMach: 0.79, ceiling: 41000, range: 6110, seats: '188–230' },
