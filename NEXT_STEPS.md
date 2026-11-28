@@ -1,0 +1,85 @@
+# OpenSkies: next work (instructions for the next Claude session)
+
+**Read this whole file first, then start working. Don't ask questions you can answer from the code.**
+
+Repo: `SankeerthMallesh/Microsoft-Flight` on GitHub, branch `main`.
+Deploy target: Cloudflare Pages project `openskies-flight` (https://openskies-flight.pages.dev).
+If the user hands you a zip of the game, it should match the GitHub `main` branch. Work in the git repo and push to it, not in the zip.
+
+## Goal
+
+1. Give **every** aircraft a detailed exterior model (`detailed:`) and a 3D cockpit (`cockpit:`).
+2. Make the **landing gear physics** and **wing aerodynamics** realistic.
+
+## Ground rules (must follow)
+
+- **Licences:** use only GPL (FlightGear), CC0 (Poly Haven, ambientCG) or CC BY assets, and credit every one in `models/CREDITS.md` and the README.
+  - **Never** use MSFS, FSX, X-Plane payware or flightsim.to models.
+  - If no open-licence model exists for a type, keep its current model and say so.
+- **Never commit `config.js`.** It holds the user's Cesium token and is gitignored.
+- **Commit and push to `main` after every single aircraft or physics change.** The user's usage limits run out mid-task, so nothing may be left unpushed.
+  - Push with `git push -u origin main` and retry on network errors.
+- **Physics changes:** `node tools/fdm-harness.mjs` must end with `all checks within tolerance` before you push.
+  - Fighters: hold altitude at full afterburner (supersonic) without diving.
+- **Model checks:** check every new cockpit or exterior in game with Playwright + SwiftShader screenshots before committing. Press key `1` for the cockpit view.
+  - Chromium is pre-installed; don't run `playwright install`.
+- **Size budget:** keep each `.glb` small (cockpits under about 7 MB, exteriors under about 10 MB) so the site stays fast. Never lower the render resolution floor (RPR 1.0); that made the game look pixelated before.
+
+## Pipelines (already in the repo)
+
+- **Cockpits:** `tools/fg-cockpit/README.md`, the step-by-step FlightGear → Blender → glb guide.
+  - Sister types can reuse a deck with `offset` and `screenScale` (see `b737-max8` in `js/data/aircraft.js`).
+- **Exteriors:**
+  - `tools/livery-prep/` (`bl_prepare.py`, `bl_fg_airliner.py`)
+  - `tools/fg-cockpit/bl_fg_exterior.py`
+  - Copy how the `b777-300er` was done: a livery-mappable fuselage and fin, windows and doors decal, and gear groups.
+- **FlightGear zips:** `https://mirrors.ibiblio.org/flightgear/ftp/Aircraft-2020/<Name>.zip`. Unzip each into its own empty directory.
+
+## Status at handoff (59 aircraft types)
+
+**No 3D cockpit yet (35):**
+a220-300, a319neo, a321neo, a330-200, a330-300, a330-900, a340-600, a350-900, a350-1000, a300-600f,
+b737-700, b737-900er, b737-max7, b737-max9, b737-max10, b717-200, b757-200, b767-300er, b767-400er, md-11f,
+e175, e190, e190-e2, e195-e2, dash8-400, c919, ssj100, g650, global7500, cj4, kingair350, pc12, sr22, pa28, c172
+
+**No detailed exterior yet (about 49):**
+a220-300, a319neo, a321neo, a330-200, a330-300, a330-900, a340-600, a350-900, a350-1000, a380-800, a300-600f,
+b737-700, b737-900er, b737-max7, b737-max9, b737-max10, b717-200, b747-400, b747-8i, b747-8f, b757-200,
+b767-300er, b767-400er, b777-200er, b777f, b777-9, b787-8, b787-9, b787-10, md-11f,
+e175, e190, e190-e2, e195-e2, crj700, crj900, atr42-600, atr72-600, dash8-400, c919, ssj100,
+g650, global7500, cj4, kingair350, pc12, sr22, pa28, c172
+
+Re-check both lists with this command:
+
+```bash
+node -e "import('./js/data/aircraft.js').then(m=>{const L=Object.values(m).find(Array.isArray);console.log(L.filter(x=>!x.cockpit).map(x=>x.id).join(' '));console.log(L.filter(x=>!x.detailed).map(x=>x.id).join(' '))})"
+```
+
+## Order of work
+
+1. **Quick cockpit wins** (reuse existing decks): A320 deck → a319neo, a321neo; 737 deck → b737-700, b737-900er, max7, max9, max10.
+   Check that the 777 deck covers 777-200ER, 777F and 777-9 (it already covers 777F).
+2. **New cockpits:**
+   - FlightGear: A330/A340, A350, 757/767, MD-11, E-Jets, Dash 8 Q400, Cessna 172, Piper PA-28, SR22, King Air, PC-12, CJ4, business jets.
+   - A220, C919 and SSJ100 have no FlightGear deck: use the closest modern glass deck with a credit note.
+3. **Exteriors, family by family:** 787 → 747 → A320 family → A350 → A330/A340 → 757/767 → E-Jets/CRJ/ATR/Dash 8 → bizjets → GA.
+4. **Landing gear physics** (`js/sim/flightmodel.js`, ground contact):
+   - Oleo struts: a spring-damper with preload and stroke, separate compression and rebound damping, and a bump stop.
+   - Tyres: side grip that falls off as the tyre slides (a slip-angle curve), plus rolling resistance.
+   - Wheels can lock under braking or hydroplane on wet runways (wet only).
+   - Nosewheel steering: tiller and rudder-pedal angle limits.
+   - Each type gets its real wheel and bogie positions, and bogies tilt on lift-off and touchdown.
+   - Make the visible gear compress to match the physics.
+5. **Wing physics:**
+   - Strip theory (lift computed in slices along the span) with wing twist (washout), so stalls start at the root and wings can drop.
+   - Effects of each flap and slat setting, plus spoilers and speedbrakes (lift dump on landing).
+   - Ground effect that grows as the wing nears the ground, so the plane floats in the flare.
+   - Mach effects: buffet and tuck.
+   - Validate against real takeoff and landing distances in `tools/fdm-harness.mjs` (add references there if missing).
+6. When finished, update the README credits and give the user the deploy script below.
+
+## Deploy script for the user (keep it unchanged)
+
+```bash
+cd ~/Microsoft-Flight && git fetch origin && git reset --hard origin/main && rm -rf /tmp/openskies-deploy && mkdir /tmp/openskies-deploy && rsync -a --exclude .git ./ /tmp/openskies-deploy/ && npx wrangler pages deploy /tmp/openskies-deploy --project-name openskies-flight --branch main --commit-dirty=true && open https://openskies-flight.pages.dev
+```
