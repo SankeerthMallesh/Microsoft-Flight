@@ -1,0 +1,12 @@
+{
+ "exterior": "Models/pc24.ac", "extNames": "^fuselage$",
+ "xcg": 15.366, "groundFG": -2.697, "groundZ": -1.9,
+ "keep": "^Models/Interior/(?!Freight)",
+ "dropNames": "vitre|[Gg]lass|reflect|halo|^hud|^HUD|^HDR|^lampe|projo",
+ "dropSrcNames": "display(Pilot|Copilot|Upper|Lower)/display\\w+\\.ac:(?!(fond(\\.00\\d)?|off\\.background(\\.00\\d)?)$)",
+ "darkScreens": true,
+ "decimateOver": 4000, "decimateMin": 0.2,
+ "screens": { "pfd": ["off.background"], "nd": ["off.background.002"], "eicas": ["off.background.003"], "pfd2": ["off.background.001"] },
+ "screenCrop": { "pfd": [0, 0.72, 0, 1], "nd": [0.14, 0.86, 0, 1], "eicas": [0.19, 0.81, 0, 1], "pfd2": [0.28, 1, 0, 1] },
+ "eyeFG": [-5.381, -0.401, -0.046], "pitchDeg": -11
+}

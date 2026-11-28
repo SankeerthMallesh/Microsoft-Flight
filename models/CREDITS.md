@@ -143,6 +143,13 @@ The open model has the earlier analog PC-12 panel, not the NGX's glass deck (no 
 Converted the same way; OpenSkies draws its live PFD, ND and EICAS on the five portrait display units. No open-licence E-Jet deck
 exists, so the E175, E190, E190-E2 and E195-E2 use this Embraer deck, repositioned to their noses.
 
+| File | Original | Authors | License |
+| --- | --- | --- | --- |
+| `pc24-cockpit.glb` | Pilatus PC-24 for [FlightGear](https://www.flightgear.org/) (flight deck, panel, display units, pedestal, yokes), from the official FlightGear aircraft download mirror | Emmanuel Baranger (3D, FDM) and FlightGear contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way; OpenSkies draws its live PFD, map and engine display on the display units. No open-licence deck exists for
+the G650ER, Global 7500 or Citation CJ4, so they use this modern business-jet deck, repositioned to their noses and eye heights.
+
 ### Shared flight decks for types with no open-licence deck of their own
 
 No GPL/CC deck exists for these types, so each reuses the closest open deck above, repositioned to its own nose and eye height:

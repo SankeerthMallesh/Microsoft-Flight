@@ -456,6 +456,7 @@ export const AIRCRAFT = [
   // ------------------------------------------------------ BUSINESS / GA
   {
     id: 'g650', maker: 'Gulfstream', name: 'G650ER', family: 'Gulfstream', category: 'Business jet',
+    cockpit: { glb: 'models/pc24-cockpit.glb', meta: 'models/pc24-cockpit.meta.json', credit: 'FlightGear Pilatus PC-24 flight deck (GPL v2), used as the closest open modern business-jet deck for the G650ER (no open-licence G650 deck exists)' },
     length: 30.41, span: 30.36, height: 7.72, wingArea: 119.2, mtow: 47630, oew: 24500, fuel: 21900,
     engines: { count: 2, type: 'turbofan', thrust: 75.2, name: 'RR BR725' },
     perf: { mmo: 0.925, vmo: 340, cruiseMach: 0.9, ceiling: 51000, range: 13890, seats: '11–19' },
@@ -596,6 +597,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'global7500', maker: 'Bombardier', name: 'Global 7500', family: 'Global', category: 'Business jet',
+    cockpit: { glb: 'models/pc24-cockpit.glb', meta: 'models/pc24-cockpit.meta.json', offset: [0.926, 0, -0.1], credit: 'FlightGear Pilatus PC-24 flight deck (GPL v2), used as the closest open modern business-jet deck for the Global 7500 (no open-licence Global deck exists)' },
     length: 33.8, span: 31.7, height: 8.2, wingArea: 87.5, mtow: 52163, oew: 28100, fuel: 25400,
     engines: { count: 2, type: 'turbofan', thrust: 82.3, name: 'GE Passport' },
     perf: { mmo: 0.925, vmo: 340, cruiseMach: 0.9, ceiling: 51000, range: 14260, seats: '14–19' },
@@ -605,6 +607,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'cj4', maker: 'Cessna', name: 'Citation CJ4 Gen2', family: 'Citation', category: 'Business jet',
+    cockpit: { glb: 'models/pc24-cockpit.glb', meta: 'models/pc24-cockpit.meta.json', offset: [-7.15, 0, -0.354], credit: 'FlightGear Pilatus PC-24 flight deck (GPL v2), used as the closest open modern business-jet deck for the Citation CJ4 (no open-licence CJ4 deck exists)' },
     length: 16.26, span: 15.49, height: 4.67, wingArea: 30.7, mtow: 7761, oew: 4880, fuel: 2650,
     engines: { count: 2, type: 'turbofan', thrust: 16, name: 'Williams FJ44-4A' },
     perf: { mmo: 0.77, vmo: 305, cruiseMach: 0.73, ceiling: 45000, range: 4010, seats: '9–10' },
