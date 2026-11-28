@@ -462,6 +462,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'kingair350', maker: 'Beechcraft', name: 'King Air 350i', family: 'King Air', category: 'Turboprop',
+    cockpit: { glb: 'models/kingair350-cockpit.glb', meta: 'models/kingair350-cockpit.meta.json', credit: 'FlightGear Beechcraft King Air cockpit (GPL v2)' },
     length: 14.22, span: 17.65, height: 4.37, wingArea: 28.8, mtow: 6804, oew: 4150, fuel: 1640,
     engines: { count: 2, type: 'turboprop', power: 783, name: 'P&W Canada PT6A-60A', propD: 2.67, blades: 4 },
     perf: { mmo: 0.58, vmo: 263, cruiseKtas: 312, ceiling: 35000, range: 3345, seats: '8–11' },

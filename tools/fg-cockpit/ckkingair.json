@@ -1,0 +1,13 @@
+{
+ "exterior": "Models/kingair.ac", "extNames": "^fuselage$",
+ "xcg": 5.7782, "groundFG": -2.186, "groundZ": -1.7875,
+ "keep": "^Models/Interior/",
+ "keepNames": "^(fuselage|ailes|ailes2|moteurs|winglets|porte)$",
+ "dropNames": "vitre|[Gg]lass|reflect|halo|^hud|^HUD|^HDR|^lampe|projo",
+ "dropSrcNames": "(EADI/eadi\\.ac:(?!(EADI\\.bezel|face\\.014)$)|EHSI/ehsi\\.ac:(?!(EHSI\\.bezel|EHSI\\.screen)$))",
+ "darkScreens": true,
+ "decimateOver": 4000, "decimateMin": 0.25,
+ "screens": { "pfd": ["face.014"], "nd": ["EHSI.screen"], "asi": ["face.011"], "tc": ["face.025"] },
+ "screenCrop": { "pfd": [0.125, 0.875, 0, 1], "nd": [0.125, 0.875, 0, 1] },
+ "eyeFG": [-3.94824, -0.43073, 0.14626], "pitchDeg": -8
+}

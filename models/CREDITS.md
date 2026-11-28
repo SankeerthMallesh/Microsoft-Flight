@@ -123,6 +123,12 @@ Converted the same way; OpenSkies draws its live six-pack onto the six flight-in
 
 Converted the same way; OpenSkies draws its live PFD and moving map onto the two Perspective displays and the standby on the MD302.
 
+| File | Original | Authors | License |
+| --- | --- | --- | --- |
+| `kingair350-cockpit.glb` | Beechcraft King Air for [FlightGear](https://www.flightgear.org/) (cockpit interior, panels, EFIS, engine gauges, pedestal, plus the cabin shell, wings and nacelles), from the official FlightGear aircraft download mirror | Emmanuel Baranger (3D, FDM) and FlightGear contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way; OpenSkies draws its live PFD and ND on the EADI/EHSI and live airspeed and turn coordinator gauges.
+
 ### Shared flight decks for types with no open-licence deck of their own
 
 No GPL/CC deck exists for these types, so each reuses the closest open deck above, repositioned to its own nose and eye height:
