@@ -288,6 +288,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'b777-300er', maker: 'Boeing', name: '777-300ER', family: '777', category: 'Wide-body',
+    detailed: { glb: 'models/b777-300er.glb', meta: 'models/b777-300er.meta.json', credit: 'FlightGear Boeing 777-300ER by Syd Adams and contributors (GPL v2) — modified' },
     cockpit: { glb: 'models/b777-300er-cockpit.glb', meta: 'models/b777-300er-cockpit.meta.json', credit: 'FlightGear Boeing 777 flight deck (GPL v2)' },
     length: 73.9, span: 64.8, height: 18.5, wingArea: 436.8, mtow: 351500, oew: 167800, fuel: 145500,
     engines: { count: 2, type: 'turbofan', thrust: 513, name: 'GE90-115B' },
