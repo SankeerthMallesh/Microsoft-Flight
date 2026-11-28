@@ -50,6 +50,7 @@ export class FlightModel {
     // model (x fwd, y left, z up) -> body (x fwd, y right, z down)
     const toBody = (p) => [p[0], -p[1], -p[2]];
     this.gear = phys.gear.map((g) => ({ ...g, rb: toBody([g.x, g.y, g.z]), comp: 0, onGround: false }));
+    this.setupGear(ac);
     this.strikes = phys.strikes.map((s) => ({ ...s, rb: toBody([s.x, s.y, s.z]) }));
     let engPos = phys.engines.length ? phys.engines : [{ x: 0, y: 0, z: 0 }];
     // single-engine jets drawn by the procedural builder as a pair of rear nacelles: one engine on the centreline
@@ -431,6 +432,43 @@ export class FlightModel {
     this.updateMass();
   }
 
+  // Landing gear: oleo-pneumatic struts with tyre spring, preload, stroke and bump stop. The contact points in phys.gear
+  // are the *static* wheel bottoms (aircraft at design weight resting on its struts); a fully extended leg hangs
+  // ext = dt0 + xs lower, so the wheel touches first and the strut compresses to the static pose.
+  setupGear(ac) {
+    const mil = this.fighter, ga = this.isGA;
+    const W = (ac.oew + ac.mtow) / 2 * G0; // design weight
+    const n = this.gear.find((g) => g.name === 'nose'), mains = this.gear.filter((g) => g.name !== 'nose');
+    const xm = mains.length ? mains.reduce((a, g) => a + g.x, 0) / mains.length : 0;
+    const noseShare = n && n.x !== xm ? clamp(-xm / (n.x - xm), 0.03, 0.3) : 0;
+    const mainStroke = ga ? 0.15 : mil ? (ac.id === 'fa18ef' ? 0.45 : 0.3) : clamp(0.3 + ac.mtow / 1e6 * 0.4, 0.3, 0.55);
+    this.tyre = {
+      psi: ga ? 35 : mil ? 300 : 200, apk: (ga ? 8 : 6) * D2R, antiSkid: !ga,
+      pedal: (ga ? 10 : ac.family === 'A320' ? 6 : 7) * D2R, tiller: (ga ? 30 : mil ? 45 : 70) * D2R,
+    };
+    for (const g of this.gear) {
+      const nose = g.name === 'nose';
+      g.share = nose ? noseShare : (1 - noseShare) / Math.max(1, mains.length);
+      g.Fst = g.share * W;
+      g.L = nose && !ga && !mil ? 0.75 * mainStroke : mainStroke;
+      g.dt0 = ga ? 0.02 : 0.03;
+      g.Fpre = 0.3 * g.Fst;
+      g.xs = (1 - Math.pow(0.3, 1 / 1.3)) * g.L; // static strut compression (air spring at Fst)
+      g.ext = g.dt0 + g.xs;
+      g.S = 0.9 * g.L;
+      g.d = 0; g.slip = 0; g.locked = false;
+    }
+  }
+  // strut + tyre force and local stiffness for a deflection d (m) below the free (fully extended) wheel
+  strutForce(g, d) {
+    if (d <= 0) return [0, 0];
+    if (d < g.dt0) return [g.Fpre * d / g.dt0, g.Fpre / g.dt0];
+    const x = d - g.dt0, L = g.L;
+    if (x < g.S) { const r = L / (L - x); return [g.Fpre * Math.pow(r, 1.3), g.Fpre * 1.3 * Math.pow(r, 2.3) / L]; }
+    const rS = L / (L - g.S), F = g.Fpre * Math.pow(rS, 1.3) + 20 * g.Fst * (x - g.S);
+    return [F, g.Fpre * 1.3 * Math.pow(rS, 2.3) / L + 20 * g.Fst];
+  }
+
   groundContact(dt) {
     let F = [0, 0, 0], M = [0, 0, 0];
     const gH = this.groundH;
@@ -438,7 +476,18 @@ export class FlightModel {
     const R = this.q;
     const heading = quatToEuler(R).yaw;
     const vSpeed = Math.hypot(this.vel[0], this.vel[1]);
-    const steerMax = (this.isGA ? 30 : 70 - clamp((vSpeed / KT - 10) * 2.2, 0, 62)) * D2R;
+    const gsKt = vSpeed / KT;
+    const T = this.tyre;
+    // nose-wheel steering: tiller authority tapers with speed down to the rudder-pedal range
+    const tillerMax = this.isGA ? lerp(T.tiller, T.pedal, clamp((gsKt - 15) / 15, 0, 1)) : lerp(T.tiller, T.pedal, clamp((gsKt - 10) / 30, 0, 1));
+    const steerCmd = clamp(this.ctl.tiller * tillerMax + this.ctl.yaw * T.pedal, -tillerMax, tillerMax);
+    // runway friction: peak tyre-runway coefficient, lower when wet and falling with speed; dynamic hydroplaning above
+    // Vp = 9 sqrt(tyre psi) kt
+    let muP = 0.6;
+    if (this.runwayWet) {
+      const Vp = 9 * Math.sqrt(T.psi), t = clamp((gsKt - 0.85 * Vp) / (0.3 * Vp), 0, 1);
+      muP = 0.3 * (1 - 0.25 * clamp((gsKt - 40) / 100, 0, 1)) * (1 - 0.55 * t * t * (3 - 2 * t));
+    }
     const mg = this.mass * G0;
     const pts = [];
     if (this.gearPos > 0.98) for (const g of this.gear) pts.push({ g, gear: true });
@@ -446,50 +495,73 @@ export class FlightModel {
     for (const { g, gear } of pts) {
       const rN = qrot(R, g.rb);
       const ptAlt = this.h - rN[2];
-      const pen = gH - ptAlt;
-      if (pen <= (gear ? 0 : 0.05)) { if (gear) { g.comp = 0; g.onGround = false; } continue; }
+      const pen = gH - ptAlt; // penetration of the static wheel-bottom point
+      const d = gear ? pen + g.ext : pen; // strut + tyre deflection from the free extended wheel
+      if (d <= (gear ? 0 : 0.05)) { if (gear) { g.comp = 0; g.d = 0; g.onGround = false; g.slip = 0; } continue; }
       if (!gear) {
         if (g.kind === 'tail') { if (!this._tailStruck) { this._tailStruck = true; this.emit('warn', { text: 'TAIL STRIKE' }); this.emit('tailstrike', { pitch: quatToEuler(this.q).pitch * R2D }); } }
         else if (g.kind === 'wing' || g.kind === 'engine' || g.kind === 'nose') { this.crash(g.kind === 'wing' ? 'Wingtip struck the ground' : g.kind === 'engine' ? 'Engine pod struck the ground' : 'Nose impact'); return { F, M }; }
       }
       anyContact = true;
       const wB = cross(this.w, g.rb);
-      const vP = add(this.vel, qrot(R, wB)); // NED velocity of contact point
-      const share = gear ? (g.name === 'nose' ? 0.12 : 0.44) : 0.5;
-      const k = (share * mg) / 0.12;
-      const cdmp = 2 * 0.7 * Math.sqrt(k * share * this.mass);
-      let Fn = k * pen + cdmp * vP[2];
+      const vP = add(this.vel, qrot(R, wB)); // NED velocity of contact point (z > 0: compressing)
+      let Fn;
+      if (gear) {
+        const [Fs0, kl] = this.strutForce(g, d);
+        const m = Math.max(g.share, 0.05) * this.mass;
+        const vz = vP[2];
+        const c = 2 * (vz > 0 ? 0.5 : 1.2) * Math.sqrt(kl * m);
+        Fn = Fs0 + c * vz + (vz > 0 ? 0.6 * g.Fst / 9 * vz * vz : 0);
+      } else {
+        const k = (0.5 * mg) / 0.12;
+        Fn = k * pen + 2 * 0.7 * Math.sqrt(k * 0.5 * this.mass) * vP[2];
+      }
       if (gear && !g.onGround) {
         g.onGround = true;
         if (!this.onGround && this.airTime > 1 && !this._tdFrame) { this._tdFrame = true; this.touchdown(vP[2]); }
       }
       Fn = clamp(Fn, 0, mg * 4);
       if (pen > (gear ? 1.1 : 0.6) && Math.abs(vP[2]) > 3) { this.crash('Structural failure on impact'); return { F, M }; }
-      if (gear) { g.comp = pen; wow++; }
+      if (gear) { g.comp = Math.max(0, pen); g.d = d; wow++; }
       // wheel direction
       let dir = heading;
-      if (gear && g.steer && this.hyd.nws) dir += clamp(this.ctl.tiller !== 0 ? this.ctl.tiller : this.ctl.yaw, -1, 1) * steerMax;
+      if (gear && g.steer && this.hyd.nws) dir += steerCmd;
       const fwd = [Math.cos(dir), Math.sin(dir), 0], side = [-Math.sin(dir), Math.cos(dir), 0];
       const vl = vP[0] * fwd[0] + vP[1] * fwd[1];
       const vs = vP[0] * side[0] + vP[1] * side[1];
-      // tyre friction: rolling ~0.015-0.02; anti-skid braking coefficient ~0.5 dry, ~0.25 wet
-      // (falls with speed on a wet runway: aquaplaning tendency)
-      const wet = this.runwayWet;
-      const gsKt = vSpeed / KT;
-      const brakeMu = (this.isGA ? 0.62 : 1) * (wet ? 0.27 - 0.08 * clamp((gsKt - 60) / 80, 0, 1) : 0.5);
-      let mu = gear ? 0.018 : 0.45;
+      // longitudinal: rolling resistance + brakes. Airliners/fighters: anti-skid holds the braking coefficient just
+      // under the runway's peak; GA brakes have no anti-skid and lock (skid) when the pedal force exceeds the grip
+      let mu = gear ? 0.018 : 0.45, latK = 1;
       if (gear && g.brake) {
-        const man = g.name === 'left' ? this.ctl.brakeL : this.ctl.brakeR;
+        const man = g.name === 'left' ? this.ctl.brakeL : g.name === 'right' ? this.ctl.brakeR : Math.max(this.ctl.brakeL, this.ctl.brakeR);
         const br = this.parkingBrake ? 1 : Math.max(man, this.autoBrake || 0) * this.hyd.brakes;
-        mu += brakeMu * br;
+        g.locked = false;
+        if (T.antiSkid) mu += Math.min(0.5 * br, 0.9 * muP);
+        else {
+          const cap = 0.3 * br; // GA toe brakes: ~0.3 g max on dry pavement
+          if (cap > muP && Math.abs(vl) > 1) { g.locked = true; mu += 0.75 * muP; latK = 0.25; } else mu += Math.min(cap, muP);
+        }
       }
       const Fl = -clamp(vl * Fn * 3, -mu * Fn, mu * Fn);
-      const latMu = gear ? (wet ? 0.45 : 0.75) : 0.5;
-      const Fs = -clamp(vs * Fn * 4, -latMu * Fn, latMu * Fn);
+      // lateral: tyre side force from the slip angle (Pacejka-style curve peaking at ~6 deg, 8 deg GA), limited by
+      // what longitudinal braking leaves of the friction circle; below 2 m/s a simple velocity clamp holds the aircraft
+      const latMu = gear ? 1.25 * muP : 0.5;
+      let Fs;
+      const vabs = Math.hypot(vl, vs);
+      const lin = -clamp(vs * Fn * 4, -latMu * Fn, latMu * Fn);
+      if (gear && vabs > 1) {
+        const a = Math.atan2(Math.abs(vs), Math.max(Math.abs(vl), 0.1)), B = 2.08 / T.apk;
+        const circle = Math.max(0.3, Math.sqrt(Math.max(0, 1 - (Fl / Math.max(muP * Fn, 1e-6)) ** 2)));
+        const pac = -Math.sign(vs) * latMu * Fn * Math.sin(1.4 * Math.atan(B * a)) * circle * latK;
+        const t = clamp(vabs - 1, 0, 1);
+        Fs = lin * (1 - t) + pac * t;
+        g.slip = a;
+      } else Fs = lin;
       const FN = [fwd[0] * Fl + side[0] * Fs, fwd[1] * Fl + side[1] * Fs, -Fn];
       const Fb = qrotInv(R, FN);
       F = add(F, Fb); M = add(M, cross(g.rb, Fb));
     }
+    this.steerAngle = steerCmd;
     // heavy rotational damping on ground to stop oscillations
     if (wow > 0) {
       M = add(M, [-this.w[0] * this.Ixx * 1.2, 0, -this.w[2] * this.Izz * 0.6 * (vSpeed < 3 ? 2 : 0.15)]);

@@ -748,15 +748,29 @@ export class World {
       a.n.matrix = this.hingeMatrix(a.p0, axis, a.side > 0 ? -teDown : teDown, t);
     }
     const k = 1 - fm.gearPos; // 0 = down, 1 = retracted
+    // oleo travel from the physics: a leg hangs lower when unloaded and rises as its strut compresses
+    // (model z up; fixed-gear legs are part of the body and do not move)
+    const fixed = fm.ac.geo.fixedGear;
+    const legDz = (name) => {
+      const g = fm.gear.find((x) => x.name === name);
+      return g && g.ext != null && !fixed ? clamp((g.d || 0) - g.ext, -0.15, 0.12) : 0;
+    };
+    const dzN = legDz('nose'), dzL = legDz('left'), dzR = legDz('right'), dzB = (dzL + dzR) / 2;
+    const ID = this._identity || (this._identity = C().Matrix4.clone(C().Matrix4.IDENTITY));
     for (const gl of this.gearLegs) {
-      if (gl.kind === 'hide') { gl.n.show = fm.gearPos > 0.5; continue; }
+      if (gl.kind === 'hide') {
+        gl.n.show = fm.gearPos > 0.5;
+        const dz = gl.node === 'gearN' ? dzN : gl.node === 'gearL' ? dzL : gl.node === 'gearR' ? dzR : dzB;
+        if (gl.n.show && (dz || gl._dz)) { gl.n.matrix = dz ? C().Matrix4.fromTranslation(new (C().Cartesian3)(0, 0, dz)) : ID; gl._dz = dz; }
+        continue;
+      }
       gl.n.show = fm.gearPos > 0.03;
       if (!gl.n.show) continue;
       const ang = k * 88 * D;
-      if (gl.kind === 'nose') gl.n.matrix = this.hingeMatrix(gl.pivot, [0, 1, 0], -ang);
-      else if (gl.kind === 'mainL') gl.n.matrix = this.hingeMatrix(gl.pivot, [1, 0, 0], -ang);
-      else if (gl.kind === 'mainR') gl.n.matrix = this.hingeMatrix(gl.pivot, [1, 0, 0], ang);
-      else gl.n.matrix = this.hingeMatrix(gl.pivot, [0, 1, 0], ang);
+      if (gl.kind === 'nose') gl.n.matrix = this.hingeMatrix(gl.pivot, [0, 1, 0], -ang, [0, 0, dzN]);
+      else if (gl.kind === 'mainL') gl.n.matrix = this.hingeMatrix(gl.pivot, [1, 0, 0], -ang, [0, 0, dzL]);
+      else if (gl.kind === 'mainR') gl.n.matrix = this.hingeMatrix(gl.pivot, [1, 0, 0], ang, [0, 0, dzR]);
+      else gl.n.matrix = this.hingeMatrix(gl.pivot, [0, 1, 0], ang, [0, 0, dzB]);
     }
   }
 
