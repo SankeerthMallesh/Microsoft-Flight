@@ -83,6 +83,12 @@ display tubes. The 767-300ER reuses this flight deck (the 757 and 767 share a co
 
 Converted the same way; FlightGear's six display pages were removed so OpenSkies' live PFD, ND and EICAS sit on the display units.
 
+| File | Original | Authors | License |
+| --- | --- | --- | --- |
+| `md-11f-cockpit.glb` | McDonnell Douglas MD-11 for [FlightGear](https://www.flightgear.org/) (flight deck, overheads, glareshield FCP, pedestal, MCDUs, standby instruments), from the official FlightGear aircraft download mirror | Josh Davidson (Octal450; systems, instruments), Semir Gebran (CaptB), John Williams (tikibar) and Jormapaappa1235 (3D, textures) | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (dense parts decimated); OpenSkies draws its live PFD, ND, engine and standby displays on the six display units.
+
 ### Shared flight decks for types with no open-licence deck of their own
 
 No GPL/CC deck exists for these types, so each reuses the closest open deck above, repositioned to its own nose and eye height:

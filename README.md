@@ -126,6 +126,7 @@ js/cockpit/instruments.js  PFD / ND / EICAS
 - The 3D CRJ700/CRJ900 flight deck comes from the [FlightGear](https://www.flightgear.org/) CRJ700 family (Ryan "Skyop" Miller, Henning S., D-JSB, Daniel M. and contributors), GPL v2.
 - The 3D Boeing 757 flight deck (757-200, also used on the 767-300ER) comes from the [FlightGear](https://www.flightgear.org/) Boeing 757-200 (Liam Gathercole, Skyop, Isaias Prestes, Juuso Tapaninen, John Williams and contributors), GPL v2.
 - The 3D Boeing 717 flight deck comes from the [FlightGear](https://www.flightgear.org/) Boeing 717-200 (Gary Neely and Ryan "Skyop" Miller), GPL v2.
+- The 3D MD-11 flight deck comes from the [FlightGear](https://www.flightgear.org/) McDonnell Douglas MD-11 (Josh Davidson/Octal450, Semir Gebran, John Williams, Jormapaappa1235), GPL v2.
 - The 3D ATR 72/42 flight deck comes from the [FlightGear](https://www.flightgear.org/) ATR 72-500 (Ryan Miller and contributors), GPL v2.
 - The F-15C Eagle (exterior and 3D cockpit) comes from the [FlightGear](https://www.flightgear.org/) F-15 (3D model by Enrique Laso; systems, cockpit and FDM by Richard Harrison and contributors), GPL v2.
 - The F-16C Fighting Falcon (exterior and 3D cockpit) comes from the [FlightGear](https://www.flightgear.org/) F-16 (Erik Hofman; Martin "Pegasus" Schmitt and Prohm "Rama" Snitwong cockpit; Nikolai V. Chr. "Leto"; J Maverick 16; Pensacola liveries and contributors), GPL v2.

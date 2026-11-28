@@ -1,0 +1,10 @@
+{
+ "exterior": "Models/MD-11F-GE.ac", "extNames": "^fuselage(\\.cone)?$",
+ "xcg": 24.2935, "groundFG": -5.39, "groundZ": -4.61,
+ "keep": "^Models/(Cockpit/|Instruments/)",
+ "dropNames": "\\.light(\\.\\d+)?$|\\.off$|^ND\\.off|[Gg]lass|reflect|halo|DomeLights|_lit$|^hud|^HUD|^rect(\\.\\d+)?$",
+ "darkScreens": true,
+ "decimateOver": 3000, "decimateMin": 0.25,
+ "screens": { "pfd": ["pfd1.screen"], "nd": ["ND.screenL"], "eicas": ["ead.screen"], "eicas2": ["sd.screen"], "nd2": ["ND.screenR"], "pfd2": ["pfd2.screen"], "isis": ["iesi.screen"] },
+ "eyeFG": [-26.79, -0.524, 1.36], "pitchDeg": -14
+}
