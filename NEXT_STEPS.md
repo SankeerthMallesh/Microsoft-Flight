@@ -54,12 +54,12 @@ Steam-gauge decks get live round gauges: map `asi`, `ai`, `alt`, `tc`, `hi`, `vs
 `js/main.js` crops each gauge from the live six-pack onto the face.
 Cross-size deck offsets: `scratchpad xofs` rule = put the eye ~2.6 m (narrow-body) / 3.3 m (wide-body) behind the nose at (procedural eye height − 0.3 m).
 
-**No detailed exterior yet (about 49):**
-a220-300, a319neo, a321neo, a330-200, a330-300, a330-900, a340-600, a350-900, a350-1000, a380-800, a300-600f,
-b737-700, b737-900er, b737-max7, b737-max9, b737-max10, b717-200, b747-400, b747-8i, b747-8f, b757-200,
-b767-300er, b767-400er, b777-200er, b777f, b777-9, b787-8, b787-9, b787-10, md-11f,
-e175, e190, e190-e2, e195-e2, crj700, crj900, atr42-600, atr72-600, dash8-400, c919, ssj100,
-g650, global7500, cj4, kingair350, pc12, sr22, pa28, c172
+**Detailed exteriors added on 2026-11-28:** b757-200, b777-200er, b777f, b787-8, b787-9, b787-10 (plugs), b747-8i, b747-8f,
+a319neo, a321neo (A320neo with plugs). Configs in `tools/livery-prep/fg/*.json`; `tools/livery-prep/whiten.py` paints airline colours
+out of a FlightGear livery so it can be the window/door decal base. Still missing (re-check with the command below), roughly:
+a220-300, a330s, a340-600, a350s, a380-800, a300-600f, b737-700/900er/max7/9/10, b747-400, b767s, b777-9, b717-200, md-11f,
+E-Jets, CRJ700/900, ATRs, dash8-400, c919, ssj100, bizjets, GA. Downloaded and usable FlightGear sources: A380, CRJ700-family,
+ATR-72-500, 767-300, 717, MD-11 (has an MD-11F model), A300-600 (has a 600F), QSeries, King Air, PC-12, SR22T, Piper PA-28, c182s.
 
 Re-check both lists with this command:
 
@@ -73,7 +73,7 @@ node -e "import('./js/data/aircraft.js').then(m=>{const L=Object.values(m).find(
    Offset rule for a shared deck: `offset = [xcg(type) − xcg(base), 0, groundZ(type) − groundZ(base)]` from `buildAircraft(ac).physics`.
 2. ~~New cockpits~~ DONE (see status above). Known gaps: the C172 uses the 182S cabin; the PC-12 deck is the older analog panel (not NGX).
 3. **Exteriors, family by family:** 787 → 747 → A320 family → A350 → A330/A340 → 757/767 → E-Jets/CRJ/ATR/Dash 8 → bizjets → GA.
-4. **Landing gear physics** (`js/sim/flightmodel.js`, ground contact). Design worked out last session (not yet written):
+4. ~~**Landing gear physics**~~ **DONE 2026-11-28** (`setupGear`/`strutForce`/`groundContact` in `js/sim/flightmodel.js`, visual strut travel in `animateParts`). Not yet done from the list below: bogie tilt, per-type real wheel/bogie positions, wheel spin. Design as implemented:
    - Contact points in `phys.gear` are the *static* wheel bottoms. Fully extended gear hangs `ext = dt0 + xs` lower.
    - Deflection `d = pen + ext`. Tyre only below `dt0` (0.03 m, GA 0.02): `F = Fpre·d/dt0`. Strut beyond: `x = d − dt0`, air spring `F = Fpre·(L/(L−x))^1.3`, `Fpre = 0.3·Fst`, `xs = 0.603·L`, stroke `S = 0.9·L` then bump stop `+20·Fst·(x−S)`.
    - `Fst` = gear's geometric static share (from nose/main x about the CG, model x = 0) × design weight `(oew + mtow)/2` × g, so the aircraft sits exactly at the builder pose.
@@ -153,7 +153,7 @@ The test had no Cesium token, so the Google 3D scenery was not tested. Fix these
    Make sure the game always goes through the `/api/feed` relay on Pages, and that buildings fail quietly.
    Add the Overpass host to the relay allow-list if needed.
    One request returns 404 (probably the missing `config.js` locally); confirm and silence it.
-6. **Speed reads about 7 kt while parked.** This is probably wind on the airspeed indicator; confirm it isn't the aircraft creeping with the parking brake set.
+6. ~~**Speed reads about 7 kt while parked.**~~ Confirmed 2026-11-28: ground speed is 0 with the parking brake set; the IAS is the wind. This is probably wind on the airspeed indicator; confirm it isn't the aircraft creeping with the parking brake set.
 7. **Not yet tested:** a full takeoff, cruise and landing in the browser, and night, rain and live traffic.
    Run a scripted flight per category (airliner, GA, fighter) with Playwright and check for stalls, gear and ground bugs and console errors.
 
