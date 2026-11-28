@@ -209,6 +209,7 @@ export const AIRCRAFT = [
   // ---------------------------------------------------------------- BOEING
   {
     id: 'b737-700', maker: 'Boeing', name: '737-700', family: '737 NG', category: 'Narrow-body',
+    detailed: { glb: 'models/b737-700.glb', meta: 'models/b737-700.meta.json', credit: '"B737-800 Model" by hakai315 (Sketchfab), CC BY 4.0 — modified, shortened to the 737-700' },
     cockpit: { glb: 'models/b737-800-cockpit.glb', meta: 'models/b737-800-cockpit.meta.json', offset: [-2.769, 0, -0.021], credit: 'FlightGear 737-800 flight deck (GPL v2), adapted for the 737-700' },
     length: 33.6, span: 35.8, height: 12.5, wingArea: 124.6, mtow: 70080, oew: 38150, fuel: 20900,
     engines: { count: 2, type: 'turbofan', thrust: 116.5, name: 'CFM56-7B' },
@@ -242,6 +243,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'b737-max9', maker: 'Boeing', name: '737 MAX 9', family: '737 MAX', category: 'Narrow-body',
+    detailed: { glb: 'models/b737-max9.glb', meta: 'models/b737-max9.meta.json', credit: '"Boeing 737 MAX 8" by Dlourine (Sketchfab), CC BY 4.0 — modified, stretched to the MAX 9' },
     cockpit: { glb: 'models/b737-800-cockpit.glb', meta: 'models/b737-800-cockpit.meta.json', offset: [1.426, 0, -0.326], screenScale: [1.12, 1.04], credit: 'FlightGear 737-800 flight deck (GPL v2), adapted for the 737 MAX' },
     length: 42.16, span: 35.9, height: 12.3, wingArea: 127, mtow: 88310, oew: 50300, fuel: 20700,
     engines: { count: 2, type: 'turbofan', thrust: 130.4, name: 'CFM LEAP-1B' },
@@ -521,6 +523,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'b737-max7', maker: 'Boeing', name: '737 MAX 7', family: '737 MAX', category: 'Narrow-body',
+    detailed: { glb: 'models/b737-max7.glb', meta: 'models/b737-max7.meta.json', credit: '"Boeing 737 MAX 8" by Dlourine (Sketchfab), CC BY 4.0 — modified, shortened to the MAX 7' },
     cockpit: { glb: 'models/b737-800-cockpit.glb', meta: 'models/b737-800-cockpit.meta.json', offset: [-1.728, 0, -0.326], screenScale: [1.12, 1.04], credit: 'FlightGear 737-800 flight deck (GPL v2), adapted for the 737 MAX' },
     length: 35.56, span: 35.9, height: 12.3, wingArea: 127, mtow: 80286, oew: 42240, fuel: 20700,
     engines: { count: 2, type: 'turbofan', thrust: 130.4, name: 'CFM LEAP-1B' },
@@ -531,6 +534,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'b737-900er', maker: 'Boeing', name: '737-900ER', family: '737 NG', category: 'Narrow-body',
+    detailed: { glb: 'models/b737-900er.glb', meta: 'models/b737-900er.meta.json', credit: '"B737-800 Model" by hakai315 (Sketchfab), CC BY 4.0 — modified, stretched to the 737-900ER' },
     cockpit: { glb: 'models/b737-800-cockpit.glb', meta: 'models/b737-800-cockpit.meta.json', offset: [1.387, 0, -0.021], credit: 'FlightGear 737-800 flight deck (GPL v2), adapted for the 737-900ER' },
     length: 42.11, span: 35.8, height: 12.5, wingArea: 124.6, mtow: 85139, oew: 44676, fuel: 22800,
     engines: { count: 2, type: 'turbofan', thrust: 121.4, name: 'CFM56-7B27' },
@@ -541,6 +545,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'b737-max10', maker: 'Boeing', name: '737 MAX 10', family: '737 MAX', category: 'Narrow-body',
+    detailed: { glb: 'models/b737-max10.glb', meta: 'models/b737-max10.meta.json', credit: '"Boeing 737 MAX 8" by Dlourine (Sketchfab), CC BY 4.0 — modified, stretched to the MAX 10' },
     cockpit: { glb: 'models/b737-800-cockpit.glb', meta: 'models/b737-800-cockpit.meta.json', offset: [2.032, 0, -0.326], screenScale: [1.12, 1.04], credit: 'FlightGear 737-800 flight deck (GPL v2), adapted for the 737 MAX' },
     length: 43.8, span: 35.9, height: 12.5, wingArea: 127, mtow: 89765, oew: 51800, fuel: 20700,
     engines: { count: 2, type: 'turbofan', thrust: 130.4, name: 'CFM LEAP-1B' },

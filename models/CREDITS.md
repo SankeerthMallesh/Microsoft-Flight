@@ -71,6 +71,11 @@ measured hubs. The ATR 42 is the ATR 72 fuselage shortened by 4.5 m (it keeps th
 
 Converted the same way (configs `tools/livery-prep/fg/crj700.json`, `crj900.json`; decal from the package's blank paint texture).
 
+`b737-700.glb` and `b737-900er.glb` are the CC BY 4.0 "B737-800 Model" by [hakai315](https://sketchfab.com/hakai315) above, and
+`b737-max7.glb`, `b737-max9.glb`, `b737-max10.glb` the CC BY 4.0 "Boeing 737 MAX 8" by [Dlourine](https://sketchfab.com/fDlruosne),
+shortened or stretched with fuselage plugs ahead of and behind the wing to each type's real length (`tools/livery-prep/bl_stretch.py`,
+which also re-derives the livery mapping along the new length).
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |
