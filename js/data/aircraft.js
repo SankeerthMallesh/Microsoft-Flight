@@ -625,6 +625,7 @@ export const AIRCRAFT = [
   {
     id: 'f22a', maker: 'Lockheed Martin', name: 'F-22A Raptor', family: 'F-22', category: 'Military',
     detailed: { glb: 'models/f22a.glb', meta: 'models/f22a.meta.json', credit: 'FlightGear Lockheed-Martin FA-22A Raptor by Fabrizio Fracaroli (AeroFab), GPL v2 — modified' },
+    cockpit: { glb: 'models/f22a-cockpit.glb', meta: 'models/f22a-cockpit.meta.json', credit: 'FlightGear FA-22A Raptor cockpit (GPL v2)' },
     length: 18.92, span: 13.56, height: 5.08, wingArea: 78.04, mtow: 38000, oew: 19700, fuel: 8200,
     // two P&W F119-PW-100, 2D thrust-vectoring nozzles (±20° pitch): ~26,000 lbf dry / ~35,000 lbf in afterburner each
     engines: { count: 2, type: 'turbofan', thrust: 116, thrustAB: 156, name: 'P&W F119-PW-100 (thrust vectoring)' },
@@ -637,6 +638,7 @@ export const AIRCRAFT = [
   {
     id: 'f35a', maker: 'Lockheed Martin', name: 'F-35A Lightning II', family: 'F-35', category: 'Military',
     detailed: { glb: 'models/f35a.glb', meta: 'models/f35a.meta.json', credit: 'FlightGear F-35 Lightning II by Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie and Gary Brown, GPL v2 — modified (shown as the conventional F-35A)' },
+    cockpit: { glb: 'models/f35a-cockpit.glb', meta: 'models/f35a-cockpit.meta.json', credit: 'FlightGear F-35 cockpit (GPL v2)' },
     length: 15.67, span: 10.7, height: 4.38, wingArea: 42.7, mtow: 31800, oew: 13290, fuel: 8278,
     // one P&W F135-PW-100: ~28,000 lbf dry / ~43,000 lbf in afterburner
     engines: { count: 1, type: 'turbofan', thrust: 125, thrustAB: 191, name: 'P&W F135-PW-100' },
@@ -655,6 +657,28 @@ export const AIRCRAFT = [
     flaps: FIGHTER_FLAPS, afterburner: { nozzles: [[-5.41, 0, -0.12, 0.45]] },
     geo: { d: 1.6, dh: 1.7, nose: 'bizjet', noseLen: 3.6, wingX: 0.5, sweep: 40, dihedral: 0, taper: 0.23, tip: 'none', gc: 0.75,
       eng: [{ mount: 'tail' }], nacD: 1.1, vt: { h: 2.6, x: 0.84 }, mainWheels: 1, tailLen: 2.0, fighter: true },
+  },
+  {
+    id: 'f14d', maker: 'Grumman', name: 'F-14D Super Tomcat', family: 'F-14', category: 'Military',
+    detailed: { glb: 'models/f14d.glb', meta: 'models/f14d.meta.json', credit: 'FlightGear F-14B Tomcat by Richard Harrison, Enrique Laso, xiii and contributors (GPL v2), shown in VF-2 F-14D paint' },
+    cockpit: { glb: 'models/f14d-cockpit.glb', meta: 'models/f14d-cockpit.meta.json', credit: 'FlightGear F-14 pilot cockpit (GPL v2)' },
+    length: 19.1, span: 19.55, height: 4.88, wingArea: 52.5, mtow: 33720, oew: 19838, fuel: 7348,
+    engines: { count: 2, type: 'turbofan', thrust: 71.2, thrustAB: 120.1, name: 'GE F110-GE-400 (afterburning)' },
+    perf: { mmo: 2.34, vmo: 800, cruiseMach: 0.85, ceiling: 53000, range: 1600, seats: '2', gMax: 7.5, gMin: -3, rollRate: 180, alphaMax: 30 },
+    flaps: FIGHTER_FLAPS, afterburner: { nozzles: [[-6.82, 1.48, -0.44, 0.5], [-6.82, -1.48, -0.44, 0.5]] },
+    geo: { d: 2.4, dh: 1.9, nose: 'bizjet', noseLen: 4.8, wingX: 0.45, sweep: 25, dihedral: 0, taper: 0.3, tip: 'none', gc: 0.9,
+      eng: [{ mount: 'tail' }], nacD: 1.3, vt: { h: 2.9, x: 0.86 }, mainWheels: 1, tailLen: 2.4, fighter: true },
+  },
+  {
+    id: 'fa18ef', maker: 'Boeing', name: 'F/A-18E Super Hornet', family: 'F/A-18E/F', category: 'Military', fbw: true,
+    detailed: { glb: 'models/fa18ef.glb', meta: 'models/fa18ef.meta.json', credit: '"Boeing F/A-18E Super Hornet" by ioai25312 (Sketchfab), CC BY 4.0 — modified' },
+    cockpit: { glb: 'models/fa18ef-cockpit.glb', meta: 'models/fa18ef-cockpit.meta.json', offset: [0, 0, 0.04], pitchDeg: -5, credit: '"Boeing F/A-18E Super Hornet" by ioai25312 (Sketchfab), CC BY 4.0 — cockpit' },
+    length: 18.31, span: 13.62, height: 4.88, wingArea: 46.45, mtow: 29937, oew: 14552, fuel: 6780,
+    engines: { count: 2, type: 'turbofan', thrust: 62.3, thrustAB: 97.9, name: 'GE F414-GE-400 (afterburning)' },
+    perf: { mmo: 1.8, vmo: 750, cruiseMach: 0.85, ceiling: 50000, range: 1250, seats: '1', gMax: 7.5, gMin: -3, rollRate: 220, alphaMax: 35 },
+    flaps: FIGHTER_FLAPS, afterburner: { nozzles: [[-6.79, 0.47, -0.34, 0.44], [-6.79, -0.47, -0.34, 0.44]] },
+    geo: { d: 2.0, dh: 1.9, nose: 'bizjet', noseLen: 4.4, wingX: 0.48, sweep: 28, dihedral: -3, taper: 0.3, tip: 'none', gc: 0.85,
+      eng: [{ mount: 'tail' }], nacD: 1.1, vt: { h: 2.6, x: 0.82 }, mainWheels: 1, tailLen: 2.2, fighter: true },
   },
 ];
 

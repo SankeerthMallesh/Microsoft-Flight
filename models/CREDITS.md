@@ -70,11 +70,22 @@ Converted the same way; OpenSkies draws its live PFD, ND, EICAS and standby onto
 Converted the same way. The -500's analog engine gauges were replaced by a centre display unit (as on the -600) carrying OpenSkies'
 live engine display; the live PFD and ND sit on the EADI/EHSI tubes. The ATR 42-600 reuses this flight deck.
 
-## Military jets (FlightGear, GPL)
+## Military jets
+
+| File | Original model | Author | License |
+| --- | --- | --- | --- |
+| `fa18ef.glb`, `fa18ef-cockpit.glb` | [Boeing F/A-18E "Super Hornet"](https://sketchfab.com/3d-models/boeing-fa-18e-super-hornet-9e852037bf2141dcb3fda17013958131) | [ioai25312](https://sketchfab.com/ioai25312) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+
+OpenSkies rescaled the Super Hornet to real dimensions (18.3 m), re-aligned it to the flight-model axes, grouped the landing gear
+for retraction, made the canopy clear glass, split out the cockpit (baked ambient occlusion) and added display/HUD quads so its
+DDIs, UFCD, MPCD and HUD show OpenSkies' live displays.
+
+### FlightGear (GPL)
 
 | File | Original | Authors | License |
 | --- | --- | --- | --- |
 | `f22a.glb` | Lockheed-Martin FA-22A Raptor for [FlightGear](https://www.flightgear.org/) (exterior, landing gear, control surfaces, thrust-vectoring nozzles, cockpit interior), from the official FlightGear aircraft download mirror | Fabrizio Fracaroli (AeroFab, 2010) | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+| `f22a-cockpit.glb` | Lockheed-Martin FA-22A Raptor for FlightGear (cockpit tub, instrument panel, ICP, HUD, side consoles, seat, stick and throttle, with the airframe seen from the cockpit) | Fabrizio Fracaroli (AeroFab, 2010) | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
 
 Converted from AC3D to glTF and aligned to the sim's model axes; landing gear grouped per leg (hidden when retracted),
 flaperons, ailerons, all-moving stabilators, twin rudders and the 2D thrust-vectoring nozzle flaps exported as hinged parts
@@ -82,6 +93,7 @@ animated by the flight controls (hinge lines in `f22a.meta.json`). Uses the mode
 
 | `f15c.glb`, `f15c-cockpit.glb` | F-15 Eagle for [FlightGear](https://www.flightgear.org/) (exterior, canopy, landing gear, nozzles; front cockpit with HUD, VSD, MPCD and TEWS), from the official FlightGear aircraft download mirror | Enrique Laso "Flying toaster" (3D model), Richard Harrison (zaretto; systems, cockpit, FDM) and other FlightGear contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
 | `f16c.glb`, `f16c-cockpit.glb` | F-16 Fighting Falcon for [FlightGear](https://www.flightgear.org/) (exterior, gold-tinted canopy, gear, P&W nozzle; MLU cockpit with HUD, MFDs, ICP, consoles), from the official FlightGear aircraft download mirror | Erik Hofman (main author), Martin "Pegasus" Schmitt and Prohm "Rama" Snitwong (cockpit textures and layout), Nikolai V. Chr. "Leto"/"Necolatis", J Maverick 16, Pensacola (liveries) and other FlightGear contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+| `f14d.glb`, `f14d-cockpit.glb` | F-14B Tomcat for [FlightGear](https://www.flightgear.org/) (exterior, gear, variable nozzles; pilot cockpit with VDI, HSD and HUD combiner), shown in the pack's VF-2 "Bounty Hunters" (F-14D squadron) livery, from the official FlightGear aircraft download mirror | Richard Harrison (zaretto; model, cockpit, FDM), Enrique Laso, xiii (liveries) and other FlightGear contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
 
 OpenSkies assembled the AC3D parts with `tools/fg-cockpit/bl_fg_exterior.py` (F-15C variant only: D-model canopy, stores, tanks
 and conformal tanks removed, canopy fasteners decimated, landing gear grouped for retraction, wheels levelled on one contact plane),
@@ -91,6 +103,7 @@ onto the HUD combiner and live displays onto the VSD, MPCD and TEWS. The afterbu
 | File | Original | Authors | License |
 | --- | --- | --- | --- |
 | `f35a.glb` | F-35B Lightning II for [FlightGear](https://www.flightgear.org/) (exterior, landing gear, control surfaces, nozzle, cockpit interior), from the official FlightGear aircraft download mirror | Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie and Gary Brown | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+| `f35a-cockpit.glb` | F-35B Lightning II for FlightGear (cockpit tub, panoramic display panel, glareshield, ejection seat, side-stick, throttle, canopy, with the airframe seen from the cockpit) | Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie and Gary Brown | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
 
 Converted the same way and presented as the conventional-take-off F-35A: the lift fan and external pylons were removed and the
 flight-test nose boom clipped; uses the model's low-visibility grey (VM-11) texture. Flaperons, split all-moving stabilators and
