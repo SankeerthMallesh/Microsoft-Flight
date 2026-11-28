@@ -1,0 +1,29 @@
+{
+ exterior": "Models/747-8i.ac",
+ extNames": "^(fuselage_1|nosecone)$",
+ xcg": 30.3913,
+ groundFG": -5.663,
+ groundZ": -5.7,
+ keep": "Models/(747-8i|747-8i_gear)\\.ac$",
+ drop": ":(cockpit.*|lav.*|cabinlighting.*|fuselage_in.*|Plane\\.001_0\\.001|beacon\\..*|line(\\.001)?|.*wiper.*)$",
+ fuselage": ":(fuselage_1|fuselage_1\\.001|nosecone)$",
+ fin": ":(vstab|rudder_1)$",
+ paintMats": "^M_747_400_l",
+ engine": ":(turbofan_capa_[LR]_\\d|turbofan_capa_rev_[LR]_\\d)$",
+ gear": {
+  gearN": ":(GearNose.*|Mesh2[025]|NLG_[LR]_sm(\\.in)?|Plane)$",
+  gearL": ":(wlg_left_.*|wlg\\.l[fr]|blg_left_.*|blg\\.l[fr]|Mesh[46])$",
+  gearR": ":(wlg_right_.*|wlg\\.r[fr]|blg_right_.*|blg\\.r[fr]|Mesh[28])$"
+ },
+ tires": {
+  gearN": ":GearNoseWheels_[01]$",
+  gearL": ":(wlg|blg)\\.l[fr]$",
+  gearR": ":(wlg|blg)\\.r[fr]$"
+ },
+ decal": {
+  tex": "/tmp/claude-0/-home-user-Microsoft-Flight/f6973abe-636d-50c9-ae1f-049b1d95449c/scratchpad/fg/747-8i/747-8i/Models/fuselage.png",
+  mats": "^M_747_400_l",
+  objects": ":fuselage_1$"
+ },
+ maxTex": 2048
+}

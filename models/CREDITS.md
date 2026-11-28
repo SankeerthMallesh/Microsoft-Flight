@@ -33,6 +33,11 @@ Converted the same way (configs `tools/livery-prep/fg/b787-*.json`); the Boeing 
 (windows and doors kept as the decal). The 787-9 and 787-10 are the 787-8 model with fuselage plugs ahead of and behind the wing
 (+6.1 m and +11.6 m), matching their real lengths.
 
+| `b747-8i.glb`, `b747-8f.glb` | Boeing 747-8i / 747-8F for [FlightGear](https://www.flightgear.org/) (exteriors and landing gear), from the official FlightGear aircraft download mirror | John Williams; Gijs de Rooy (original 747-8), Grupo FGBr and other FlightGear contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (configs `tools/livery-prep/fg/b747-8i.json`, `b747-8f.json`; the decal base is the package's own plain
+`fuselage.png` / `freighter.png`, given here as a path inside the FlightGear zip). The four main gear legs are grouped into left/right.
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |
