@@ -1,0 +1,10 @@
+{
+ "exterior": "Models/717-200.ac", "extNames": "^Fuselage$",
+ "xcg": 18.5621, "groundFG": -4.41, "groundZ": -2.47,
+ "keep": "^Models/(Flightdeck/|Instruments/)",
+ "dropNames": "^Off|_lit$|_on$|_light$|lights$|halo|[Gg]lass|reflect|\\.spot$|^hud|^HUD",
+ "dropSrcNames": "Instruments/(PFD/PFD|MFD/MFD|EICAS/EICAS)\\.ac:(?!(Background|Border)(\\.00[0-9])?$)",
+ "darkScreens": true,
+ "screens": { "pfd": ["Background"], "nd": ["Background.001"], "eicas": ["Background.002"], "eicas2": ["Background.005"], "nd2": ["Background.004"], "pfd2": ["Background.003"] },
+ "eyeFG": [-15.85, -0.5, -0.6], "pitchDeg": -8
+}

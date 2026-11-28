@@ -77,6 +77,12 @@ live engine display; the live PFD and ND sit on the EADI/EHSI tubes. The ATR 42-
 Converted the same way; FlightGear's EADI/EHSI/EICAS page objects were removed so OpenSkies' live PFD, ND and EICAS sit on the
 display tubes. The 767-300ER reuses this flight deck (the 757 and 767 share a common flight deck and type rating).
 
+| File | Original | Authors | License |
+| --- | --- | --- | --- |
+| `b717-200-cockpit.glb` | Boeing 717-200 for [FlightGear](https://www.flightgear.org/) (flight deck shell, overhead, glareshield, pedestal, seats and display units), from the official FlightGear aircraft download mirror | Gary Neely (3D, cockpit shell) and Ryan "Skyop" Miller (3D, FDM, systems) | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way; FlightGear's six display pages were removed so OpenSkies' live PFD, ND and EICAS sit on the display units.
+
 ### Shared flight decks for types with no open-licence deck of their own
 
 No GPL/CC deck exists for these types, so each reuses the closest open deck above, repositioned to its own nose and eye height:
