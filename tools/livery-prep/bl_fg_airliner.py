@@ -28,8 +28,9 @@ rx = lambda k, d='^$': re.compile(cfg.get(k, d))
 ext = [o for o in objs if o.get('src') == cfg['exterior'] and re.search(cfg.get('extNames', ''), o.name)]
 xs = [(o.matrix_world @ v.co).x for o in ext for v in o.data.vertices]
 noseFG = cfg.get('noseFG', min(xs))
+cfg.setdefault('groundZ', lay['groundZ'])
 czFG = cfg['groundFG'] - cfg['groundZ']
-xcg = cfg['xcg']; S = cfg.get('scale', 1.0)
+xcg = cfg.get('xcg', lay['xcg']); S = cfg.get('scale', 1.0)
 # model = (-(x - nose) * S + xcg, -y * S, (z - czFG) scaled about the ground plane)
 gF, gZ = cfg['groundFG'], cfg['groundZ']
 A = Matrix(((-S, 0, 0, xcg + noseFG * S), (0, -S, 0, 0), (0, 0, S, gZ - gF * S), (0, 0, 0, 1)))
@@ -74,7 +75,7 @@ def setmat(o, m):
     o.data.materials.clear(); o.data.materials.append(m)
     for p in o.data.polygons: p.material_index = 0
 for key, mname, rgb, rough, metal in (('glass', 'GLASS', (0.035, 0.045, 0.06), 0.06, 0.3), ('dark', 'DARK', (0.08, 0.08, 0.09), 0.6, 0.0),
-                                       ('grey', 'GREY', (0.55, 0.57, 0.6), 0.45, 0.2)):
+                                       ('grey', 'GREY', (0.55, 0.57, 0.6), 0.45, 0.2), ('cabinWindows', 'WINDOW', (0.025, 0.03, 0.04), 0.3, 0.0)):
     for o in match(key): setmat(o, flat(mname, rgb, rough, metal))
 # engine cowls: livery engine colour; faces aft of `engineAft` (distance from the nose, or list per engine y band
 # [[|y|min, |y|max, xn], ...]) are exhaust plugs / nozzles and get bare metal
@@ -94,11 +95,13 @@ for o in match('wingPaint'):
 maxe = cfg.get('maxEdge', 1.2)
 for o in fus:
     bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=cfg.get('weld', 0.003))  # AC files split verts at UV seams -> shading steps
     for _ in range(4):
         long = [e for e in bm.edges if e.calc_length() > maxe]
         if not long: break
         bmesh.ops.subdivide_edges(bm, edges=long, cuts=1, use_grid_fill=False)
         bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    for f in bm.faces: f.smooth = True  # new faces must not come out flat-shaded
     bm.to_mesh(o.data); bm.free(); o.data.update()
 
 # measured cross-section along the fuselage: crown/keel z near the centre line, half width
@@ -126,11 +129,21 @@ H0 = (np.percentile(top, 50) - np.percentile(bot, 50)) / 2
 bpro = np.array(lay['profile'])  # [xn, cz, ht, hw]
 xc = (edges[:-1] + edges[1:]) / 2
 b_ht = np.interp(xc, bpro[:, 0], bpro[:, 2]); b_H = np.percentile(bpro[:, 2], 60)
-bot = np.maximum(bot, top - 2 * b_ht / b_H * H0 * cfg.get('keelK', 1.0))
-CZ, HT = (top + bot) / 2, np.maximum((top - bot) / 2, 0.05)
+# smooth mapping: the real crown line, with the builder's (smooth) relative section depth below it, so wing-body
+# fairings and gear pods do not make the cheat lines jagged
+k2 = 25; ker2 = np.ones(2 * k2 + 1) / (2 * k2 + 1)
+top = np.convolve(np.pad(top, k2, mode='edge'), ker2, mode='valid')
+HT = np.maximum(b_ht / b_H * H0 * cfg.get('keelK', 1.0), 0.05)
+CZ = top - HT
 def section(xn):
     return np.interp(xn, xc, CZ), np.interp(xn, xc, HT)
 
+# parts coplanar with the fuselage skin (cabin window panes): push them out radially so they win the depth test
+for o in match('pushOut'):
+    for v in o.data.vertices:
+        cz, _ = section(xcg - v.co.x); n = Vector((0, v.co.y, v.co.z - cz))
+        if n.length > 1e-4: v.co += n.normalized() * cfg.get('pushOutBy', 0.02)
+    o.data.update()
 liv_img = bpy.data.images.new('LIVERY_TEX', 4, 4)
 liv = bpy.data.materials.new('LIVERY'); liv.use_nodes = True
 bs = liv.node_tree.nodes['Principled BSDF']
@@ -156,21 +169,39 @@ if dec:
             dr.polygon([((uvl[li].uv[0] % 1) * W, (1 - uvl[li].uv[1] % 1) * Hh) for li in p.loop_indices], fill=255)
     er = dec.get('erode', 5)
     mask = mask.filter(ImageFilter.MinFilter(2 * er + 1))
-    a = np.asarray(im).astype(np.float32) / 255; mk = np.asarray(mask).astype(np.float32) / 255
+    mk = np.asarray(mask).astype(np.float32) / 255
     r = dec.get('radius', 14)
     def box1(x, ax):
-        c = np.cumsum(np.pad(x, [(r + 1, r) if a == ax else (0, 0) for a in range(2)], mode='edge'), axis=ax, dtype=np.float64)
-        sl = lambda s, e: tuple(slice(s, e) if a == ax else slice(None) for a in range(2))
+        c = np.cumsum(np.pad(x, [(r + 1, r) if a_ == ax else (0, 0) for a_ in range(2)], mode='edge'), axis=ax, dtype=np.float64)
+        sl = lambda s0, e: tuple(slice(s0, e) if a_ == ax else slice(None) for a_ in range(2))
         n = x.shape[ax]
         return ((c[sl(2 * r + 1, 2 * r + 1 + n)] - c[sl(0, n)]) / (2 * r + 1)).astype(np.float32)
     def blur(x): return box1(box1(box1(box1(x, 0), 1), 0), 1)
     nm = blur(mk) + 1e-4
-    lum = a @ np.array([0.3, 0.55, 0.15], np.float32)
-    bg = blur(lum * mk) / nm
-    chroma = a.max(2) - a.min(2)
-    diff = np.maximum(bg - lum, chroma * 0.6) * mk  # darker than the surrounding paint, or coloured (placards)
     t0, t1 = dec.get('thresh', [0.04, 0.14])
-    al = np.clip((diff - t0) / (t1 - t0), 0, 1) * mk
+    def feature(img):
+        a = np.asarray(img.convert('RGB').resize((W, Hh))).astype(np.float32) / 255
+        lum = a @ np.array([0.3, 0.55, 0.15], np.float32)
+        bg = blur(lum * mk) / nm
+        chroma = a.max(2) - a.min(2)
+        diff = np.maximum(bg - lum, chroma * dec.get('chroma', 0.6)) * mk  # darker than the surrounding paint, or coloured (placards)
+        return a, np.clip((diff - t0) / (t1 - t0), 0, 1) * mk
+    if dec.get('consensus'):
+        # no blank livery: keep what most liveries agree on (doors, windows, placards), averaged colour
+        import glob
+        paths = sorted(glob.glob(dec['consensus']))[:dec.get('maxLiveries', 12)]
+        als, csum, cnt = [], np.zeros((Hh, W, 3), np.float32), np.zeros((Hh, W), np.float32)
+        for pth in paths:
+            a_, al_ = feature(Image.open(pth)); als.append(al_.astype(np.float16))
+            w_ = (al_ > 0.5).astype(np.float32); csum += a_ * w_[..., None]; cnt += w_
+        al = np.percentile(np.stack(als), 100 - dec.get('agree', 70), axis=0).astype(np.float32)
+        a = csum / np.maximum(cnt, 1)[..., None]
+        print('decal consensus of', len(paths), 'liveries')
+    else:
+        a, al = feature(im)
+    # only dark or coloured marks: near-white texels (baked shading in the source paint) must not cover the livery
+    lum_ = a @ np.array([0.3, 0.55, 0.15], np.float32); chr_ = a.max(2) - a.min(2)
+    al *= np.clip(np.maximum((dec.get('maxLum', 0.82) - lum_) / 0.12, (chr_ - 0.12) / 0.1), 0, 1)
     rgba = np.dstack([a, al]); rgba = (rgba * 255).astype(np.uint8)
     # crop to the used area
     ys, xs_ = np.nonzero(al > 0.02)
@@ -238,7 +269,9 @@ def uv_fus(p, side):
     cz, ht = section(xn)
     zn = max(-1, min(1, (p.z - cz) / ht))
     u = xn / L if side > 0 else 1 - xn / L
-    v = (0.25 if side > 0 else 0) + math.acos(zn) / math.pi * 0.25
+    th = math.acos(zn) / math.pi
+    # the left-side crown row sits next to the right-side belly row in the atlas: keep a margin so mipmaps don't bleed
+    v = 0.25 + 0.006 + th * 0.244 if side > 0 else th * 0.244
     return u, v
 def uv_fin(p, side):
     xn = xcg - p.x
