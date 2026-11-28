@@ -1,0 +1,13 @@
+{ "exterior": "Models/757-200.ac", "extNames": "^Fuselage$", "xcg": 19.6981, "groundFG": -3.44, "groundZ": -3.5291, "scale": 1.01936,
+  "keep": "Models/(757-200|757-200RB211engines|winglets)\\.ac$",
+  "drop": ":(.*\\.spot|beacon_\\d|beacon_light\\d|center_light\\d|strobelight_\\d|light_wing\\d|winglight[LR]|greennav|rednav|Light|taxi_light|rwy_turnoff\\d|pala.*)$",
+  "fuselage": ":Fuselage$", "fin": ":(VStab|Rudder)$", "paintMats": "^Paint\\.001",
+  "engine": ":(engine\\.[12]|left\\.reverser|right\\.reverser|IntakeL|IntakeR)$",
+  "glass": ":(Windows|Windshield1|windshield_moving2?|NoseGear\\.lamp\\.glass|taxi\\.lamp\\.glass)$",
+  "gear": { "gearN": ":(NoseGear\\.(Strut|StrutLo|ScissorL|ScissorU|Tires|LeftDr2|RightDr2|lamp\\.glass)|nosegear_lamp|taxi_lamp|taxi\\.lamp\\.glass)$",
+            "gearL": ":(MainGear1\\..*|MainGr\\.Tires[12]|MainGearTruckL|compression|MainGearDr1|first\\.arm1|second\\.arm1|Third\\.arm1)$",
+            "gearR": ":(MainGear2\\..*|MainGr\\.Tires[34]|MainGearTruckR|compression_2|MainGearDr4|first\\.arm2|second\\.arm2|Third\\.arm2)$" },
+  "tires": { "gearN": ":NoseGear\\.Tires$", "gearL": ":MainGr\\.Tires[12]$", "gearR": ":MainGr\\.Tires[34]$" },
+  "baseTex": { "FIN": "b757-200-white.png" },
+  "decal": { "tex": "b757-200-white.png", "mats": "^Paint\\.001", "objects": ":Fuselage$" },
+  "maxTex": 2048 }

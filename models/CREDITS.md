@@ -11,6 +11,17 @@ the landing gear and simplified some parts.
 | `b737-max8.glb` | [Boeing 737 MAX 8](https://sketchfab.com/3d-models/boeing-737-max-8-380d0315b8774117a3b1820f4857e00e) | [Dlourine](https://sketchfab.com/fDlruosne) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `a320neo.glb` | [Airbus A320-200 V2](https://sketchfab.com/3d-models/airbus-a320-200-v2-c078f9af15884a6b820c7e778831b110) (shown as A320neo; landing gear added) | [Dlourine](https://sketchfab.com/fDlruosne) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 
+### FlightGear exteriors (GPL)
+
+| File | Original | Authors | License |
+| --- | --- | --- | --- |
+| `b757-200.glb` | Boeing 757-200 for [FlightGear](https://www.flightgear.org/) (exterior, RB211 engines, winglets, landing gear), from the official FlightGear aircraft download mirror | Liam Gathercole, Skyop, Isaias Prestes (original model); Juuso Tapaninen (exterior rework); John Williams (tikibar); evaair214 (winglets) and other FlightGear contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted with `tools/livery-prep/bl_fg_airliner.py` (config `tools/livery-prep/fg/b757-200.json`): aligned to the sim axes and real
+length, fuselage and fin remapped to the livery atlas so every OpenSkies livery paints on, the Finnair titles removed from the base
+texture so doors, windows and markings come through as a decal over any livery, engine cowls painted in the livery's engine colour,
+and the gear grouped into nose/left/right nodes with measured wheel contacts.
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |

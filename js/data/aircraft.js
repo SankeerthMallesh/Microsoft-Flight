@@ -270,6 +270,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'b757-200', maker: 'Boeing', name: '757-200', family: '757', category: 'Narrow-body',
+    detailed: { glb: 'models/b757-200.glb', meta: 'models/b757-200.meta.json', credit: 'FlightGear Boeing 757-200 by Liam Gathercole, Skyop, Isaias Prestes, Juuso Tapaninen, John Williams and contributors (GPL v2) — modified' },
     cockpit: { glb: 'models/b757-200-cockpit.glb', meta: 'models/b757-200-cockpit.meta.json', credit: 'FlightGear Boeing 757-200 flight deck (GPL v2)' },
     length: 47.3, span: 38.05, height: 13.6, wingArea: 185.25, mtow: 115680, oew: 58390, fuel: 34900,
     engines: { count: 2, type: 'turbofan', thrust: 191.7, name: 'RR RB211-535 / PW2000' },
