@@ -71,10 +71,11 @@ for key, rx in cfg.get('gear', {}).items():
     zmin = min(p.z for p in pts); low = [p for p in pts if p.z < zmin + 0.03]
     contacts[key] = [sum(p.x for p in low) / len(low), sum(p.y for p in low) / len(low), zmin]
 # put every wheel on the same contact plane (FlightGear models often sit the nose leg slightly higher)
+level_dz = {}
 if contacts and cfg.get('levelGear', True):
     zl = min(c[2] for c in contacts.values())
     for key, c in contacts.items():
-        dz = zl - c[2]
+        dz = zl - c[2]; level_dz[key] = dz
         if abs(dz) > 1e-4:
             for o in groups[key]: o.data.transform(Matrix.Translation((0, 0, dz)))
             c[2] = zl
@@ -85,9 +86,31 @@ def join(lst, name):
     if len(lst) > 1: bpy.ops.object.join()
     ob = bpy.context.view_layer.objects.active; ob.name = name; ob.data.name = name
     return ob
+# moving parts from FlightGear's animations (tools/livery-prep/fg_anim.py): surfaces, gear sequence, wing sweep, nozzles
+anim_s, anim_g, anim_f, anim_x, flex_sets = [], [], [], [], []
+if cfg.get('anim', True):
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'livery-prep'))
+    import fg_anim
+    # `propAlias`: generic multiplayer channels -> meaning, e.g. F-14 sim/multiplay/generic/float[0] = wing sweep
+    for rx, to in cfg.get('propAlias', {}).items():
+        r = re.compile(rx)
+        for o in objs:
+            if o.get('fg_anim'):
+                L = json.loads(o['fg_anim'])
+                for rec in L:
+                    if r.search(rec['prop']): rec['prop'] = to
+                o['fg_anim'] = json.dumps(L)
+    group_of = {o.name: k for k, l in groups.items() for o in l}
+    centroid = lambda o: sum((v.co for v in o.data.vertices), Vector()) / max(1, len(o.data.vertices))
+    live = [o for o in objs if o.name in bpy.data.objects and o.get('fg_anim')]
+    anim_s, anim_g, anim_f, anim_x, flex_sets = fg_anim.build(live, A, 1.0, xcg, [], group_of, level_dz, centroid)
+    moved = {o for _, l, _ in anim_s + anim_g + anim_f + anim_x for o in l}
+    for k in groups: groups[k] = [o for o in groups[k] if o not in moved]
+    print('moving parts:', len(anim_s), 'surfaces', sorted({e['type'] for _, _, e in anim_s}), '·', len(anim_g), 'gear/sweep/nozzle nodes', sorted({e.get('driver', 'gear') for _, _, e in anim_g}))
+animobs = [join(l, name) for name, l, _ in anim_s + anim_g + anim_f + anim_x]
 ingear = {o.name for l in groups.values() for o in l}
-body = [o for o in objs if o.name not in ingear]
 for key, l in groups.items(): join(l, key)
+body = [o for o in bpy.data.objects if o.type == 'MESH' and o.name not in ingear and o not in animobs and o.name not in groups]
 join(body, 'body')
 # texture budget
 mx = cfg.get('maxTex', 2048)
@@ -97,6 +120,10 @@ for im in bpy.data.images:
 allp = [o.matrix_world @ v.co for o in bpy.data.objects if o.type == 'MESH' for v in o.data.vertices]
 bbox = [[min(p[k] for p in allp) for k in range(3)], [max(p[k] for p in allp) for k in range(3)]]
 meta = {'bbox': bbox, 'contacts': contacts, 'faces': sum(len(o.data.polygons) for o in bpy.data.objects if o.type == 'MESH')}
+if anim_s: meta['surfaces'] = [e for _, _, e in anim_s]
+if anim_g: meta['gearAnim'] = [e for _, _, e in anim_g]
+if anim_f: meta['fans'] = [e for _, _, e in anim_f]
+if flex_sets: meta['flexSets'] = flex_sets; meta['flex'] = [e for _, _, e in anim_x]
 json.dump(meta, open(out.replace('.glb', '.meta.json'), 'w'), indent=1)
 print('META', json.dumps(meta))
 bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=False, export_apply=True, export_image_format='AUTO')

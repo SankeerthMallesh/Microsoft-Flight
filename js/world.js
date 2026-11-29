@@ -679,6 +679,18 @@ export class World {
       return best;
     };
     this.flexTip = { L: tipSet(physics.lights?.navLeft), R: tipSet(physics.lights?.navRight) };
+    // swing wings (F-14): each wingtip light rides on the sweep part that carries it furthest when fully swept
+    const sweepPart = (p) => {
+      if (!p) return null;
+      let best = null, bd = 0.5;
+      for (const gl of this.gearLegs) {
+        if (gl.driver !== 'sweep') continue;
+        const m = gl.m[gl.m.length - 1], q = [0, 1, 2].map((r) => m[r] * p[0] + m[4 + r] * p[1] + m[8 + r] * p[2] + m[12 + r]);
+        const d = p[0] - q[0]; if (d > bd) { bd = d; best = gl; } // sweeping back moves this wing's tip aft (the other wing's parts push it forward)
+      }
+      return best;
+    };
+    this.sweepTip = { L: sweepPart(physics.lights?.navLeft), R: sweepPart(physics.lights?.navRight) };
     // detailed-model fans: each driven by the engine nearest to it sideways
     this.fans = (anim.fans || []).map((a) => {
       let best = 0; physics.engines.forEach((e, i) => { if (Math.abs(e.y - a.c[1]) < Math.abs(physics.engines[best].y - a.c[1])) best = i; });
@@ -790,7 +802,7 @@ export class World {
     if (a.flex == null || !this.flexM || !this.flexM[a.flex]) return M;
     return C().Matrix4.multiply(this.flexM[a.flex], M, a._fm || (a._fm = new (C().Matrix4)()));
   }
-  animateParts(fm) {
+  animateParts(fm, dt = 0) {
     const s = fm.surf || { de: 0, da: 0, dr: 0 };
     const D = Math.PI / 180;
     for (const a of this.surfaces) {
@@ -819,10 +831,18 @@ export class World {
     const ID = this._identity || (this._identity = C().Matrix4.clone(C().Matrix4.IDENTITY));
     const gp = clamp(fm.gearPos, 0, 1);
     let rev = 0; for (const e of fm.engines || []) rev = Math.max(rev, e.reverse || 0);
-    const tNow = performance.now(), wdt = this._partsT ? Math.min(0.1, (tNow - this._partsT) / 1000) : 0; this._partsT = tNow;
+    const wdt = Math.min(0.1, dt || 0); // 0 while paused: animations hold
+    // wing sweep schedule (F-14): 20 deg up to M0.4, 68 deg from M0.9, about 7 deg/s
+    const sweepDeg = 20 + 48 * clamp(((fm.out?.mach || 0) - 0.4) / 0.5, 0, 1);
+    const cur = (this._sweepX ?? 20 / 68) * 68;
+    this._sweepX = (cur + clamp(sweepDeg - cur, -7 * wdt, 7 * wdt)) / 68;
     for (const gl of this.gearLegs) {
-      if (gl.kind === 'sampled') { // baked FlightGear sequence: gear (doors, legs, bogies; relative to gear-down) or reversers
-        const x = gl.driver === 'reverser' ? rev : gp;
+      if (gl.kind === 'sampled') { // baked FlightGear sequence: gear (doors, legs, bogies; relative to gear-down), reversers,
+        // F-14 wing sweep (FlightGear sweep / 68 deg) or exhaust nozzles (open in afterburner and at idle)
+        let x = gp;
+        if (gl.driver === 'reverser') x = rev;
+        else if (gl.driver === 'sweep') x = this._sweepX;
+        else if (gl.driver === 'nozzle') { const e = fm.engines[gl.eng] || fm.engines[0]; x = e ? (e.ab > 0.02 ? 0.55 + 0.45 * e.ab : clamp((85 - e.n1) / 40, 0.1, 0.5)) : 0; }
         const dz = gl.gear === 'gearN' ? dzN : gl.gear === 'gearL' ? dzL : gl.gear === 'gearR' ? dzR : 0;
         const arr = gl._arr || (gl._arr = new Array(16));
         if (gl.m) {
@@ -910,7 +930,7 @@ export class World {
       }
     }
     this.updateFlex(fm, dt);
-    this.animateParts(fm);
+    this.animateParts(fm, dt);
     updateFlames(this, fm); // afterburner plumes (military types)
     // spin fans / props
     fm.engines.forEach((e, i) => {
@@ -930,7 +950,8 @@ export class World {
     const L = this.physics.lights, t = performance.now() / 1000;
     const flexP = (p) => { // a wingtip light on a flexing wing
       const j = p === L.navLeft ? this.flexTip?.L : p === L.navRight ? this.flexTip?.R : null;
-      const M = j != null && this.flexM ? this.flexM[j] : null; if (!M) return p;
+      const sw = p === L.navLeft ? this.sweepTip?.L : p === L.navRight ? this.sweepTip?.R : null;
+      const M = sw && sw._mat ? sw._mat : j != null && this.flexM ? this.flexM[j] : null; if (!M) return p;
       const q = Cesium.Matrix4.multiplyByPoint(M, new Cesium.Cartesian3(p[0], p[1], p[2]), new Cesium.Cartesian3());
       return [q.x, q.y, q.z];
     };

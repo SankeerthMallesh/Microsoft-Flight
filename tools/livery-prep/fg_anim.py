@@ -22,8 +22,11 @@ GENERIC = re.compile(r'multiplay/generic|^sim/model/|/float\[|/int\[', re.I)
 GEAR = re.compile(r'gear/gear\[\d+\]/position-norm|gear/gear-pos-norm|gear/position-norm', re.I)
 TRIM = re.compile(r'trim', re.I)
 REV = re.compile(r'reverser-pos-norm|reverser-position|reverse-pos|/reverser$', re.I)
-# baked drivers: name, property regex, reference value (the modelled pose: gear down, reversers stowed)
-DRIVERS = [('gear', GEAR, 1.0), ('reverser', REV, 0.0)]
+SWEEP = re.compile(r'wing-sweep', re.I)
+NOZZLE = re.compile(r'nozzle-pos-norm', re.I)
+# baked drivers: name, property regex, reference value (the modelled pose: gear down, reversers stowed, nozzles at 0,
+# wings at the sweep the table maps to 0 deg - found from the table, None)
+DRIVERS = [('gear', GEAR, 1.0), ('reverser', REV, 0.0), ('sweep', SWEEP, None), ('nozzle', NOZZLE, 0.0)]
 N_SAMPLES = 21
 WHEELSPIN = re.compile(r'rollspeed|wheel.*(speed|spin|rot)|gear\[\d+\]/.*spin', re.I)
 FLEX = re.compile(r'wingflex', re.I)  # aircraft/wingflex (A330: lift force), sim/systems/wingflexer/z-m (777/787/A350)
@@ -154,6 +157,8 @@ def build(objs, A, S, xcg, plugs, group_of, level_dz, centroid, flex_k=0.04):
         mats, dname = None, 'gear'
         if g['drv']:
             dname, drx, ref = g['drv']
+            if ref is None:  # e.g. F-14 sweep: the table's first index is the modelled 20 deg position
+                ref = min((r['table'][0][0] for r in chain if drx.search(r['prop']) and r.get('table')), default=0.0)
             down_inv = chain_matrix(chain, ref, drx).inverted_safe()
             mats = []
             for i in range(N_SAMPLES):
@@ -171,9 +176,12 @@ def build(objs, A, S, xcg, plugs, group_of, level_dz, centroid, flex_k=0.04):
             v = Vector(st['v']); v = -v if v.z < 0 else v
             if abs(v.z) > 0.7: ent['steer'] = {'c': [round(x, 4) for x in st['c']], 'v': [round(x, 4) for x in v]}
         if mats is None and 'spin' not in ent and 'steer' not in ent: continue
-        name = f"rev_a{n}" if dname == 'reverser' else f"{g['key'] or 'door'}_{'a' if mats else 'w'}{n}"
+        name = {'reverser': f'rev_a{n}', 'sweep': f'sweep_a{n}', 'nozzle': f'noz_a{n}'}.get(dname) or f"{g['key'] or 'door'}_{'a' if mats else 'w'}{n}"
         ent['node'] = name
         if dname != 'gear': ent['driver'] = dname
+        if dname == 'nozzle':
+            m = next((re.search(r'engine\[(\d+)\]', r['prop']) for r in chain if NOZZLE.search(r['prop'])), None)
+            ent['eng'] = int(m.group(1)) if m else 0
         if g.get('flex'): ent['flexKey'] = g['flex']
         out_g.append((name, g['objs'], ent))
     out_f = []
