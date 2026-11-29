@@ -413,7 +413,11 @@ export class Traffic {
     if (this.building) return;
     this.building = true;
     try {
+      // each build (livery painting + GLB packing) is one blocking chunk of main-thread work: run them only when the
+      // browser reports idle time, and spaced out, so they don't show up as hitches while flying
+      const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 2000 }) : setTimeout(r, 250)));
       while (this.buildQueue.length) {
+        await idle();
         const { v, res } = this.buildQueue.shift();
         try {
           const geo = getGeometry(v.acId);
@@ -429,7 +433,7 @@ export class Traffic {
           v.physics = geo.physics;
         } catch (e) { console.warn('traffic model failed', v.key, e); v.failed = true; }
         res(v);
-        await new Promise((r) => setTimeout(r, 30)); // spread the work over frames
+        await new Promise((r) => setTimeout(r, 300)); // spread the work over frames
       }
     } finally { this.building = false; }
   }
@@ -438,7 +442,7 @@ export class Traffic {
     if (!tg.variant) tg.variant = this.variantFor(tg);
     const v = tg.variant;
     if (!v.url) { if (!v.failed && !tg.waiting) { tg.waiting = true; v.promise.then(() => { tg.waiting = false; }); } return; }
-    if (this.creating >= 2) return;
+    if (this.creating >= 1) return; // one model upload at a time keeps frame times even
     tg.modelPending = true; this.creating++;
     const Cesium = window.Cesium;
     Cesium.Model.fromGltfAsync({ url: v.url, upAxis: Cesium.Axis.Z, forwardAxis: Cesium.Axis.X, shadows: Cesium.ShadowMode.DISABLED, incrementallyLoadTextures: false, backFaceCulling: true, show: false })

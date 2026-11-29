@@ -703,6 +703,7 @@ async function startFlight() {
     music.stop(4);
     if (app.map) { app.map.reset(fm, plan.start === 'cruise' ? 8 : 11); app.map.setDest(app.destAirport); }
     input.enabled = true;
+    world.detectRefreshRate(); // re-check now that loading is over (frame cap only on high-refresh screens)
     $('flightUI').classList.remove('hidden');
     loading(false);
     toast(`${ac.name} · ${getLivery(plan.liveryId).name} at ${ap.i} ${gate ? 'gate ' + (gate.ref || '') : 'RWY ' + rwy.ident}`, 'good');

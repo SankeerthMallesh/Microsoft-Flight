@@ -32,8 +32,12 @@ export class World {
       contextOptions: { webgl: { powerPreference: 'high-performance', preserveDrawingBuffer: !!settings.preserveBuffer } },
     });
     this.viewer = viewer;
-    // cap at 60 fps: high-refresh monitors otherwise run the GPU flat out (heat, fan noise, driver resets)
-    viewer.targetFrameRate = 60;
+    // Frame cap only on high-refresh screens. Cesium renders a frame only when MORE than 1000/targetFrameRate ms
+    // have passed, so a 60 fps cap on a 60 Hz screen skips every vsync that arrives a hair early (constant stutter).
+    // 60 Hz screens need no cap; on 90-144 Hz screens a 62 fps cap renders every 2nd vsync (steady ~60 fps).
+    viewer.targetFrameRate = undefined;
+    this.detectRefreshRate();
+    this._wantedMsaa = settings.quality === 'high' ? 2 : 1;
     // if the GPU driver resets (overheating / out of video memory) Cesium cannot recover the WebGL context:
     // step quality down one level and reload instead of leaving a frozen black screen
     viewer.canvas.addEventListener('webglcontextlost', (ev) => {
@@ -95,6 +99,7 @@ export class World {
     viewer.shadows = q === 'high' || !!this.settings.shadows;
     const sm = scene.shadowMap;
     // 4096px shadow maps are disproportionately expensive on mid-range integrated GPUs.
+    this._wantedMsaa = q === 'high' ? 2 : 1;
     if (sm) { sm.softShadows = true; sm.size = q === 'high' ? 2048 : 1024; sm.maximumDistance = 900; sm.darkness = 0.35; sm.fadingEnabled = true; }
     viewer.terrainShadows = Cesium.ShadowMode.RECEIVE_ONLY;
   }
@@ -141,6 +146,7 @@ export class World {
         });
         ts.shadows = Cesium.ShadowMode.RECEIVE_ONLY;
         this.tileset = scene.primitives.add(ts);
+        if (this._applied) { this._applied.sse = this._applied.shadows = undefined; this.applyQualityLevel(this.qLevel || 0); } // keep the governor's current rung
         scene.globe.show = false;
       } else if (mode === 'terrain') {
         if (!hasToken) throw new Error('World terrain needs a Cesium ion token');
@@ -189,68 +195,80 @@ export class World {
   }
 
   // ---------------------------------------------------------------- render budget + adaptive quality
-  // Pixels per CSS pixel (RPR) is independent of monitor DPR. A 0.65 floor lets a weak GPU
-  // recover from single-digit FPS instead of being trapped at native resolution.
+  detectRefreshRate() {
+    const ds = []; let last = 0;
+    const f = (t) => {
+      if (last) ds.push(t - last);
+      last = t;
+      if (ds.length < 45) { requestAnimationFrame(f); return; }
+      // the quickest intervals reveal the screen's refresh rate even while loading makes most frames slow
+      ds.sort((a, b) => a - b);
+      const fast = ds[Math.floor(ds.length * 0.1)];
+      this.refreshHz = Math.round(1000 / fast);
+      if (this.viewer && !this.viewer.isDestroyed()) this.viewer.targetFrameRate = fast < 12.5 ? 62 : undefined;
+    };
+    requestAnimationFrame(f);
+  }
+  // Pixels per CSS pixel (RPR) is independent of monitor DPR. Never below 1.0 (blocky image).
   setRenderBudget(q) {
     const dpr = window.devicePixelRatio || 1;
     this.dpr = dpr;
-    // Never render below 1 pixel per CSS pixel: below that the image visibly turns blocky/pixelated
-    // (especially on Retina, where 0.65 meant ~1/3 of native sharpness). Trade scenery detail instead.
     this.rprTarget = Math.min(dpr, { high: 1.6, medium: 1.3, low: 1.0 }[q] ?? 1.3);
     this.rprMin = Math.min(dpr, 1.0);
-    this.rpr = this.rprTarget;
-    this.viewer.resolutionScale = this.rpr / dpr;
-    this._adaptiveShadowsOff = false;
+    // "mid": still sharper than 1.0 and hard to tell from the target on a Retina screen, but far fewer pixels
+    this.rprMid = Math.max(this.rprMin, Math.min(this.rprTarget, 1.25));
     this._wantedShadows = !!this.viewer.shadows;
+    this.qLevel = 0; this._applied = {}; this._good = 0; this._upNeed = 3; this._lastUp = 0; this._lastDown = 0;
+    this.applyQualityLevel(0);
   }
-  // Fast, tiered governor. At very low FPS it reduces pixel cost immediately, then relaxes
-  // tile detail only after the resolution floor is reached. It restores quality gradually
-  // after sustained headroom, avoiding oscillation while the aircraft is moving.
-  adaptQuality(fps) {
-    const v = this.viewer, ts = this.tileset, base = this.baseSSE || 8;
-    if (!this.rpr) this.setRenderBudget(this.quality || 'medium');
-    const setR = (r) => {
-      this.rpr = Math.max(this.rprMin, Math.min(this.rprTarget, +r.toFixed(2)));
-      v.resolutionScale = this.rpr / this.dpr;
+  // Quality ladder: each rung is cheaper to render than the one before and costs as little visible quality as
+  // possible. The governor walks down when frames run long and back up when there is headroom.
+  //  0 full · 1 no MSAA (FXAA stays) · 2 no bloom · 3-4 resolution to ~1.25x · 5 no shadows ·
+  //  6-8 coarser distant scenery · 9-10 resolution to the 1.0x floor
+  static MAX_LEVEL = 10;
+  applyQualityLevel(L) {
+    const v = this.viewer, sc = v.scene, ts = this.tileset, base = this.baseSSE || 8;
+    const lim = this._adaptiveSSELimit || base + 6;
+    const want = {
+      msaa: L >= 1 ? 1 : this._wantedMsaa || 1,
+      bloom: L >= 2 ? false : !!this._wantedBloom,
+      rpr: L >= 10 ? this.rprMin : L >= 9 ? (this.rprMid + this.rprMin) / 2 : L >= 4 ? this.rprMid : L >= 3 ? Math.max(this.rprMid, this.rprTarget - 0.15) : this.rprTarget,
+      shadows: L >= 5 ? false : !!this._wantedShadows,
+      sse: L >= 8 ? lim : L >= 7 ? base + (lim - base) * 0.6 : L >= 6 ? base + (lim - base) * 0.3 : base,
     };
-    const atFloor = this.rpr <= this.rprMin + 0.025;
-    if (fps < 32 && this._wantedBloom && !this._adaptiveBloomOff) {
-      v.scene.postProcessStages.bloom.enabled = false;
-      this._adaptiveBloomOff = true;
+    const a = this._applied || (this._applied = {});
+    if (a.msaa !== want.msaa) { try { sc.msaaSamples = want.msaa; } catch (e) { /* not supported */ } a.msaa = want.msaa; }
+    if (a.bloom !== want.bloom) { sc.postProcessStages.bloom.enabled = want.bloom; a.bloom = want.bloom; }
+    if (a.rpr !== want.rpr) { this.rpr = +want.rpr.toFixed(2); v.resolutionScale = this.rpr / this.dpr; a.rpr = want.rpr; }
+    if (a.shadows !== want.shadows) {
+      v.shadows = want.shadows;
+      if (ts) ts.shadows = want.shadows ? C().ShadowMode.RECEIVE_ONLY : C().ShadowMode.DISABLED;
+      a.shadows = want.shadows;
     }
-    if (fps < 32) {
-      // cheapest-to-lose first: shadows, then distant tile detail, then (down to 1.0x only) resolution
-      const lim = this._adaptiveSSELimit || base + 6;
-      if (this._wantedShadows && !this._adaptiveShadowsOff) {
-        v.shadows = false;
-        if (ts) ts.shadows = C().ShadowMode.DISABLED;
-        this._adaptiveShadowsOff = true;
-      } else if (ts && ts.maximumScreenSpaceError < lim) {
-        ts.maximumScreenSpaceError = Math.min(lim, ts.maximumScreenSpaceError + (fps < 20 ? 1.5 : 0.75));
-      } else {
-        setR(this.rpr - (fps < 20 ? 0.1 : 0.05));
+    if (ts && a.sse !== want.sse) { ts.maximumScreenSpaceError = want.sse; a.sse = want.sse; }
+    this.qLevel = L;
+  }
+  // Called about once a second with the smoothed frame rate. Aims for a steady 55-60 fps: steps down when frames
+  // drop under ~50 fps (two rungs when very slow), climbs back one rung after a few seconds of headroom, and backs
+  // off (waits longer) when climbing caused a drop, so it doesn't oscillate.
+  adaptQuality(fps) {
+    if (this.qLevel === undefined) this.setRenderBudget(this.quality || 'medium');
+    const now = performance.now(), max = World.MAX_LEVEL;
+    if (fps < 50) {
+      this._good = 0;
+      if (this.qLevel < max) {
+        if (now - this._lastUp < 8000) this._upNeed = Math.min(40, this._upNeed * 2); // the last climb didn't hold
+        this.applyQualityLevel(Math.min(max, this.qLevel + (fps < 28 ? 2 : 1)));
+        this._lastDown = now;
       }
-      this._goodFrameWindows = 0;
-    } else if (fps > 54) {
-      this._goodFrameWindows = (this._goodFrameWindows || 0) + 1;
-      // Restore distant geometry first, then pixel density, then optional shadows.
-      if (this.rpr < this.rprTarget) {
-        setR(this.rpr + 0.06);
-      } else if (ts && ts.maximumScreenSpaceError > base) {
-        ts.maximumScreenSpaceError = Math.max(base, ts.maximumScreenSpaceError - 0.8);
-      } else if ((this._adaptiveShadowsOff || this._adaptiveBloomOff) && this._goodFrameWindows >= 3) {
-        if (this._adaptiveShadowsOff) {
-          v.shadows = this._wantedShadows;
-          if (ts) ts.shadows = C().ShadowMode.RECEIVE_ONLY;
-          this._adaptiveShadowsOff = false;
-        }
-        if (this._adaptiveBloomOff) {
-          v.scene.postProcessStages.bloom.enabled = this._wantedBloom;
-          this._adaptiveBloomOff = false;
-        }
+    } else if (fps >= 57) {
+      if (++this._good >= this._upNeed && this.qLevel > 0) {
+        this.applyQualityLevel(this.qLevel - 1);
+        this._lastUp = now; this._good = 0;
       }
+      if (now - this._lastDown > 60000) this._upNeed = Math.max(3, this._upNeed >> 1); // stable for a minute
     } else {
-      this._goodFrameWindows = 0;
+      this._good = 0;
     }
   }
 
