@@ -831,6 +831,8 @@ export class World {
         } else { for (let j = 0; j < 16; j++) arr[j] = j % 5 === 0 ? 1 : 0; }
         if (gl.driver !== 'reverser') arr[14] += dz * gp; // oleo travel only while the leg is down
         if (gl.hideUp) gl.n.show = fm.gearPos > 0.5;
+        // legs / wheels of a fully retracted gear sit in closed bays: skip drawing them (doors and reversers stay)
+        else if (gl.gear && gl.driver !== 'reverser') { gl.n.show = gp > 0.01; if (!gl.n.show) continue; }
         let M = C().Matrix4.fromArray(arr, 0, gl._mat || (gl._mat = new (C().Matrix4)()));
         // nose-wheel steering and wheel rolling, in the gear-down pose, under the retraction
         if (gl.steer && fm.onGround && fm.steerAngle) M = C().Matrix4.multiply(M, this.hingeMatrix(gl.steer.c, gl.steer.v, -fm.steerAngle), gl._m2 || (gl._m2 = new (C().Matrix4)()));
@@ -844,6 +846,7 @@ export class World {
         continue;
       }
       if (gl.kind === 'static') { // parts of an animated gear that do not move with the retraction (bays, fixed fittings)
+        gl.n.show = gp > 0.01 || !!fm.ac.geo.fixedGear;
         const dz = gl.node === 'gearN' ? dzN : gl.node === 'gearL' ? dzL : dzR;
         if (dz !== gl._dz) { gl.n.matrix = dz ? C().Matrix4.fromTranslation(new (C().Cartesian3)(0, 0, dz)) : ID; gl._dz = dz; }
         continue;
