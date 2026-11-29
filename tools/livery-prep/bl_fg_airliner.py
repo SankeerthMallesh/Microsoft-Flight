@@ -148,6 +148,9 @@ if cfg.get('robustProfile'):
     bad = mid & (((top - bot) < 0.93 * D) | (np.abs(top - top_m) > 0.08 * D))
     top = np.where(bad, top_m, top); bot = np.where(bad, top_m - D, bot)
 CZ, HT = (top + bot) / 2, np.maximum((top - bot) / 2, 0.05)
+# half width for the angle around the section: the builder's width / height ratio at that station (the measured width is
+# inflated by wing-body fairings)
+RW = np.interp(xc, bpro[:, 0], bpro[:, 3]) / np.maximum(b_ht, 1e-3)
 def section(xn):
     return np.interp(xn, xc, CZ), np.interp(xn, xc, HT)
 
@@ -272,9 +275,12 @@ def inset(u, b0, f, umax):
 def uv_fus(p, side):
     xn = xcg - p.x
     cz, ht = section(xn)
-    zn = max(-1, min(1, (p.z - cz) / ht))
+    # angle around the section (0 crown, pi keel) from height AND width: the same as acos(z / ht) for points on the
+    # section, but points below a capped keel line (chin, fairings) no longer all clamp to the keel (ragged belly edge)
+    hw = ht * float(np.interp(xn, xc, RW))
+    th = math.atan2(abs(p.y) / max(hw, 1e-3), (p.z - cz) / ht)
     u = xn / L if side > 0 else 1 - xn / L
-    return inset(u, (0.25 if side > 0 else 0), math.acos(zn) / math.pi, 1.0)
+    return inset(u, (0.25 if side > 0 else 0), th / math.pi, 1.0)
 def uv_fin(p, side):
     xn = xcg - p.x
     hf = (p.z - fz0) / fh
