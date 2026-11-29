@@ -26,5 +26,6 @@
   "objects": ":fuselage$"
  },
  "maxTex": 2048,
- "levelTo": "mains"
+ "levelTo": "mains",
+ "capTop": true
 }

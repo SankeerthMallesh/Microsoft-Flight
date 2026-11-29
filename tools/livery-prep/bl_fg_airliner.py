@@ -147,6 +147,13 @@ if cfg.get('robustProfile'):
     D = np.median((top - bot)[mid]); top_m = np.median(top[mid])
     bad = mid & (((top - bot) < 0.93 * D) | (np.abs(top - top_m) > 0.08 * D))
     top = np.where(bad, top_m, top); bot = np.where(bad, top_m - D, bot)
+# `capTop`: 747-style upper-deck hump. The livery is laid out on the main-deck section, so the measured top is capped at the
+# crown height of the constant section; the hump then maps as crown and the belly line stays below the lower-deck windows
+if cfg.get('capTop'):
+    xm = (edges[:-1] + edges[1:]) / 2
+    crown = np.median(top[(xm > 0.45 * L) & (xm < 0.75 * L)])
+    top = np.minimum(top, crown)
+    bot = np.minimum(bot, top - 0.1)
 CZ, HT = (top + bot) / 2, np.maximum((top - bot) / 2, 0.05)
 # half width for the angle around the section: the builder's width / height ratio at that station (the measured width is
 # inflated by wing-body fairings)
