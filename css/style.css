@@ -48,7 +48,7 @@ kbd { background: #222a33; border: 1px solid #3a4652; border-radius: 5px; paddin
 .menu-ready:empty { display: none; }
 .menu-ready span { display: block; font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
 .menu-ready b { color: #fff; }
-.menu-tiles { display: grid; grid-template-columns: 1.6fr 1.2fr 1fr 1fr; gap: clamp(10px, 1.2vw, 18px); margin-top: auto; }
+.menu-tiles { display: grid; grid-template-columns: 1.6fr 1.2fr 1fr 1fr 1fr; gap: clamp(10px, 1.2vw, 18px); margin-top: auto; }
 .tile { position: relative; overflow: hidden; text-align: left; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; background: rgba(12, 17, 24, 0.72); color: #fff; cursor: pointer;
   min-height: clamp(130px, 22vh, 220px); padding: 18px 20px; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; backdrop-filter: blur(10px);
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; font: inherit; }
@@ -324,3 +324,26 @@ kbd { background: #222a33; border: 1px solid #3a4652; border-radius: 5px; paddin
 #wxHud .wx-dec { display: none; margin-top: 4px; line-height: 1.4; }
 #wxHud.open .wx-raw { white-space: normal; }
 #wxHud.open .wx-dec { display: block; }
+
+/* ------------------------------------------------------------------ multiplayer */
+.mp-panel { width: min(760px, 100%); max-height: min(92vh, 900px); overflow: auto; padding: 24px; }
+.mp-panel header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.mp-panel h3 { margin: 18px 0 8px; font-size: 1rem; }
+.mp-me { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+.mp-me .field { margin: 0; min-width: 200px; }
+.mp-head { display: flex; justify-content: space-between; align-items: center; }
+.mp-list { display: flex; flex-direction: column; gap: 8px; }
+.mp-srv { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, 0.03); }
+.mp-srv b { display: block; }
+.mp-srv small { color: var(--muted, #9aa7b4); }
+.mp-srv .mp-n { font-variant-numeric: tabular-nums; color: #c3cdd8; font-size: 0.9rem; white-space: nowrap; }
+.mp-srv .mp-n.live { color: #5ad18b; }
+.mp-create { display: grid; grid-template-columns: 1.4fr 1.2fr 0.6fr auto; gap: 8px; }
+.mp-create input, .mp-create select { min-width: 0; }
+.mp-banner { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(90, 209, 139, 0.5); background: rgba(90, 209, 139, 0.1); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.mp-hud { position: fixed; left: 14px; bottom: 120px; width: min(360px, calc(100vw - 28px)); z-index: 30; pointer-events: none; }
+.mp-hud #mpChatLog div { background: rgba(8, 12, 18, 0.62); color: #fff; padding: 4px 9px; border-radius: 8px; margin-top: 4px; font-size: 0.85rem; width: fit-content; max-width: 100%; overflow-wrap: anywhere; }
+.mp-hud #mpChatLog b { color: #7cc4ff; margin-right: 6px; }
+.mp-hud input { pointer-events: auto; width: 100%; margin-top: 6px; display: none; }
+.mp-hud.typing input { display: block; }
+@media (max-width: 760px) { .mp-create { grid-template-columns: 1fr 1fr; } .mp-srv { grid-template-columns: 1fr auto; } .mp-srv .mp-n { grid-column: 1; } }

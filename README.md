@@ -61,6 +61,20 @@ Opening `index.html` directly as a file won't work, because browsers block ES mo
 
 In the repository, go to **Settings → Pages**. Choose **Deploy from a branch**, then **main** and **/ (root)**, and save. After a minute the game is live at `https://<your-username>.github.io/Microsoft-Flight/`.
 
+## Multiplayer
+
+Pick **Multiplayer** on the main menu to see the server list. Each server has a **map**: the airport everyone on it starts at. There are six official servers (New York, London, Dubai, Tokyo, Los Angeles and a Dallas training server). You can also make your own: give it a name and pick a map from the list, or type any airport code. Player-made servers disappear after 30 minutes with nobody on them.
+
+After you join, choose your runway or gate, weather and time as usual, then press **Fly**. Other pilots show up as aircraft with their callsign, and on the map and ND. Press **Enter** to chat.
+
+The server is a small Cloudflare Worker with Durable Objects (`multiplayer/`), which runs on Cloudflare's free plan. The deploy script below sets it up and connects the game to it. To run it locally, use `cd multiplayer && npx wrangler dev`. Then, in the browser console, run `localStorage.setItem('openskies.settings', JSON.stringify({...JSON.parse(localStorage.getItem('openskies.settings')||'{}'), mpUrl:'http://127.0.0.1:8787'}))` and reload.
+
+### Deploy to Cloudflare (game + multiplayer server)
+
+```bash
+cd ~/Microsoft-Flight && git fetch origin && git reset --hard origin/main && (cd multiplayer && npx wrangler deploy | tee /tmp/openskies-mp.log) && MP=$(grep -o 'https://[a-zA-Z0-9.-]*\.workers\.dev' /tmp/openskies-mp.log | head -1) && rm -rf /tmp/openskies-deploy && mkdir /tmp/openskies-deploy && rsync -a --exclude .git --exclude multiplayer ./ /tmp/openskies-deploy/ && printf '\nwindow.OPENSKIES_CONFIG = Object.assign(window.OPENSKIES_CONFIG || {}, { mpUrl: "%s" });\n' "$MP" >> /tmp/openskies-deploy/config.js && npx wrangler pages deploy /tmp/openskies-deploy --project-name openskies-flight --branch main --commit-dirty=true && open https://openskies-flight.pages.dev
+```
+
 ## Get the best scenery (free)
 
 1. Create a free account at <https://ion.cesium.com/signup>.
@@ -102,6 +116,8 @@ js/world.js           CesiumJS scenery, aircraft placement, lights, clouds, came
 js/hangar.js          three.js hangar
 js/sim/flightmodel.js 6-DOF flight dynamics, engines, gear, fly-by-wire
 js/sim/autopilot.js   autopilot / autothrottle / ILS
+js/multiplayer.js     multiplayer client (server browser, other pilots, chat)
+multiplayer/          multiplayer server (Cloudflare Worker + Durable Objects)
 js/atc.js             air traffic control (phases, phraseology, voices, ATC window)
 js/audio.js           procedural Web Audio sound, GPWS callouts, speech/radio manager
 js/model/builder.js   procedural aircraft geometry from real dimensions

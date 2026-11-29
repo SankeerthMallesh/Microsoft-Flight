@@ -9,6 +9,7 @@ import { MiniMap, gcPoints } from './minimap.js';
 import { getAircraftGLB } from './model/factory.js';
 import { World } from './world.js';
 import { Traffic } from './traffic.js';
+import { Multiplayer, MAPS, mpUrl } from './multiplayer.js';
 import { Pushback } from './airportgates.js';
 import { LiveWeather, getLiveWeather, describe as describeWx, presetFor, flightCat } from './weather.js';
 import { FlightModel } from './sim/flightmodel.js';
@@ -55,7 +56,7 @@ input.invertPitch = settings.invertPitch;
 audio.setVolume(settings.volume);
 
 // ------------------------------------------------------------------ screens
-const SCREENS = ['menu', 'setup', 'hangar', 'settings', 'help', 'pause', 'crash'];
+const SCREENS = ['menu', 'setup', 'hangar', 'settings', 'help', 'pause', 'crash', 'mp'];
 function show(name, push = true) {
   if (name === 'back') { name = app.history.pop() || 'menu'; push = false; }
   if (push && app.screen && app.screen !== name) app.history.push(app.screen);
@@ -65,6 +66,7 @@ function show(name, push = true) {
   if (name === 'setup') refreshSetup();
   if (name === 'settings') loadSettingsForm();
   if (name === 'menu') refreshMenu();
+  if (name === 'mp') refreshMp();
   $('cesium').style.visibility = name === 'hangar' ? 'hidden' : 'visible';
 }
 // main menu: picture tiles + "ready to fly" summary of the current plan
@@ -209,6 +211,7 @@ function chipsHTML(lv) {
 // ------------------------------------------------------------------ setup screen
 let airportResults = [];
 function refreshSetup() {
+  mpBanner();
   const ac = getAircraft(plan.acId), lv = getLivery(plan.liveryId);
   $('acName').textContent = `${ac.maker} ${ac.name}`;
   $('liveryName').textContent = `${lv.name} — ${lv.subtitle || ''}`;
@@ -407,6 +410,83 @@ function routePoints(fm) {
   return pts;
 }
 
+// ------------------------------------------------------------------ multiplayer
+const escH = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+$('mpMap').innerHTML = MAPS.map(([i, n]) => `<option value="${i}">${n} (${i})</option>`).join('');
+$('mpCallsign').value = store.get('mpCallsign', '') || 'SKY' + Math.floor(100 + Math.random() * 900);
+$('mpCallsign').addEventListener('change', () => { $('mpCallsign').value = $('mpCallsign').value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12); store.set('mpCallsign', $('mpCallsign').value); });
+async function refreshMp() {
+  const ac = getAircraft(plan.acId), lv = getLivery(plan.liveryId);
+  $('mpPlane').innerHTML = `Flying the <b>${escH(ac.maker + ' ' + ac.name)}</b> · ${escH(lv.name)} — <a href="#" data-go="hangar">change</a>`;
+  const box = $('mpList');
+  if (!app.mp?.configured) { box.innerHTML = '<p class="warn">The multiplayer server isn\'t set up for this copy of OpenSkies yet. Run the deploy script from the README: it deploys the server and connects the game to it.</p>'; return; }
+  box.innerHTML = '<p class="muted">Loading servers…</p>';
+  let list;
+  try { list = await app.mp.list(); } catch (e) { box.innerHTML = `<p class="warn">Could not reach the multiplayer server (${escH(e.message)}).</p>`; return; }
+  box.innerHTML = list.map((s, i) => {
+    const ap = getAirport(s.map);
+    return `<div class="mp-srv"><div><b>${escH(s.name)}</b><small>Map: ${escH(s.map)}${ap ? ' · ' + escH(ap.n) : ''}${s.official ? '' : ' · player server'}</small></div><span class="mp-n ${s.players ? 'live' : ''}">${s.players} ${s.players === 1 ? 'pilot' : 'pilots'}</span><button class="btn small primary" data-i="${i}">Join</button></div>`;
+  }).join('') || '<p class="muted">No servers yet — make one below.</p>';
+  box.querySelectorAll('button[data-i]').forEach((b) => b.addEventListener('click', () => mpPick(list[+b.dataset.i])));
+}
+$('mpRefresh').onclick = () => refreshMp();
+$('mpCreate').onclick = async () => {
+  const name = $('mpName').value.trim() || `${$('mpCallsign').value}'s server`;
+  const map = ($('mpMapCode').value.trim() || $('mpMap').value).toUpperCase();
+  if (!getAirport(map)) { toast(`Unknown airport code ${map}`, 'bad'); return; }
+  try { const s = await app.mp.create(name, map); mpPick(s); } catch (e) { toast('Could not create the server: ' + e.message, 'bad'); }
+};
+function mpPick(server) {
+  const ap = getAirport(server.map);
+  if (!ap) { toast(`This server's map (${server.map}) isn't in the airport database`, 'bad'); return; }
+  store.set('mpCallsign', $('mpCallsign').value || 'PILOT');
+  app.mpJoin = server;
+  plan.airport = ap.i; plan.runway = null; store.set('plan', plan);
+  if (app.world && !app.flying) app.world.menuOrbit(ap.la, ap.lo);
+  show('setup');
+}
+function mpBanner() {
+  const b = $('mpBanner'), s = app.mpJoin;
+  b.classList.toggle('hidden', !s);
+  $('airportSearch').disabled = !!s;
+  if (!s) return;
+  b.innerHTML = `<span>◎ Multiplayer · <b>${escH(s.name)}</b> · map ${escH(s.map)} — press Fly to join</span><button class="btn small" id="mpLeaveBtn">Leave server</button>`;
+  $('mpLeaveBtn').onclick = () => { app.mpJoin = null; refreshSetup(); };
+}
+function mpChatLine(cs, text) {
+  const log = $('mpChatLog'), d = document.createElement('div');
+  d.innerHTML = `<b>${escH(cs)}</b>${escH(text)}`; log.appendChild(d);
+  while (log.children.length > 6) log.firstChild.remove();
+  setTimeout(() => d.remove(), 30000);
+}
+async function mpConnect(ac) {
+  const s = app.mpJoin, cs = store.get('mpCallsign', '') || 'PILOT';
+  try {
+    const w = await app.mp.join(s, { cs, acId: plan.acId, liveryId: plan.liveryId }, {
+      onJoin: (p) => mpChatLine('✈', `${p.cs} joined (${getAircraft(p.acId).name})`),
+      onLeave: (p) => mpChatLine('✈', `${p.cs} left`),
+      onChat: (who, text) => mpChatLine(who, text),
+      onClose: () => { if (app.flying && app.mpJoin) toast('Disconnected from the multiplayer server', 'warn'); },
+    });
+    $('mpHud').classList.remove('hidden');
+    toast(`Joined ${s.name} · ${w.players.length + 1} ${w.players.length ? 'pilots' : 'pilot'} online`, 'good');
+    mpChatLine('✈', `Welcome to ${s.name}. Press Enter to chat.`);
+  } catch (e) { toast('Could not join the server: ' + e.message, 'bad'); }
+}
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || !app.flying || !app.mp?.connected) return;
+  const inp = $('mpChatIn');
+  if (document.activeElement === inp) return;
+  if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  e.preventDefault(); $('mpHud').classList.add('typing'); inp.value = ''; inp.focus();
+});
+$('mpChatIn').addEventListener('keydown', (e) => {
+  e.stopPropagation();
+  if (e.key === 'Enter') { app.mp.chat($('mpChatIn').value); $('mpChatIn').blur(); }
+  else if (e.key === 'Escape') $('mpChatIn').blur();
+});
+$('mpChatIn').addEventListener('blur', () => $('mpHud').classList.remove('typing'));
+
 // ------------------------------------------------------------------ flight start
 async function startFlight() {
   const world = app.world;
@@ -565,7 +645,11 @@ async function startFlight() {
     if (!onGround) { loading(true, 'Streaming scenery around the aircraft…', 0.75); await world.waitForScenery(world.mode === 'lite' ? 1500 : 8000, (f) => loading(true, null, 0.75 + f * 0.2)); }
     audio.start(ac.engines.type, ac); audio.vs = fm.vspeeds(); audio.callouts.clear();
     app.flying = true; app.paused = false; app.crashed = false;
-    if (app.traffic) app.traffic.start({ ap, rwy, geoid }); // live / AI air traffic
+    if (app.traffic) {
+      if (app.mpJoin) app.traffic.enabled = true; // other players are drawn as traffic
+      app.traffic.start({ ap, rwy, geoid }); // live / AI air traffic
+    }
+    if (app.mpJoin) mpConnect(ac);
     atc.start(app, plan);
     music.stop(4);
     if (app.map) { app.map.reset(fm, plan.start === 'cruise' ? 8 : 11); app.map.setDest(app.destAirport); }
@@ -651,6 +735,9 @@ $('rngDn').onclick = () => { app.ndRange = Math.max(5, app.ndRange / 2); }; $('r
 function endFlight(toMenu) {
   app.flying = false; input.enabled = false; app.paused = false;
   audio.stopEngines(); atc.stop(); wxSys.stop();
+  if (app.mp) app.mp.leave();
+  $('mpHud').classList.add('hidden');
+  if (toMenu) { app.mpJoin = null; app.traffic.enabled = settings.traffic !== false; }
   if (app.traffic) app.traffic.stop();
   $('flightUI').classList.add('hidden');
   if (app.world.model) app.world.model.show = false;
@@ -761,6 +848,7 @@ function tick() {
   }
   world.updateAircraft(fm, app.paused ? 0 : dt, app.view !== 'cockpit');
   if (app.traffic) app.traffic.update(fm, dt);
+  if (app.mp) app.mp.tick(fm, dt);
   world.updateCamera(fm, dt);
   world.updatePapi(fm);
   wxSys.update(fm, app.paused ? 0 : dt, { view: app.view, destAp: app.destAirport });
@@ -980,6 +1068,7 @@ async function boot() {
     app.traffic = new Traffic(world, { enabled: settings.traffic !== false, labels: settings.trafficLabels !== false, proxy: settings.trafficProxy || (/^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname) || location.protocol === 'file:' ? '' : location.origin + '/api/feed?url=') });
     app.traffic.onStatus = (txt, st) => { if (app.flying) toast(st === 'live' ? `Live traffic: ${txt.replace('live · ', '')}` : st === 'ai' ? 'Live traffic unavailable — showing AI traffic' : txt, st === 'live' ? 'good' : 'warn'); };
     world.excludeExtra = () => app.traffic.primitives();
+    app.mp = new Multiplayer(mpUrl(settings)); app.mp.attach(app.traffic);
     loading(true, 'Loading airports…', 0.3);
     await loadAirports();
     try { app.map = new MiniMap($('minimap'), { airports: allAirports, onSetDest: (a, ident) => setDestination(a, ident) }); } catch (e) { console.warn('map failed', e); }
