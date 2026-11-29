@@ -177,9 +177,9 @@ The test had no Cesium token, so the Google 3D scenery was not tested. Fix these
 
 ## Deploy script for the user
 ```bash
-cd ~/Microsoft-Flight && git fetch origin && git reset --hard origin/main && bash deploy.sh
+cd ~/Microsoft-Flight && git fetch --depth 1 origin main && git reset --hard FETCH_HEAD && git reflog expire --expire=now --all && git gc --prune=now --quiet && bash deploy.sh
 ```
-(The old one-liner below is superseded by `deploy.sh`.)
+(Shallow fetch + gc: the user's Mac is nearly full and every model rebuild adds ~10-80 MB of git history. The old one-liner below is superseded.)
 
 
 

@@ -76,10 +76,10 @@ The server is a small Cloudflare Worker with Durable Objects (`multiplayer/`), w
 ### Deploy to Cloudflare (game + multiplayer server)
 
 ```bash
-cd ~/Microsoft-Flight && git fetch origin && git reset --hard origin/main && bash deploy.sh
+cd ~/Microsoft-Flight && git fetch --depth 1 origin main && git reset --hard FETCH_HEAD && git reflog expire --expire=now --all && git gc --prune=now --quiet && bash deploy.sh
 ```
 
-`deploy.sh` deploys the multiplayer server, writes its address into your local `config.js` (never committed), and deploys the game straight from the folder. No temporary copy is made.
+Only the latest version is downloaded and old model versions are cleaned out of `.git`, so the folder stays small (the 3D models change often). `deploy.sh` deploys the multiplayer server, writes its address into your local `config.js` (never committed), and deploys the game straight from the folder. No temporary copy is made.
 
 ## Get the best scenery (free)
 
