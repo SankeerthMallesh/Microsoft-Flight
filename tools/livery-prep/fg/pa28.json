@@ -1,0 +1,29 @@
+{
+ "exterior": "Models/pa28.ac",
+ "extNames": "^fuselage$",
+ "xcg": 2.0,
+ "groundFG": -1.398,
+ "groundZ": -0.95,
+ "keep": "Models/pa28\\.ac$",
+ "drop": ":(HDRvitre.*|helice|propblur|propdisc|lampe.*|projo)$",
+ "props": ":bol$",
+ "fuselage": ":(fuselage|porteG)$",
+ "fin": ":direction$",
+ "finSplit": {
+  "z": 0.898,
+  "xn": 5.6
+ },
+ "paintMats": ".",
+ "glass": ":(vitres|vitreporteG)$",
+ "gear": {
+  "gearN": ":(roueA|axeA.*|articuleA.*|caches\\.001)$",
+  "gearL": ":(roueG|axeG.*|articuleG.*)$",
+  "gearR": ":(roueD|axeD.*|articuleD.*)$"
+ },
+ "tires": {
+  "gearN": ":roueA$",
+  "gearL": ":roueG$",
+  "gearR": ":roueD$"
+ },
+ "maxTex": 2048
+}

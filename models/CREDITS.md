@@ -91,6 +91,11 @@ model set 1 m aft of the procedural nose so the main wheels sit behind the centr
 Converted the same way (config `tools/livery-prep/fg/pc12.json`; fin split from the fuselage mesh, spinning prop at the measured hub,
 model set 1 m aft of the procedural nose so the main wheels sit behind the centre of gravity).
 
+| `pa28.glb` | Piper PA-28 "Cherokee" for [FlightGear](https://www.flightgear.org/) (exterior, fixed gear), from the official FlightGear aircraft download mirror | Emmanuel Baranger (3D, FDM), 5H1N0B1, VonS | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (config `tools/livery-prep/fg/pa28.json`; fin split from the fuselage mesh, spinning prop at the measured hub,
+main wheels set behind the centre of gravity).
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |
