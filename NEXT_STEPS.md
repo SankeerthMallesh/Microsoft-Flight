@@ -129,10 +129,14 @@ Status (2026-11-29):
 - Multiplayer pilots are drawn with their detailed models (`Traffic.variantFor`, `tg.mp`).
 
 Still to do:
-- F-14 sweep, F-15 speedbrake, fighter nozzles and surfaces: the F-14B, F-15 and F-16 exteriors ARE FlightGear models (built in an
-  earlier session with `tools/fg-cockpit/bl_fg_exterior.py`, sources not in this container). Re-download them (FGMEMBERS has
-  f-14b, F-15, f16), re-import with the current `bl_fg.py` (records animations) and run `fg_anim.build` from the fighter exporter;
-  wing sweep = a baked driver like 'gear' (prop `.../wing-sweep...`), driven by Mach. The F/A-18E is Sketchfab (no data).
+- DONE (2026-11-29): F-14 swing wings (Mach schedule 20-68 deg, driver 'sweep'), nozzles (driver 'nozzle', afterburner), surfaces
+  and gear; F-15 surfaces, dorsal speedbrake (type 'speedbrake', no roll assist) and gear. `bl_fg_exterior.py` runs `fg_anim.build`;
+  `propAlias` in `ext-f14d.json` maps generic MP channels; `jpeg: true` keeps textures small. Sources: FGMEMBERS f-14b / F-15,
+  imported with `bl_fg.py -- f-14b Models/f-14b.xml ... '/Models/(f-14b\.ac|Cockpit/)'` and `-- F-15 Models/F-15C.xml ...
+  '/Models/(f15c\.ac|nozzle[LR]\.ac|Cockpit/)'`.
+- F-16 not redone: FGMEMBERS f16 `Models/F-16.xml` gives a different model than the installed one (nose/gear 0.7 m off, 19k vs 46k
+  faces): find which XML / variant the earlier session used before re-exporting. The F/A-18E is Sketchfab (no data);
+  F-22 / F-35 have hand-made `surfaces`.
 - Bogie tilt (only the A330-300 has FlightGear data); A220 / A340 control surfaces (no FlightGear animation data).
 - Draw calls: moving parts raised the median detailed airliner from ~21 to ~74 draw calls (~105-120 for 747/A380/787/777).
   Retracted gear is now skipped; merging each node's materials would cut more.
