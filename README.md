@@ -61,6 +61,10 @@ Opening `index.html` directly as a file won't work, because browsers block ES mo
 
 In the repository, go to **Settings → Pages**. Choose **Deploy from a branch**, then **main** and **/ (root)**, and save. After a minute the game is live at `https://<your-username>.github.io/Microsoft-Flight/`.
 
+## Find a place while flying
+
+Type an airport, a landmark, a city or a street address into the search box on the in-flight map. Airports show up as you type. Press **Enter** to search places and addresses (OpenStreetMap). Pick a result and the map drops a pin with a dotted line to it. A directions card shows which way to turn, the heading, the distance and the time to get there. **Autopilot: fly there** keeps the autopilot heading pointed at the place. **Land nearby** sets the closest airport as your destination.
+
 ## Multiplayer
 
 Pick **Multiplayer** on the main menu to see the server list. Each server has a **map**: the airport everyone on it starts at. There are six official servers (New York, London, Dubai, Tokyo, Los Angeles and a Dallas training server). You can also make your own: give it a name and pick a map from the list, or type any airport code. Player-made servers disappear after 30 minutes with nobody on them.

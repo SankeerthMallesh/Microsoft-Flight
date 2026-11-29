@@ -251,7 +251,13 @@
     <div id="hint"></div>
     <div id="minimap"><div class="map-canvas"></div>
       <div class="map-tools"><button class="map-zin" title="Zoom in">+</button><button class="map-zout" title="Zoom out">−</button><button class="map-recenter" title="Follow aircraft">⌖</button><button class="map-expand" title="Bigger map">⤢</button></div>
-      <div class="map-search"><input placeholder="Fly to airport…" /><ul></ul></div></div>
+      <div class="map-search"><input placeholder="Search airport, place or address…" /><ul></ul></div></div>
+    <div id="placeCard" class="place-card hidden">
+      <div class="pc-top"><span class="pc-arrow" id="placeArrow">↑</span><div class="pc-name"><b id="placeName"></b><small id="placeDetail"></small></div><button class="pc-x" id="placeClear" aria-label="Clear">✕</button></div>
+      <div class="pc-dir" id="placeDir"></div>
+      <div class="pc-meta" id="placeMeta"></div>
+      <div class="pc-btns"><button class="btn small primary" id="placeAP">Autopilot: fly there</button><button class="btn small" id="placeLand"></button></div>
+    </div>
     <div id="yokeMark" class="hidden"><i></i></div>
     <div id="quickKeys"><b>Quick keys</b> W/S throttle · ↑↓←→ fly · G gear · F/R flaps · B brakes · Y mouse-flying · M map · H instruments · Z autopilot · C camera · ? help <button id="qkClose" aria-label="Hide">✕</button></div>
   </div>

@@ -347,3 +347,23 @@ kbd { background: #222a33; border: 1px solid #3a4652; border-radius: 5px; paddin
 .mp-hud input { pointer-events: auto; width: 100%; margin-top: 6px; display: none; }
 .mp-hud.typing input { display: block; }
 @media (max-width: 760px) { .mp-create { grid-template-columns: 1fr 1fr; } .mp-srv { grid-template-columns: 1fr auto; } .mp-srv .mp-n { grid-column: 1; } }
+
+/* ------------------------------------------------------------------ place search: directions card */
+#placeCard { position: absolute; left: 12px; top: calc(min(240px, 32vh) + 22px); width: min(320px, 40vw); min-width: 250px; z-index: 3; pointer-events: auto;
+  background: rgba(10, 15, 22, 0.86); border: 1px solid rgba(41, 224, 255, 0.45); border-radius: 12px; padding: 10px 12px; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
+#minimap.expanded ~ #placeCard { top: calc(min(640px, 72vh) + 22px); }
+#minimap.hidden-map ~ #placeCard { top: 12px; }
+#placeCard.hidden { display: none; }
+.place-card .pc-top { display: flex; gap: 10px; align-items: center; }
+.place-card .pc-arrow { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #29e0ff; color: #04212a; font-weight: 900; font-size: 1.2rem; transition: transform .4s; }
+.place-card .pc-name { flex: 1; min-width: 0; }
+.place-card .pc-name b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.place-card .pc-name small { display: block; color: #a9b6c3; font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.place-card .pc-x { background: none; border: 0; color: #a9b6c3; cursor: pointer; font-size: 1rem; }
+.place-card .pc-dir { margin-top: 8px; font-weight: 700; font-size: 1rem; }
+.place-card .pc-meta { color: #c3cdd8; font-size: 0.8rem; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.place-card .pc-btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.place-card .pc-btns .hidden { display: none; }
+#minimap .map-search li.place b { font-weight: 700; }
+#minimap .map-search li.note { color: #456; font-style: italic; }
+.place-pin { background: none; border: 0; }

@@ -5,8 +5,8 @@ import { searchAirports } from './data/airports.js';
 const R2D = 180 / Math.PI;
 
 export class MiniMap {
-  constructor(el, { airports, onSetDest }) {
-    this.el = el; this.airports = airports; this.onSetDest = onSetDest;
+  constructor(el, { airports, onSetDest, onPlace }) {
+    this.el = el; this.airports = airports; this.onSetDest = onSetDest; this.onPlace = onPlace; this.place = null;
     this.follow = true; this.expanded = false;
     if (!window.L) { el.innerHTML = '<div class="map-off">Map unavailable (offline)</div>'; return; }
     const map = L.map(el.querySelector('.map-canvas'), { zoomControl: false, attributionControl: true, worldCopyJump: true, preferCanvas: true }).setView([0, 0], 9);
@@ -23,6 +23,8 @@ export class MiniMap {
     this.trail = L.polyline([], { color: '#ffcc00', weight: 2, opacity: 0.7 }).addTo(map);
     this.route = L.polyline([], { color: '#ff3df5', weight: 3, dashArray: '8 6' }).addTo(map);
     this.apLayer = L.layerGroup().addTo(map);
+    this.placeLine = L.polyline([], { color: '#29e0ff', weight: 3, opacity: 0.9, dashArray: '2 7', lineCap: 'round' }).addTo(map);
+    this.placeIcon = L.divIcon({ className: 'place-pin', html: '<svg viewBox="0 0 24 34" width="26" height="36"><path d="M12 1C6 1 1.5 5.6 1.5 11.4 1.5 19.5 12 33 12 33s10.5-13.5 10.5-21.6C22.5 5.6 18 1 12 1z" fill="#ff4057" stroke="#fff" stroke-width="1.6"/><circle cx="12" cy="11.5" r="4" fill="#fff"/></svg>', iconSize: [26, 36], iconAnchor: [13, 35] });
     map.on('dragstart', () => { this.follow = false; el.classList.add('free'); });
     map.on('zoomend', () => this.drawAirports());
     map.on('moveend', () => this.scheduleAirports());
@@ -30,13 +32,38 @@ export class MiniMap {
     el.querySelector('.map-expand').onclick = (e) => { e.stopPropagation(); this.setExpanded(!this.expanded); };
     el.querySelector('.map-zin').onclick = (e) => { e.stopPropagation(); map.zoomIn(); };
     el.querySelector('.map-zout').onclick = (e) => { e.stopPropagation(); map.zoomOut(); };
-    // "Direct to" search
+    // search: airports as you type; places / addresses (OpenStreetMap Nominatim) on Enter
     const inp = el.querySelector('.map-search input'), list = el.querySelector('.map-search ul');
-    inp.addEventListener('input', () => {
-      const res = searchAirports(inp.value, 8);
-      list.innerHTML = res.map((a, i) => `<li data-i="${i}"><b>${a.i}</b> ${a.n} <small>${a.c}</small></li>`).join('');
-      list.querySelectorAll('li').forEach((li) => li.addEventListener('mousedown', (ev) => { ev.preventDefault(); const a = res[+li.dataset.i]; inp.value = ''; list.innerHTML = ''; this.onSetDest(a); this.map.setView([a.la, a.lo], 10); this.follow = false; el.classList.add('free'); }));
+    this.searchInp = inp; this.searchList = list;
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const close = () => { inp.value = ''; list.innerHTML = ''; inp.blur(); };
+    const pickAirport = (a) => { close(); this.onSetDest(a); this.map.setView([a.la, a.lo], 10); this.follow = false; el.classList.add('free'); };
+    const render = (aps, places, note) => {
+      const q = inp.value.trim();
+      list.innerHTML = aps.map((a, i) => `<li data-a="${i}"><b>${esc(a.i)}</b> ${esc(a.n)} <small>${esc(a.c)}</small></li>`).join('')
+        + (places || []).map((p, i) => `<li data-p="${i}" class="place">📍 <b>${esc(p.name)}</b> <small>${esc(p.detail)}</small></li>`).join('')
+        + (note ? `<li class="note">${esc(note)}</li>` : q.length >= 3 ? `<li data-go="1" class="note">🔎 Search places &amp; addresses for “${esc(q)}” <small>(Enter)</small></li>` : '');
+      list.querySelectorAll('li[data-a]').forEach((li) => li.addEventListener('mousedown', (ev) => { ev.preventDefault(); pickAirport(aps[+li.dataset.a]); }));
+      list.querySelectorAll('li[data-p]').forEach((li) => li.addEventListener('mousedown', (ev) => { ev.preventDefault(); const p = places[+li.dataset.p]; close(); this.onPlace?.(p); }));
+      list.querySelector('li[data-go]')?.addEventListener('mousedown', (ev) => { ev.preventDefault(); geocode(); });
+    };
+    let gen = 0;
+    const geocode = async () => {
+      const q = inp.value.trim(); if (q.length < 3) return;
+      const my = ++gen, aps = searchAirports(q, 3);
+      render(aps, null, 'Searching places…');
+      try {
+        const places = await geocodePlaces(q);
+        if (my !== gen) return;
+        render(aps, places, places.length ? '' : 'No places found — try adding a city or country');
+      } catch (e) { if (my === gen) render(aps, null, 'Place search unavailable (offline?)'); }
+    };
+    inp.addEventListener('input', () => { gen++; render(searchAirports(inp.value, 6)); });
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); geocode(); }
+      if (e.key === 'Escape') close();
     });
+    inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) list.innerHTML = ''; }, 150));
     inp.addEventListener('keydown', (e) => e.stopPropagation());
   }
   setExpanded(on) {
@@ -81,6 +108,7 @@ export class MiniMap {
     const last = tr[tr.length - 1];
     if (!last || Math.abs(last.lat - lat) + Math.abs(last.lng - lon) > 0.004) { tr.push([lat, lon]); if (tr.length > 1500) tr.shift(); this.trail.setLatLngs(tr); }
     this.route.setLatLngs(routePts ? [[lat, lon], ...routePts] : []);
+    this.placeLine.setLatLngs(this.place ? gcPoints(lat, lon, this.place.lat, this.place.lon, 48) : []);
     if (this.follow) this.map.panTo([lat, lon], { animate: false });
   }
   reset(fm, zoom = 10) {
@@ -90,6 +118,18 @@ export class MiniMap {
     setTimeout(() => this.map.invalidateSize(), 100);
   }
   setDest(a) { this.dest = a; this.drawAirports(); }
+  // searched place: pin + dotted line from the aircraft; fit both in view
+  setPlace(p, from) {
+    if (!this.map) return;
+    this.place = p;
+    if (this.placeMarker) { this.placeMarker.remove(); this.placeMarker = null; }
+    if (!p) { this.placeLine.setLatLngs([]); return; }
+    this.placeMarker = L.marker([p.lat, p.lon], { icon: this.placeIcon, zIndexOffset: 900 }).addTo(this.map).bindTooltip(p.name, { direction: 'top', offset: [0, -32] });
+    if (from) {
+      this.follow = false; this.el.classList.add('free');
+      this.map.fitBounds(L.latLngBounds([[from.lat, from.lon], [p.lat, p.lon]]).pad(0.25), { maxZoom: 13, animate: false });
+    }
+  }
   // live / AI traffic layer: small rotated aircraft symbols with callsign + altitude tooltips
   setTraffic(list) {
     if (!this.map) return;
@@ -127,5 +167,25 @@ export function gcPoints(lat1, lon1, lat2, lon2, n = 64) {
     const z = A * Math.sin(p1[0]) + B * Math.sin(p2[0]);
     out.push([Math.atan2(z, Math.hypot(x, y)) * R2D, Math.atan2(y, x) * R2D]);
   }
+  return out;
+}
+
+// address / place search: OpenStreetMap Nominatim (free; one request per search, on Enter, per its usage policy)
+const geoCache = new Map();
+let lastGeo = 0;
+export async function geocodePlaces(q) {
+  const key = q.toLowerCase();
+  if (geoCache.has(key)) return geoCache.get(key);
+  const wait = 1100 - (Date.now() - lastGeo); if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  lastGeo = Date.now();
+  const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&addressdetails=0&q=' + encodeURIComponent(q);
+  const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 9000);
+  const r = await fetch(url, { signal: ac.signal, headers: { 'Accept-Language': navigator.language || 'en' } }).finally(() => clearTimeout(to));
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const out = (await r.json()).map((x) => {
+    const parts = String(x.display_name || '').split(',').map((t) => t.trim());
+    return { name: x.name || parts[0] || q, detail: parts.slice(1, 5).join(', '), lat: +x.lat, lon: +x.lon, kind: x.type || x.category || '' };
+  }).filter((p) => isFinite(p.lat) && isFinite(p.lon));
+  geoCache.set(key, out);
   return out;
 }

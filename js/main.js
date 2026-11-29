@@ -487,6 +487,55 @@ $('mpChatIn').addEventListener('keydown', (e) => {
 });
 $('mpChatIn').addEventListener('blur', () => $('mpHud').classList.remove('typing'));
 
+// ------------------------------------------------------------------ place / address search: directions
+function setPlace(p) {
+  app.place = p ? { ...p, arrived: false, ap: false } : null;
+  app.map?.setPlace(p, p && app.fm ? { lat: app.fm.lat * R2D, lon: app.fm.lon * R2D } : null);
+  $('placeCard').classList.toggle('hidden', !p);
+  if (!p) return;
+  const near = airportsNear(p.lat * D2R, p.lon * D2R, 80 * NM, 1)[0] || null;
+  app.place.near = near;
+  app.place.nearD = near ? distance(p.lat * D2R, p.lon * D2R, near.la * D2R, near.lo * D2R) / NM : 0;
+  $('placeName').textContent = p.name; $('placeDetail').textContent = p.detail || '';
+  $('placeLand').classList.toggle('hidden', !near);
+  if (near) $('placeLand').textContent = `Land nearby: ${near.i} (${app.place.nearD.toFixed(0)} NM away)`;
+  updatePlace();
+  if (app.flying) toast(`📍 ${p.name}: ${$('placeDir').textContent}`, 'good');
+}
+function updatePlace() {
+  const P = app.place, fm = app.fm; if (!P || !fm) return;
+  const pl = P.lat * D2R, po = P.lon * D2R;
+  const d = distance(fm.lat, fm.lon, pl, po) / NM;
+  const brg = wrap360(bearing(fm.lat, fm.lon, pl, po) * R2D);
+  const rel = wrap180(brg - fm.out.hdg);
+  const hdgTxt = String(Math.round(brg) % 360 || 360).padStart(3, '0');
+  $('placeArrow').style.transform = `rotate(${rel.toFixed(0)}deg)`;
+  $('placeDir').textContent = d < 1 ? 'You are overhead' : Math.abs(rel) < 5 ? `Straight ahead · heading ${hdgTxt}°` : `Turn ${rel > 0 ? 'right' : 'left'} ${Math.round(Math.abs(rel))}° to heading ${hdgTxt}°`;
+  const gs = fm.out.gs, eta = gs > 30 ? (d / gs) * 60 : null;
+  const etaTxt = eta == null ? '' : eta < 1 ? ' · under 1 min' : eta < 90 ? ` · ${Math.round(eta)} min` : ` · ${Math.floor(eta / 60)} h ${Math.round(eta % 60)} min`;
+  $('placeMeta').textContent = `${d < 10 ? d.toFixed(1) : Math.round(d).toLocaleString()} NM (${Math.round(d * 1.852).toLocaleString()} km)${etaTxt}${eta != null ? ` at ${Math.round(gs)} kt` : ''}`;
+  // autopilot steering: keep the heading bug on the place while the AP is in HDG mode
+  if (P.ap) {
+    if (!app.ap.engaged || app.ap.lat !== 'HDG') { P.ap = false; toast('Autopilot no longer steering to ' + P.name, 'warn'); }
+    else app.ap.hdg = Math.round(brg) % 360;
+  }
+  $('placeAP').textContent = P.ap ? 'Autopilot: steering ✓ (stop)' : 'Autopilot: fly there';
+  if (d < 1 && !P.arrived) { P.arrived = true; toast(`📍 You're over ${P.name}`, 'good'); if (P.ap) { P.ap = false; toast('Autopilot holding the current heading', ''); } }
+  else if (d > 2) P.arrived = false;
+}
+$('placeClear').onclick = () => setPlace(null);
+$('placeAP').onclick = () => {
+  const P = app.place; if (!P || !app.ap) return;
+  if (P.ap) { P.ap = false; updatePlace(); return; }
+  if (app.fm.onGround) { toast('Take off first: the autopilot can only steer there once you are airborne', 'warn'); return; }
+  if (!app.ap.engaged) app.ap.engage();
+  if (!app.ap.engaged) return;
+  app.ap.lat = 'HDG'; P.ap = true;
+  toast(`Autopilot steering to ${P.name}`, 'good');
+  updatePlace();
+};
+$('placeLand').onclick = () => { const n = app.place?.near; if (n) setDestination(n); };
+
 // ------------------------------------------------------------------ flight start
 async function startFlight() {
   const world = app.world;
@@ -736,6 +785,7 @@ function endFlight(toMenu) {
   app.flying = false; input.enabled = false; app.paused = false;
   audio.stopEngines(); atc.stop(); wxSys.stop();
   if (app.mp) app.mp.leave();
+  setPlace(null);
   $('mpHud').classList.add('hidden');
   if (toMenu) { app.mpJoin = null; app.traffic.enabled = settings.traffic !== false; }
   if (app.traffic) app.traffic.stop();
@@ -849,6 +899,7 @@ function tick() {
   world.updateAircraft(fm, app.paused ? 0 : dt, app.view !== 'cockpit');
   if (app.traffic) app.traffic.update(fm, dt);
   if (app.mp) app.mp.tick(fm, dt);
+  if (app.place && now - (app.lastPlace || 0) > 400) { app.lastPlace = now; updatePlace(); }
   world.updateCamera(fm, dt);
   world.updatePapi(fm);
   wxSys.update(fm, app.paused ? 0 : dt, { view: app.view, destAp: app.destAirport });
@@ -1071,7 +1122,7 @@ async function boot() {
     app.mp = new Multiplayer(mpUrl(settings)); app.mp.attach(app.traffic);
     loading(true, 'Loading airports…', 0.3);
     await loadAirports();
-    try { app.map = new MiniMap($('minimap'), { airports: allAirports, onSetDest: (a, ident) => setDestination(a, ident) }); } catch (e) { console.warn('map failed', e); }
+    try { app.map = new MiniMap($('minimap'), { airports: allAirports, onSetDest: (a, ident) => setDestination(a, ident), onPlace: (p) => setPlace(p) }); } catch (e) { console.warn('map failed', e); }
     loading(true, 'Loading scenery…', 0.5);
     const mode = await world.setScenery(settings.scenery, (t) => loading(true, t, 0.6));
     if (mode !== settings.scenery && settings.scenery !== 'lite') {
