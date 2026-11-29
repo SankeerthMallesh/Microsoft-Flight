@@ -129,8 +129,13 @@ Status (2026-11-29):
 - Multiplayer pilots are drawn with their detailed models (`Traffic.variantFor`, `tg.mp`).
 
 Still to do:
-- Bogie tilt (only the A330-300 has FlightGear data), F-14 sweep, F-15 speedbrake, nozzles (fighters are not FlightGear models:
-  their surfaces must be split by hand in Blender), A220 / A340 control surfaces (no FlightGear animation data).
+- F-14 sweep, F-15 speedbrake, fighter nozzles and surfaces: the F-14B, F-15 and F-16 exteriors ARE FlightGear models (built in an
+  earlier session with `tools/fg-cockpit/bl_fg_exterior.py`, sources not in this container). Re-download them (FGMEMBERS has
+  f-14b, F-15, f16), re-import with the current `bl_fg.py` (records animations) and run `fg_anim.build` from the fighter exporter;
+  wing sweep = a baked driver like 'gear' (prop `.../wing-sweep...`), driven by Mach. The F/A-18E is Sketchfab (no data).
+- Bogie tilt (only the A330-300 has FlightGear data); A220 / A340 control surfaces (no FlightGear animation data).
+- Draw calls: moving parts raised the median detailed airliner from ~21 to ~74 draw calls (~105-120 for 747/A380/787/777).
+  Retracted gear is now skipped; merging each node's materials would cut more.
 
 Original to-do list (kept for reference):
 To do, for every detailed model (and every new exterior from the list above):
