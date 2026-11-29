@@ -1,0 +1,30 @@
+{
+ "exterior": "Models/c182s.ac",
+ "extNames": "^(Fuselage\\.001|Spinner)$",
+ "xcg": 2.755386096256684,
+ "groundFG": -1.19,
+ "groundZ": -1.075,
+ "keep": "Models/c182s\\.ac$",
+ "drop": ":(Blade[123]|FastProp|SlowProp|chrome_spinner|.*\\.cs(\\..*)?|WinterKit|Tiedown.*|TieDown.*|TrenDEL.*|PlaneX|Plane\\.00[23]X|PlaneTailLight|Strobe|Navlight.*|NavLight.*|BeaconOff|ExtLight|LandingLight|TaxiLight|Damp)$",
+ "props": ":Spinner$",
+ "fuselage": ":(Fuselage\\.001|Door\\.[LR]|BaggageDoor|CowlFlap\\.[LR])$",
+ "fusMaxY": 0.75,
+ "fin": ":Rudder$",
+ "finSplit": {
+  "z": 1.015,
+  "xn": 6.4
+ },
+ "paintMats": ".",
+ "glass": ":(Windscreen.*|Window\\..*|llglas|NavlightTransp)$",
+ "gear": {
+  "gearN": ":(FrontWheel|NoseWheelFork|WheelFairingNose)$",
+  "gearL": ":(MainWheel\\.L|WheelFairing\\.L|MainStrut\\.L)$",
+  "gearR": ":(MainWheel\\.R|WheelFairing\\.R|MainStrut\\.R)$"
+ },
+ "tires": {
+  "gearN": ":FrontWheel$",
+  "gearL": ":MainWheel\\.L$",
+  "gearR": ":MainWheel\\.R$"
+ },
+ "maxTex": 2048
+}

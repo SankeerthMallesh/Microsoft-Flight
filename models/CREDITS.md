@@ -101,6 +101,12 @@ main wheels set behind the centre of gravity).
 Converted the same way (config `tools/livery-prep/fg/sr22.json`; fin split from the fuselage mesh, spinning prop at the measured hub,
 main wheels set behind the centre of gravity).
 
+| `c172.glb` | Cessna 182S for [FlightGear](https://www.flightgear.org/) (exterior, fixed gear), from the official FlightGear aircraft download mirror, shown as the 172S | Heiko Schulz (HHS81; 3D model, textures), Gilberto Agostinho, Benedikt Hallinger and contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (config `tools/livery-prep/fg/c172.json`). No open-licence 172 model is on the FlightGear aircraft mirror; the 182S
+shares the Cessna high-wing airframe. Its wings are part of the fuselage mesh, so faces beyond the cabin (`fusMaxY`, new in
+`bl_fg_airliner.py`) take the livery's wing colour instead of the fuselage livery.
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |

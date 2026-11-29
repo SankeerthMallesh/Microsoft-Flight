@@ -279,12 +279,19 @@ for o in fus + [o for o in fin if o is not None]:
     kind = 'fin' if o in fin_set else 'fus'
     mats = [m.name if m else '' for m in o.data.materials]
     o.data.materials.append(liv); li = len(o.data.materials) - 1
+    wi = None
+    if kind == 'fus' and cfg.get('fusMaxY'):
+        o.data.materials.append(flat('WING_PAINT', (0.76, 0.78, 0.81), 0.45, 0.1)); wi = len(o.data.materials) - 1
     bm = bmesh.new(); bm.from_mesh(o.data)
     uvl = bm.loops.layers.uv.verify()
     for f in bm.faces:
         if f.material_index < len(mats) and not paint_mats.search(mats[f.material_index]): continue
-        f.material_index = li; nf += 1
         c = f.calc_center_median(); side = 1 if c.y >= 0 else -1
+        # optional `fusMaxY`: fuselage-object faces farther out than this (|y|, m) are wings merged into the fuselage
+        # mesh; they keep their own material instead of the livery
+        if kind == 'fus' and cfg.get('fusMaxY') and abs(c.y) > cfg['fusMaxY'] and not in_fin(c):
+            f.material_index = wi; continue
+        f.material_index = li; nf += 1
         fk = kind == 'fin' or (kind == 'fus' and in_fin(c))
         for lp in f.loops:
             u, v = (uv_fin if fk else uv_fus)(lp.vert.co, side)
