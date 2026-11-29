@@ -81,6 +81,11 @@ which also re-derives the livery mapping along the new length).
 Converted the same way (configs `tools/livery-prep/fg/b767-300er.json`, `b767-400er.json`; airline paint removed from the base
 texture for the window/door decal). The 767-400ER is the 767-300 with plugs fore (+3.35 m) and aft (+3.08 m) of the wing.
 
+| `kingair350.glb` | Beechcraft King Air for [FlightGear](https://www.flightgear.org/) (exterior, nacelles, landing gear), from the official FlightGear aircraft download mirror | Emmanuel Baranger (3D, FDM) | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (config `tools/livery-prep/fg/kingair350.json`; fin split from the fuselage mesh, spinning props at the measured hubs,
+model set 1 m aft of the procedural nose so the main wheels sit behind the centre of gravity).
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |

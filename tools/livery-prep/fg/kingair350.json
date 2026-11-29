@@ -1,0 +1,30 @@
+{
+ "exterior": "Models/kingair.ac",
+ "extNames": "^fuselage$",
+ "xcg": 4.77,
+ "groundFG": -2.186,
+ "groundZ": -1.7848571915055154,
+ "keep": "Models/kingair\\.ac$",
+ "drop": ":(HDRvitres|helice[DG]|propblur[DG]|propdisc[DG])$",
+ "props": ":bol[DG]$",
+ "fuselage": ":(fuselage|porte)$",
+ "fin": ":direction$",
+ "finSplit": {
+  "z": 1.149,
+  "xn": 10.8
+ },
+ "paintMats": ".",
+ "engine": ":moteurs$",
+ "glass": ":vitres$",
+ "gear": {
+  "gearN": ":(roueA|axeA.*|porteA[DG])$",
+  "gearL": ":(roueG|axeG.*|porteG[EI])$",
+  "gearR": ":(roueD|axeD.*|porteD[EI])$"
+ },
+ "tires": {
+  "gearN": ":roueA$",
+  "gearL": ":roueG$",
+  "gearR": ":roueD$"
+ },
+ "maxTex": 2048
+}

@@ -148,6 +148,7 @@ js/cockpit/instruments.js  PFD / ND / EICAS
 - The detailed ATR 72/42 exteriors come from the [FlightGear](https://www.flightgear.org/) ATR 72-500 (Ryan Miller and contributors), GPL v2; the ATR 42 is shortened with fuselage plugs.
 - The detailed CRJ700 and CRJ900 exteriors come from the [FlightGear](https://www.flightgear.org/) CRJ700 family (Ryan "Skyop" Miller, Henning S., D-JSB, Daniel M. and contributors), GPL v2.
 - The detailed 767-300ER and 767-400ER exteriors come from the [FlightGear](https://www.flightgear.org/) Boeing 767-300 (Liam Gathercole, Isaias V. Prestes and contributors), GPL v2; the -400ER is stretched with fuselage plugs.
+- The detailed King Air exterior comes from the [FlightGear](https://www.flightgear.org/) Beechcraft King Air (Emmanuel Baranger), GPL v2.
 - The 3D ATR 72/42 flight deck comes from the [FlightGear](https://www.flightgear.org/) ATR 72-500 (Ryan Miller and contributors), GPL v2.
 - The F-15C Eagle (exterior and 3D cockpit) comes from the [FlightGear](https://www.flightgear.org/) F-15 (3D model by Enrique Laso; systems, cockpit and FDM by Richard Harrison and contributors), GPL v2.
 - The F-16C Fighting Falcon (exterior and 3D cockpit) comes from the [FlightGear](https://www.flightgear.org/) F-16 (Erik Hofman; Martin "Pegasus" Schmitt and Prohm "Rama" Snitwong cockpit; Nikolai V. Chr. "Leto"; J Maverick 16; Pensacola liveries and contributors), GPL v2.
