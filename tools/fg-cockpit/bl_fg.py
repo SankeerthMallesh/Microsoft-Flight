@@ -190,12 +190,12 @@ def _num(el, k, d=None):
     m = re.match(r'\s*([-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)', t)
     return float(m.group(1)) if m else d
 
-def parse_anims(root, Mr, objs):
+def parse_anims(root, Mr, objs, named=None):
     """FlightGear <animation> blocks (rotate / translate / spin) of this XML, applied to the objects its own model loaded.
     Stored on each object as o['fg_anim'] (JSON list in declaration order = innermost first), with hinge points and axes
     already in world FG coordinates (through this XML's offsets Mr). Named animations (<name>) define groups that later
     animations can target by that name."""
-    byname = {}
+    byname = {k: list(v) for k, v in (named or {}).items()}  # sub-models given a <name> in this file (e.g. 'Main Tires')
     for o in objs:
         byname.setdefault(o.get('fg_name') or o.name, []).append(o)
         # AC3D group objects are not created as meshes, but FlightGear animates everything below a group by its name
@@ -241,17 +241,21 @@ def load_xml(path, M, depth=0):
         if f and f.lower().endswith('.3ds'): f = from_3ds(f)
         if f and f.endswith('.ac') and (KEEP is None or KEEP.search(f)): load_ac(f, Mr, os.path.relpath(f, ACDIR))
         elif f and f.endswith('.xml'): load_xml(f, Mr, depth + 1)
+    named = {}
     for m in root.findall('model'):
         mp = m.findtext('path')
         if not mp: continue
+        pre = set(coll.objects)
         f = resolve(mp, base)
         if f and f.lower().endswith('.3ds'): f = from_3ds(f)
         Mm = Mr @ offsets_matrix(m, root)
         if f and f.endswith('.xml'): load_xml(f, Mm, depth + 1)
         elif f and f.endswith('.ac') and (KEEP is None or KEEP.search(f)): load_ac(f, Mm, os.path.relpath(f, ACDIR))
+        nm = (m.findtext('name') or '').strip()
+        if nm: named.setdefault(nm, []).extend(o for o in coll.objects if o not in pre)
     own = [o for o in coll.objects if o not in before and 'fg_xml' not in o]
     for o in own: o['fg_xml'] = os.path.relpath(path, ACDIR)
-    try: parse_anims(root, Mr, own)
+    try: parse_anims(root, Mr, own, named)
     except Exception as e: print('animation parse error', path, e)
 
 ACDIR = os.path.abspath(ACDIR)
