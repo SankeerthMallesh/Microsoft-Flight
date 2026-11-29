@@ -664,6 +664,8 @@ export class World {
     const anim = physics.anim || { surfaces: [], gear: [] };
     this.surfaces = anim.surfaces.map((a) => ({ ...a, n: model.getNode(a.node) })).filter((a) => a.n);
     this.gearLegs = anim.gear.map((a) => ({ ...a, n: model.getNode(a.node) })).filter((a) => a.n);
+    this.flexSets = anim.flexSets || []; this.flexM = this.flexSets.map(() => null); this._flexF = 0; this._flexV = 0;
+    this.flexNodes = (anim.flex || []).map((a) => ({ ...a, n: model.getNode(a.node) })).filter((a) => a.n);
     // detailed-model fans: each driven by the engine nearest to it sideways
     this.fans = (anim.fans || []).map((a) => {
       let best = 0; physics.engines.forEach((e, i) => { if (Math.abs(e.y - a.c[1]) < Math.abs(physics.engines[best].y - a.c[1])) best = i; });
@@ -757,6 +759,24 @@ export class World {
     const rp = Cesium.Matrix3.multiplyByVector(R, p, new Cesium.Cartesian3());
     return Cesium.Matrix4.fromRotationTranslation(R, new Cesium.Cartesian3(p.x - rp.x + t[0], p.y - rp.y + t[1], p.z - rp.z + t[2]));
   }
+  // wing flex: lift / weight through a light spring (wings settle, bounce on touchdown and in gusts); baked poses -0.5..2.5
+  updateFlex(fm, dt) {
+    if (!this.flexSets || !this.flexSets.length) return;
+    const a = fm.air, L = a && !fm.onGround ? a.CL * a.qbar * fm.ac.wingArea : a ? Math.max(0, a.CL * a.qbar * fm.ac.wingArea) : 0;
+    const target = clamp(L / (fm.mass * 9.80665), -0.5, 2.5);
+    if (dt > 0) { const w = 7, z = 0.22; this._flexV += (w * w * (target - this._flexF) - 2 * z * w * this._flexV) * dt; this._flexF += this._flexV * dt; }
+    const f = clamp(this._flexF, -0.5, 2.5), k = (f + 0.5) / 0.25, i = Math.min(11, Math.floor(k)), t = k - i;
+    this.flexSets.forEach((set, j) => {
+      const A = set.m[i], B = set.m[i + 1], arr = set._arr || (set._arr = new Array(16));
+      for (let q = 0; q < 16; q++) arr[q] = A[q] + (B[q] - A[q]) * t;
+      this.flexM[j] = C().Matrix4.fromArray(arr, 0, set._mat || (set._mat = new (C().Matrix4)()));
+    });
+    for (const fn of this.flexNodes) fn.n.matrix = this.flexM[fn.flex];
+  }
+  withFlex(a, M) { // a part carried by a flexing wing section: flex pose outside its own motion
+    if (a.flex == null || !this.flexM || !this.flexM[a.flex]) return M;
+    return C().Matrix4.multiply(this.flexM[a.flex], M, a._fm || (a._fm = new (C().Matrix4)()));
+  }
   animateParts(fm) {
     const s = fm.surf || { de: 0, da: 0, dr: 0 };
     const D = Math.PI / 180;
@@ -771,8 +791,8 @@ export class World {
         t = a.slide ? [a.slide[0] * fm.flap, a.slide[1] * fm.flap, a.slide[2] * fm.flap] : [-fm.flap * (a.chord || 1) * 0.6, 0, -fm.flap * (a.chord || 1) * 0.12];
       } else if (a.type === 'spoiler') teDown = -(fm.spoiler * (a.maxDeg || 45) + Math.max(0, (a.side > 0 ? -1 : 1) * s.da - 0.3) * 25) * D;
       else if (a.type === 'slat') teDown = -Math.min(1, fm.flap * 3) * (a.maxDeg || 20) * D; // leading edge droops with the first flap stage
-      if (a.type === 'rudder') { a.n.matrix = this.hingeMatrix(a.p0, axis, s.dr * (a.maxDeg || 25) * D); continue; }
-      a.n.matrix = this.hingeMatrix(a.p0, axis, a.side > 0 ? -teDown : teDown, t);
+      if (a.type === 'rudder') { a.n.matrix = this.withFlex(a, this.hingeMatrix(a.p0, axis, s.dr * (a.maxDeg || 25) * D)); continue; }
+      a.n.matrix = this.withFlex(a, this.hingeMatrix(a.p0, axis, a.side > 0 ? -teDown : teDown, t));
     }
     const k = 1 - fm.gearPos; // 0 = down, 1 = retracted
     // oleo travel from the physics: a leg hangs lower when unloaded and rises as its strut compresses
@@ -807,7 +827,7 @@ export class World {
           gl._a = ((gl._a || 0) + gl._w * wdt) % (Math.PI * 2);
           if (gl._a) M = C().Matrix4.multiply(M, this.hingeMatrix(gl.spin.c, gl.spin.v, gl._a), gl._m3 || (gl._m3 = new (C().Matrix4)()));
         }
-        gl.n.matrix = M; // Cesium skips unchanged matrices
+        gl.n.matrix = this.withFlex(gl, M); // Cesium skips unchanged matrices
         continue;
       }
       if (gl.kind === 'static') { // parts of an animated gear that do not move with the retraction (bays, fixed fittings)
@@ -873,6 +893,7 @@ export class World {
         this.cockpit.imageBasedLighting.imageBasedLightingFactor = new Cesium.Cartesian2(Math.max(0.45, k) * 1.0, Math.max(0.3, k) * 0.6);
       }
     }
+    this.updateFlex(fm, dt);
     this.animateParts(fm);
     updateFlames(this, fm); // afterburner plumes (military types)
     // spin fans / props
@@ -887,7 +908,7 @@ export class World {
     for (const fn of this.fans || []) {
       const e = fm.engines[fn.eng]; if (!e) continue;
       fn.angle = (fn.angle + (e.n1 * 40 / 60) * 2 * Math.PI * dt) % (Math.PI * 2);
-      fn.n.matrix = this.hingeMatrix(fn.c, fn.v, -fn.angle);
+      fn.n.matrix = this.withFlex(fn, this.hingeMatrix(fn.c, fn.v, -fn.angle));
     }
     // lights
     const L = this.physics.lights, t = performance.now() / 1000;

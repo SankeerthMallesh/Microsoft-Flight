@@ -26,6 +26,8 @@ REV = re.compile(r'reverser-pos-norm|reverser-position|reverse-pos|/reverser$', 
 DRIVERS = [('gear', GEAR, 1.0), ('reverser', REV, 0.0)]
 N_SAMPLES = 21
 WHEELSPIN = re.compile(r'rollspeed|wheel.*(speed|spin|rot)|gear\[\d+\]/.*spin', re.I)
+FLEX = re.compile(r'wingflex', re.I)  # aircraft/wingflex (A330: lift force), sim/systems/wingflexer/z-m (777/787/A350)
+FLEX_F = [i * 0.25 - 0.5 for i in range(13)]  # baked lift fractions: -0.5 .. 2.5 (1 = level flight)
 FAN = re.compile(r'engines/engine\[\d+\]/(n1|n2|fan|rpm|thrust-rpm)', re.I)
 STEER = re.compile(r'steer|tiller|controls/flight/rudder|rudder-pos', re.I)
 
@@ -73,15 +75,23 @@ def chain_matrix(chain, gear_x, rx=GEAR):
     return M
 
 
-def build(objs, A, S, xcg, plugs, group_of, level_dz, centroid):
+def build(objs, A, S, xcg, plugs, group_of, level_dz, centroid, flex_k=0.04):
     """Returns (surface_groups, gear_groups, fan_groups): lists of (node_name, [objects], meta_entry)."""
-    surfaces, gears, fans = {}, {}, {}
+    surfaces, gears, fans, flexes, fsets = {}, {}, {}, {}, {}
+    def fsig(o_chain):  # wing-flex chain of an object -> set key (objects flexing the same way share a set)
+        fx = [r for r in o_chain if r['type'] == 'rotate' and FLEX.search(r['prop'])]
+        if not fx: return None
+        k = json.dumps([[r['prop'], [round(x, 3) for x in r['c']], [round(x, 4) for x in r['v']], r.get('factor'), r.get('offset'), r.get('table')] for r in fx])
+        fsets.setdefault(k, {'chain': fx, 'objs': []})
+        return k
     for o in objs:
         raw = json.loads(o.get('fg_anim', '[]')) if o.get('fg_anim') else []
         if not raw: continue
         key = group_of.get(o.name)
         conv = [to_model(r, A, S, xcg, plugs, level_dz.get(key, 0.0)) for r in raw if r['type'] in ('rotate', 'translate', 'spin')]
         chain = [r for r in conv if r['type'] != 'spin']
+        fk = fsig(chain)
+        if fk: fsets[fk]['objs'].append(o)
         drv = next((d for d in DRIVERS if any(d[1].search(r['prop']) for r in chain)), None)
         # gear parts also carry wheel spin (rolling) and nose-wheel steering, played back at runtime on top of the retraction
         spin = next((r for r in conv if r['type'] == 'spin' and WHEELSPIN.search(r['prop'])), None) if (key or (drv and drv[0] == 'gear')) else None
@@ -89,13 +99,13 @@ def build(objs, A, S, xcg, plugs, group_of, level_dz, centroid):
         if drv or spin or steer:
             cs = lambda r: [round(x, 3) for x in r['c']] + [round(x, 4) for x in r['v']] if r else None
             sig = (drv[0] if drv else 'static') + json.dumps([[r['type'], r['prop'], cs(r), r.get('table'), r.get('factor'), r.get('offset')] for r in chain]) + json.dumps([cs(spin), cs(steer)])
-            gears.setdefault((key, sig), {'objs': [], 'chain': chain, 'key': key, 'drv': drv, 'spin': spin, 'steer': steer})['objs'].append(o)
+            gears.setdefault((key, sig, fk), {'objs': [], 'chain': chain, 'key': key, 'drv': drv, 'spin': spin, 'steer': steer, 'flex': fk})['objs'].append(o)
             continue
         if key: continue  # other gear-group animations (steering, compression) stay with the static leg
         # engine fans / spinners spun by N1: one node per fan (hub on the spin axis)
         fan = next((r for r in conv if r['type'] == 'spin' and FAN.search(r['prop'])), None)
         if fan:
-            fans.setdefault(tuple(round(x, 1) for x in fan['c']), {'objs': [], 'rec': fan})['objs'].append(o)
+            fans.setdefault((tuple(round(x, 1) for x in fan['c']), fk), {'objs': [], 'rec': fan, 'flex': fk})['objs'].append(o)
             continue
         # surface type by priority (a roll spoiler is a spoiler, a flaperon a flap), hinge = its first rotate animation
         typ, rec = None, None
@@ -106,9 +116,11 @@ def build(objs, A, S, xcg, plugs, group_of, level_dz, centroid):
             label = lambda r: r['prop'] if not GENERIC.search(r['prop']) else ' '.join([r.get('name') or ''] + (r.get('objs') or []))
             rot = [r for r in chain if r['type'] == 'rotate' and not TRIM.search(r['prop']) and rx.search(label(r))]
             if rot: typ, rec = t, rot[0]; break
-        if not typ: continue
-        sig = (typ, tuple(round(x, 2) for x in rec['c']), tuple(round(x, 3) for x in rec['v']))
-        g = surfaces.setdefault(sig, {'objs': [], 'rec': rec, 'typ': typ, 'chain': chain})
+        if not typ:
+            if fk: flexes.setdefault(fk, []).append(o)  # plain wing section: flexes only
+            continue
+        sig = (typ, tuple(round(x, 2) for x in rec['c']), tuple(round(x, 3) for x in rec['v']), fk)
+        g = surfaces.setdefault(sig, {'objs': [], 'rec': rec, 'typ': typ, 'chain': chain, 'flex': fk})
         g['objs'].append(o)
 
     out_s = []
@@ -133,6 +145,7 @@ def build(objs, A, S, xcg, plugs, group_of, level_dz, centroid):
                 if r['type'] == 'translate' and SURF[4][0].search(r['prop']): sl += r['v'] * value(r, 1.0) * r['S']
             ent['slide'] = [round(x, 4) for x in sl]
             ent['chord'] = 0.001  # no generic slide: the FlightGear track is used instead
+        if g.get('flex'): ent['flexKey'] = g['flex']
         out_s.append((ent['node'], g['objs'], ent))
 
     out_g = []
@@ -161,10 +174,38 @@ def build(objs, A, S, xcg, plugs, group_of, level_dz, centroid):
         name = f"rev_a{n}" if dname == 'reverser' else f"{g['key'] or 'door'}_{'a' if mats else 'w'}{n}"
         ent['node'] = name
         if dname != 'gear': ent['driver'] = dname
+        if g.get('flex'): ent['flexKey'] = g['flex']
         out_g.append((name, g['objs'], ent))
     out_f = []
     for n, g in enumerate(fans.values()):
         r = g['rec']; v = Vector(r['v']); v = -v if v.x < 0 else v  # axis pointing forward
         if abs(v.x) < 0.8: continue
-        out_f.append((f'fanspin_{n}', g['objs'], {'node': f'fanspin_{n}', 'c': [round(x, 4) for x in r['c']], 'v': [round(x, 4) for x in v]}))
-    return out_s, out_g, out_f
+        ent = {'node': f'fanspin_{n}', 'c': [round(x, 4) for x in r['c']], 'v': [round(x, 4) for x in v]}
+        if g.get('flex'): ent['flexKey'] = g['flex']
+        out_f.append((f'fanspin_{n}', g['objs'], ent))
+    # wing flex: plain wing sections become nodes; every set is baked at lift fractions FLEX_F, scaled so that in level
+    # flight (lift = weight) the tip of the outermost section rises flex_k x its distance from the centre line
+    out_x, sets_meta = [], []
+    used = [k for k in fsets if fsets[k]['objs']]
+    if used:
+        tip = max(((abs(v.co.y), k, v.co.copy()) for k in used for o in fsets[k]['objs'] for v in o.data.vertices), key=lambda t: t[0])
+        ymax, tk, tp = tip
+        ch = fsets[tk]['chain']
+        slope = (chain_matrix(ch, 1.0, FLEX) @ tp).z - (chain_matrix(ch, 0.0, FLEX) @ tp).z
+        x1g = flex_k * ymax / slope if abs(slope) > 1e-12 else 0.0
+        idx = {}
+        for k in used:
+            idx[k] = len(sets_meta)
+            mats = []
+            for f in FLEX_F:
+                M = chain_matrix(fsets[k]['chain'], f * x1g, FLEX)
+                mats.append([round(M[r][c], 5) for c in range(4) for r in range(4)])
+            sets_meta.append({'m': mats})
+        for _, _, e in out_s + out_g + out_f:
+            if 'flexKey' in e: e['flex'] = idx[e.pop('flexKey')]
+        for n, (k, L) in enumerate(flexes.items()):
+            out_x.append((f'flex_{n}', L, {'node': f'flex_{n}', 'flex': idx[k]}))
+        print('wing flex: %d sets, tip y %.1f m, 1 g input %.4g' % (len(sets_meta), ymax, x1g))
+    else:
+        for _, _, e in out_s + out_g + out_f: e.pop('flexKey', None)
+    return out_s, out_g, out_f, out_x, sets_meta

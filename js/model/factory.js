@@ -46,6 +46,7 @@ function detailedPhysics(phys, meta) {
   const animated = new Set(ga.filter((g) => g.m && (!g.driver || g.driver === 'gear')).map((g) => g.gear).filter(Boolean));
   p.anim = {
     fans: meta.fans || [], // fan / spinner parts spun by N1 (FlightGear spin animations)
+    flexSets: meta.flexSets || [], flex: meta.flex || [], // wing flex poses baked at lift fractions -0.5..2.5
     surfaces: meta.surfaces || [],
     gear: ['gearN', 'gearL', 'gearR'].filter((k) => c[k]).map((k) => ({ node: k, kind: animated.has(k) ? 'static' : 'hide', pivot: c[k] }))
       .concat(ga.map((g) => ({

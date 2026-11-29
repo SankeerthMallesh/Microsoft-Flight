@@ -363,7 +363,7 @@ def join(lst, name):
     ob = bpy.context.view_layer.objects.active; ob.name = name; ob.data.name = name
     return ob
 # moving parts from the FlightGear animations (control surfaces, gear retraction): separate nodes + meta (fg_anim.py)
-anim_s, anim_g, anim_f = [], [], []
+anim_s, anim_g, anim_f, anim_x, flex_sets = [], [], [], [], []
 if cfg.get('anim', True):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import fg_anim
@@ -371,11 +371,11 @@ if cfg.get('anim', True):
     def centroid(o):
         n = max(1, len(o.data.vertices)); return sum((v.co for v in o.data.vertices), Vector()) / n
     live = [o for o in bpy.data.objects if o.type == 'MESH' and o not in decal_objs and o.get('fg_anim')]
-    anim_s, anim_g, anim_f = fg_anim.build(live, A, S, xcg, cfg.get('plugs', []), group_of, level_dz, centroid)
-    moved = {o for _, l, _ in anim_s + anim_g + anim_f for o in l}
+    anim_s, anim_g, anim_f, anim_x, flex_sets = fg_anim.build(live, A, S, xcg, cfg.get('plugs', []), group_of, level_dz, centroid, cfg.get('flexK', 0.04))
+    moved = {o for _, l, _ in anim_s + anim_g + anim_f + anim_x for o in l}
     for k in groups: groups[k] = [o for o in groups[k] if o not in moved]
     print('moving parts:', len(anim_s), 'surfaces', sorted({e['type'] for _, _, e in anim_s}), '·', len(anim_g), 'gear/door nodes ·', len(anim_f), 'fans')
-animobs = [join(l, name) for name, l, _ in anim_s + anim_g + anim_f]
+animobs = [join(l, name) for name, l, _ in anim_s + anim_g + anim_f + anim_x]
 gearobs = [join(l, key) for key, l in groups.items()]
 join([o for o in bpy.data.objects if o.type == 'MESH' and o not in gearobs and o not in animobs and o not in decal_objs], 'body')
 if decal_objs: join(decal_objs, 'decals')
@@ -390,6 +390,7 @@ if prop_hubs: meta['props'] = prop_hubs
 if anim_s: meta['surfaces'] = [e for _, _, e in anim_s]
 if anim_g: meta['gearAnim'] = [e for _, _, e in anim_g]
 if anim_f: meta['fans'] = [e for _, _, e in anim_f]
+if flex_sets: meta['flexSets'] = flex_sets; meta['flex'] = [e for _, _, e in anim_x]
 json.dump(meta, open(out.replace('.glb', '.meta.json'), 'w'), indent=1)
 print('META', json.dumps(meta))
 bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=False, export_apply=True, export_image_format='AUTO')

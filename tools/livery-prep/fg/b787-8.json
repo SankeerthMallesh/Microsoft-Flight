@@ -28,5 +28,6 @@
   "objects": ":fuselage\\.001$"
  },
  "maxTex": 2048,
- "xcg": 23.8663
+ "xcg": 23.8663,
+ "flexK": 0.055
 }
