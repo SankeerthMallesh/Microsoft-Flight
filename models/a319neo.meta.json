@@ -31,7 +31,67 @@
  "faces": 31280,
  "surfaces": [
   {
-   "node": "surf_flap_0",
+   "node": "surf_aileron_0",
+   "type": "aileron",
+   "side": 1,
+   "p0": [
+    -4.5681,
+    16.3231,
+    1.2963
+   ],
+   "p1": [
+    -5.5839,
+    19.1534,
+    1.5275
+   ]
+  },
+  {
+   "node": "surf_aileron_1",
+   "type": "aileron",
+   "side": -1,
+   "p0": [
+    -3.5178,
+    -13.3967,
+    1.0572
+   ],
+   "p1": [
+    -4.605,
+    -16.4259,
+    1.3047
+   ]
+  },
+  {
+   "node": "surf_elevator_2",
+   "type": "elevator",
+   "side": 1,
+   "p0": [
+    -19.5315,
+    6.225,
+    2.3375
+   ],
+   "p1": [
+    -20.6941,
+    9.5464,
+    2.6853
+   ]
+  },
+  {
+   "node": "surf_elevator_3",
+   "type": "elevator",
+   "side": -1,
+   "p0": [
+    -17.6895,
+    -0.9622,
+    1.7864
+   ],
+   "p1": [
+    -20.211,
+    -8.1663,
+    2.5408
+   ]
+  },
+  {
+   "node": "surf_flap_4",
    "type": "flap",
    "side": 1,
    "p0": [
@@ -53,7 +113,7 @@
    "chord": 0.001
   },
   {
-   "node": "surf_flap_1",
+   "node": "surf_flap_5",
    "type": "flap",
    "side": 1,
    "p0": [
@@ -75,7 +135,7 @@
    "chord": 0.001
   },
   {
-   "node": "surf_flap_2",
+   "node": "surf_flap_6",
    "type": "flap",
    "side": 1,
    "p0": [
@@ -97,7 +157,7 @@
    "chord": 0.001
   },
   {
-   "node": "surf_flap_3",
+   "node": "surf_flap_7",
    "type": "flap",
    "side": -1,
    "p0": [
@@ -119,7 +179,7 @@
    "chord": 0.001
   },
   {
-   "node": "surf_flap_4",
+   "node": "surf_flap_8",
    "type": "flap",
    "side": -1,
    "p0": [
@@ -141,7 +201,7 @@
    "chord": 0.001
   },
   {
-   "node": "surf_flap_5",
+   "node": "surf_flap_9",
    "type": "flap",
    "side": -1,
    "p0": [
@@ -163,7 +223,7 @@
    "chord": 0.001
   },
   {
-   "node": "surf_flap_6",
+   "node": "surf_flap_10",
    "type": "flap",
    "side": 1,
    "p0": [
@@ -184,7 +244,7 @@
    "chord": 0.001
   },
   {
-   "node": "surf_flap_7",
+   "node": "surf_flap_11",
    "type": "flap",
    "side": 1,
    "p0": [
@@ -205,7 +265,7 @@
    "chord": 0.001
   },
   {
-   "node": "surf_flap_8",
+   "node": "surf_flap_12",
    "type": "flap",
    "side": -1,
    "p0": [
@@ -226,7 +286,7 @@
    "chord": 0.001
   },
   {
-   "node": "surf_flap_9",
+   "node": "surf_flap_13",
    "type": "flap",
    "side": -1,
    "p0": [
@@ -247,7 +307,22 @@
    "chord": 0.001
   },
   {
-   "node": "surf_spoiler_10",
+   "node": "surf_rudder_14",
+   "type": "rudder",
+   "side": 0,
+   "p0": [
+    -16.8251,
+    0.0,
+    2.9367
+   ],
+   "p1": [
+    -20.0891,
+    0.0,
+    10.663
+   ]
+  },
+  {
+   "node": "surf_spoiler_15",
    "type": "spoiler",
    "side": 1,
    "p0": [
@@ -262,7 +337,7 @@
    ]
   },
   {
-   "node": "surf_spoiler_11",
+   "node": "surf_spoiler_16",
    "type": "spoiler",
    "side": 1,
    "p0": [
@@ -277,7 +352,7 @@
    ]
   },
   {
-   "node": "surf_spoiler_12",
+   "node": "surf_spoiler_17",
    "type": "spoiler",
    "side": 1,
    "p0": [
@@ -292,7 +367,7 @@
    ]
   },
   {
-   "node": "surf_spoiler_13",
+   "node": "surf_spoiler_18",
    "type": "spoiler",
    "side": 1,
    "p0": [
@@ -307,7 +382,7 @@
    ]
   },
   {
-   "node": "surf_spoiler_14",
+   "node": "surf_spoiler_19",
    "type": "spoiler",
    "side": 1,
    "p0": [
@@ -322,7 +397,7 @@
    ]
   },
   {
-   "node": "surf_spoiler_15",
+   "node": "surf_spoiler_20",
    "type": "spoiler",
    "side": -1,
    "p0": [
@@ -337,7 +412,7 @@
    ]
   },
   {
-   "node": "surf_spoiler_16",
+   "node": "surf_spoiler_21",
    "type": "spoiler",
    "side": -1,
    "p0": [
@@ -352,7 +427,7 @@
    ]
   },
   {
-   "node": "surf_spoiler_17",
+   "node": "surf_spoiler_22",
    "type": "spoiler",
    "side": -1,
    "p0": [
@@ -367,7 +442,7 @@
    ]
   },
   {
-   "node": "surf_spoiler_18",
+   "node": "surf_spoiler_23",
    "type": "spoiler",
    "side": -1,
    "p0": [
@@ -382,7 +457,7 @@
    ]
   },
   {
-   "node": "surf_spoiler_19",
+   "node": "surf_spoiler_24",
    "type": "spoiler",
    "side": -1,
    "p0": [

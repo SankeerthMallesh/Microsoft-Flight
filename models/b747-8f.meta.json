@@ -31,8 +31,8 @@
  "faces": 19838,
  "surfaces": [
   {
-   "node": "surf_flap_0",
-   "type": "flap",
+   "node": "surf_aileron_0",
+   "type": "aileron",
    "side": 1,
    "p0": [
     -9.8136,
@@ -44,17 +44,11 @@
     14.5006,
     0.8527
    ],
-   "maxDeg": 15.0,
-   "slide": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "chord": 0.001
+   "maxDeg": 30.0
   },
   {
-   "node": "surf_flap_1",
-   "type": "flap",
+   "node": "surf_aileron_1",
+   "type": "aileron",
    "side": -1,
    "p0": [
     -9.8136,
@@ -66,17 +60,11 @@
     -14.399,
     0.841
    ],
-   "maxDeg": 15.0,
-   "slide": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "chord": 0.001
+   "maxDeg": 30.0
   },
   {
-   "node": "surf_flap_2",
-   "type": "flap",
+   "node": "surf_aileron_2",
+   "type": "aileron",
    "side": 1,
    "p0": [
     -19.9368,
@@ -88,17 +76,11 @@
     33.7246,
     2.4684
    ],
-   "maxDeg": 15.0,
-   "slide": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "chord": 0.001
+   "maxDeg": 30.0
   },
   {
-   "node": "surf_flap_3",
-   "type": "flap",
+   "node": "surf_aileron_3",
+   "type": "aileron",
    "side": -1,
    "p0": [
     -19.9368,
@@ -110,13 +92,7 @@
     -33.2863,
     2.4294
    ],
-   "maxDeg": 15.0,
-   "slide": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "chord": 0.001
+   "maxDeg": 30.0
   },
   {
    "node": "surf_flap_4",
