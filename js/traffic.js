@@ -7,7 +7,7 @@
 // - Nav / strobe / beacon / landing lights, gear down when low, optional callsign labels.
 // - When no live data is reachable, AI aircraft fly arrivals, departures and overflights at the departure airport.
 /* global Cesium */
-import { getGeometry } from './model/factory.js';
+import { getGeometry, getAircraftGLB } from './model/factory.js';
 import { paintLivery } from './model/painter.js';
 import { writeGLB, mergeNodes } from './model/glb.js';
 import { getAircraft } from './data/aircraft.js';
@@ -395,6 +395,17 @@ export class Traffic {
 
   // ---------------------------------------------------------------- models (one light GLB per type+livery, shared GPU resources)
   variantFor(tg) {
+    // multiplayer pilots (a handful per server) get the same detailed, livery-painted model as the player's own aircraft
+    if (tg.mp) {
+      const key = 'mp|' + tg.acId + '|' + tg.liveryId;
+      if (!this.variants.has(key)) {
+        const v = { key, mp: true, acId: tg.acId, liveryId: tg.liveryId, url: null, physics: null, promise: null };
+        v.promise = new Promise((res) => this.buildQueue.unshift({ v, res })); // ahead of AI / live traffic
+        this.variants.set(key, v);
+        this.pumpBuild();
+      }
+      return this.variants.get(key);
+    }
     const key = tg.acId + '|' + tg.liveryId;
     if (this.variants.has(key)) return this.variants.get(key);
     if (this.variants.size >= MAX_VARIANTS) { // reuse the closest existing look: same type, else same category
@@ -420,6 +431,12 @@ export class Traffic {
         await idle();
         const { v, res } = this.buildQueue.shift();
         try {
+          if (v.mp) {
+            const built = await getAircraftGLB(v.acId, v.liveryId);
+            v.url = URL.createObjectURL(new Blob([built.glb], { type: 'model/gltf-binary' }));
+            v.physics = built.physics;
+            res(v); continue;
+          }
           const geo = getGeometry(v.acId);
           const { canvas } = await paintLivery(geo.layout, getLivery(v.liveryId), { canvasOnly: true });
           const small = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(TEX_W, TEX_H) : Object.assign(document.createElement('canvas'), { width: TEX_W, height: TEX_H });
@@ -452,7 +469,8 @@ export class Traffic {
         tg.model = model; tg.modelPending = false;
         const onReady = () => {
           const anim = v.physics.anim || { gear: [] };
-          tg.gearNodes = anim.gear.map((g) => model.getNode(g.node)).filter(Boolean);
+          // legs and wheels hide when the gear is up (gear doors of detailed models stay: they close the bays)
+          tg.gearNodes = anim.gear.filter((g) => g.kind !== 'sampled' || (g.gear && g.driver !== 'reverser')).map((g) => model.getNode(g.node)).filter(Boolean);
           tg.props = PROPS.has(v.acId) ? v.physics.engines.map((e) => ({ e, n: model.getNode(e.node) })).filter((x) => x.n) : null;
           tg.gearDown = undefined;
         };
