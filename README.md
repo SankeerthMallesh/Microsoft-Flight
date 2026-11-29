@@ -76,8 +76,10 @@ The server is a small Cloudflare Worker with Durable Objects (`multiplayer/`), w
 ### Deploy to Cloudflare (game + multiplayer server)
 
 ```bash
-cd ~/Microsoft-Flight && git fetch origin && git reset --hard origin/main && (cd multiplayer && npx wrangler deploy | tee /tmp/openskies-mp.log) && MP=$(grep -o 'https://[a-zA-Z0-9.-]*\.workers\.dev' /tmp/openskies-mp.log | head -1) && rm -rf /tmp/openskies-deploy && mkdir /tmp/openskies-deploy && rsync -a --exclude .git --exclude multiplayer ./ /tmp/openskies-deploy/ && printf '\nwindow.OPENSKIES_CONFIG = Object.assign(window.OPENSKIES_CONFIG || {}, { mpUrl: "%s" });\n' "$MP" >> /tmp/openskies-deploy/config.js && npx wrangler pages deploy /tmp/openskies-deploy --project-name openskies-flight --branch main --commit-dirty=true && open https://openskies-flight.pages.dev
+cd ~/Microsoft-Flight && git fetch origin && git reset --hard origin/main && bash deploy.sh
 ```
+
+`deploy.sh` deploys the multiplayer server, writes its address into your local `config.js` (never committed), and deploys the game straight from the folder. No temporary copy is made.
 
 ## Get the best scenery (free)
 
