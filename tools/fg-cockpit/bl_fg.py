@@ -54,6 +54,15 @@ def get_mat(m, tex):
     return mat
 
 AC2FG = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))  # AC3D (y up) -> FlightGear (z up)
+def from_3ds(path):
+    """FlightGear also loads .3ds parts: convert them to AC3D next to the original (<name>.3ds.ac) and load that."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import tds2ac
+    out = path + '.ac'
+    if not os.path.exists(out) and os.path.exists(path): tds2ac.convert(path, out)
+    return out if os.path.exists(out) else None
+
+
 def load_ac(path, M, tag):
     M = M @ AC2FG
     """Parse an AC3D file and create mesh objects transformed by M (FG coords)."""
@@ -183,12 +192,14 @@ def load_xml(path, M, depth=0):
     p = root.findtext('path')
     if p:
         f = resolve(p, base)
+        if f and f.lower().endswith('.3ds'): f = from_3ds(f)
         if f and f.endswith('.ac') and (KEEP is None or KEEP.search(f)): load_ac(f, Mr, os.path.relpath(f, ACDIR))
         elif f and f.endswith('.xml'): load_xml(f, Mr, depth + 1)
     for m in root.findall('model'):
         mp = m.findtext('path')
         if not mp: continue
         f = resolve(mp, base)
+        if f and f.lower().endswith('.3ds'): f = from_3ds(f)
         Mm = Mr @ offsets_matrix(m, root)
         if f and f.endswith('.xml'): load_xml(f, Mm, depth + 1)
         elif f and f.endswith('.ac') and (KEEP is None or KEEP.search(f)): load_ac(f, Mm, os.path.relpath(f, ACDIR))

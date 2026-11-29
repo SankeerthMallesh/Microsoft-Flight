@@ -1,0 +1,32 @@
+{
+ "_note": "FGMEMBERS/A380 assembled with bl_fg.py from XML/_a380.xml, a two-line wrapper that includes XML/A380.xml plus XML/windshield.xml (commented out upstream; its .3ds windscreen is misplaced, so it is dropped again below). Its .3ds parts are converted by tools/fg-cockpit/tds2ac.py; textures come from Textures/Livery/House (copied next to the .ac files).",
+ "exterior": "Models/a380.ac",
+ "extNames": "^Fuselage$",
+ "xcg": 30.24200518361787,
+ "groundFG": -8.7216,
+ "groundZ": -6.105,
+ "keep": "Models/(a380|htp\\.3ds|windshield\\.3ds|Wings/(wings|cowling|cascade|pylon[1-4]\\.3ds|bathtub\\.3ds))(\\.ac)?$",
+ "drop": "(windshield\\.3ds\\.ac:.*|:(wing-light-.*|logo-light-.*|shadow(\\.00\\d)?|centreconsole|ohpanel.*|cabin.*))$",
+ "fuselage": ":(Fuselage|lhbodyfairing|rhbodyfairing)$",
+ "fin": ":(vertstab|upperrudder|lowerrudder)$",
+ "paintMats": "^ac3dmat1(\\.\\d+)?_tex$",
+ "engine": ":(cowl[1-4]|fancowl)(\\.00\\d)?$",
+ "gear": {
+  "gearN": ":(collar|lhsteercyl|rhsteercyl|linklower|linkupper|nlowerstrut|noseaxle|nouterstrut|tyre[lr]n)$",
+  "gearL": ":(b(fwdaxle|lowerstrut|midaxle|outerstrut|rearaxle|truck|tyre..)|w(fwdaxle|lowerstrut|outerstrut|rearaxle|truck)|tyrew..)$",
+  "gearR": ":(rb(fwdaxle|lowerstrut|midaxle|outerstrut|rearaxle|truck|tyre..)|rw(fwdaxle|lowerstrut|outerstrut|rearaxle|truck)|tyrerw..)$"
+ },
+ "tires": {
+  "gearN": ":tyre[lr]n$",
+  "gearL": ":(btyre..|tyrew..)$",
+  "gearR": ":(rbtyre..|tyrerw..)$"
+ },
+ "decal": {
+  "tex": "a380-800-white.png",
+  "mats": "^ac3dmat1(\\.\\d+)?_tex$",
+  "objects": ":Fuselage$"
+ },
+ "robustProfile": true,
+ "maxEdge": 0.6,
+ "maxTex": 2048
+}
