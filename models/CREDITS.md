@@ -107,6 +107,12 @@ Converted the same way (config `tools/livery-prep/fg/c172.json`). No open-licenc
 shares the Cessna high-wing airframe. Its wings are part of the fuselage mesh, so faces beyond the cabin (`fusMaxY`, new in
 `bl_fg_airliner.py`) take the livery's wing colour instead of the fuselage livery.
 
+| `e175.glb`, `e190.glb`, `e190-e2.glb`, `e195-e2.glb` | Embraer E-Jet family for [FlightGear](https://www.flightgear.org/) (E175, E190, E195 exteriors), from the FGMEMBERS collection of GPL FlightGear aircraft (github.com/FGMEMBERS/e-jet-family) | Narendran Muraleedharan (Omega95), with Skyop, HanselVB, AndersG, Brandano, Geir and the E-Jet livery team (see its Thanks.txt) | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (configs `tools/livery-prep/fg/e175.json`, `e190.json`, `e190-e2.json`, `e195-e2.json`; scaled 1–2 % to the real
+lengths, decal from the package's blank paint textures). The E190-E2 uses the E190 airframe and the E195-E2 is the E195 with
+fuselage plugs (+2.85 m); their newer wings and engines are not modelled.
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |

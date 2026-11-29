@@ -1,0 +1,40 @@
+{
+ "exterior": "Models/erj195.ac",
+ "extNames": "^fuselage(\\.001)?$",
+ "xcg": 17.6209810224546,
+ "groundFG": -2.4744,
+ "groundZ": -2.9596763662001373,
+ "keep": "Models/erj195\\.ac$",
+ "drop": ":(beacon.*|.*\\.in)$",
+ "fuselage": ":(fuselage|fuselage\\.001|door\\.[lr][12])$",
+ "fin": ":(vstab|rudder)$",
+ "paintMats": "^ac3dmat1_tex",
+ "engine": ":(nacelle(\\.001)?|reverser(\\.001)?)$",
+ "gear": {
+  "gearN": ":(gear\\.n|tire\\.n|geardoor\\.b\\.[lr])$",
+  "gearL": ":(gear\\.l|gear\\.l\\.001|tire\\.l)$",
+  "gearR": ":(gear\\.r|gear\\.r\\.001|tire\\.r)$"
+ },
+ "tires": {
+  "gearN": ":tire\\.n$",
+  "gearL": ":tire\\.l$",
+  "gearR": ":tire\\.r$"
+ },
+ "decal": {
+  "tex": "<FGMEMBERS e-jet-family>/Models/blank195.png",
+  "mats": "^ac3dmat1_tex",
+  "objects": ":fuselage(\\.001)?$"
+ },
+ "maxTex": 2048,
+ "plugs": [
+  [
+   13.2,
+   1.45
+  ],
+  [
+   20.6,
+   1.4
+  ]
+ ],
+ "scale": 1.0202
+}

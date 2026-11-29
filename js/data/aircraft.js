@@ -386,6 +386,7 @@ export const AIRCRAFT = [
   // -------------------------------------------------------------- EMBRAER
   {
     id: 'e175', maker: 'Embraer', name: 'E175', family: 'E-Jet', category: 'Regional jet',
+    detailed: { glb: 'models/e175.glb', meta: 'models/e175.meta.json', credit: 'FlightGear Embraer E-Jet family by Narendran Muraleedharan (Omega95) and contributors (GPL v2) — modified' },
     cockpit: { glb: 'models/erj145-cockpit.glb', meta: 'models/erj145-cockpit.meta.json', offset: [-2.215, 0, 0.215], credit: 'FlightGear Embraer ERJ-145 flight deck (GPL v2), used as the closest open Embraer deck for the E175 (no open-licence E-Jet deck exists)' },
     length: 31.68, span: 26.0, height: 9.86, wingArea: 72.72, mtow: 38790, oew: 21890, fuel: 9430,
     engines: { count: 2, type: 'turbofan', thrust: 63.2, name: 'GE CF34-8E' },
@@ -396,6 +397,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'e190-e2', maker: 'Embraer', name: 'E190-E2', family: 'E-Jet E2', category: 'Regional jet',
+    detailed: { glb: 'models/e190-e2.glb', meta: 'models/e190-e2.meta.json', credit: 'FlightGear Embraer E-Jet family by Narendran Muraleedharan (Omega95) and contributors (GPL v2) — modified, E190 airframe shown as the E190-E2' },
     cockpit: { glb: 'models/erj145-cockpit.glb', meta: 'models/erj145-cockpit.meta.json', offset: [-0.296, 0, -0.231], credit: 'FlightGear Embraer ERJ-145 flight deck (GPL v2), used as the closest open Embraer deck for the E190-E2 (no open-licence E-Jet deck exists)' },
     length: 36.25, span: 33.72, height: 10.95, wingArea: 103, mtow: 56400, oew: 33000, fuel: 13690,
     engines: { count: 2, type: 'turbofan', thrust: 100.1, name: 'P&W PW1900G' },
@@ -406,6 +408,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'e195-e2', maker: 'Embraer', name: 'E195-E2', family: 'E-Jet E2', category: 'Regional jet',
+    detailed: { glb: 'models/e195-e2.glb', meta: 'models/e195-e2.meta.json', credit: 'FlightGear Embraer E-Jet family by Narendran Muraleedharan (Omega95) and contributors (GPL v2) — modified, E195 stretched to the E195-E2' },
     cockpit: { glb: 'models/erj145-cockpit.glb', meta: 'models/erj145-cockpit.meta.json', offset: [2.478, 0, -0.212], credit: 'FlightGear Embraer ERJ-145 flight deck (GPL v2), used as the closest open Embraer deck for the E195-E2 (no open-licence E-Jet deck exists)' },
     length: 41.5, span: 35.12, height: 10.9, wingArea: 110, mtow: 62500, oew: 35700, fuel: 13690,
     engines: { count: 2, type: 'turbofan', thrust: 100.1, name: 'P&W PW1900G' },
@@ -592,6 +595,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'e190', maker: 'Embraer', name: 'E190', family: 'E-Jet', category: 'Regional jet',
+    detailed: { glb: 'models/e190.glb', meta: 'models/e190.meta.json', credit: 'FlightGear Embraer E-Jet family by Narendran Muraleedharan (Omega95) and contributors (GPL v2) — modified' },
     cockpit: { glb: 'models/erj145-cockpit.glb', meta: 'models/erj145-cockpit.meta.json', credit: 'FlightGear Embraer ERJ-145 flight deck (GPL v2), used as the closest open Embraer deck for the E190 (no open-licence E-Jet deck exists)' },
     length: 36.24, span: 28.72, height: 10.57, wingArea: 92.5, mtow: 51800, oew: 28080, fuel: 12970,
     engines: { count: 2, type: 'turbofan', thrust: 82.3, name: 'GE CF34-10E' },
