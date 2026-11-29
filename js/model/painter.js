@@ -171,11 +171,33 @@ function drawWindows(p, lv) {
       const cx = p.X(x), cy = p.Y(x, r.h);
       const w = ww * p.kx, h = wh * p.kv;
       p.clip((c) => {
-        c.fillStyle = col; roundRect(c, cx - w / 2, cy - h / 2, w, h, Math.min(w, h) * 0.45); c.fill();
-        c.fillStyle = 'rgba(255,255,255,0.18)'; roundRect(c, cx - w / 2 + w * 0.15, cy - h / 2 + h * 0.12, w * 0.35, h * 0.3, w * 0.12); c.fill();
+        // recessed frame ring, then the pane: dark glass reflecting the sky toward the top
+        c.fillStyle = 'rgba(95,104,116,0.55)'; roundRect(c, cx - w / 2 - 2, cy - h / 2 - 2, w + 4, h + 4, Math.min(w, h) * 0.5); c.fill();
+        const gr = c.createLinearGradient(0, cy - h / 2, 0, cy + h / 2);
+        gr.addColorStop(0, '#4a5868'); gr.addColorStop(0.45, col); gr.addColorStop(1, '#0e1319');
+        c.fillStyle = gr; roundRect(c, cx - w / 2, cy - h / 2, w, h, Math.min(w, h) * 0.45); c.fill();
+        c.fillStyle = 'rgba(255,255,255,0.14)'; roundRect(c, cx - w / 2 + w * 0.18, cy - h / 2 + h * 0.1, w * 0.28, h * 0.32, w * 0.1); c.fill();
       });
     }
   }
+}
+
+// faint skin panel seams: circumferential joints every few metres and longitudinal lap joints above and below the
+// window belt, so large painted areas don't read as one flat plastic surface
+function drawPanels(p) {
+  const { layout } = p; if (layout.ac.category === 'General aviation') return;
+  const step = layout.ac.category === 'Wide-body' || layout.ac.category === 'Cargo' ? 2.6 : 2.1;
+  p.clip((c) => {
+    c.strokeStyle = 'rgba(40,48,58,0.07)'; c.lineWidth = 1.5;
+    for (let x = layout.Ln * 0.9; x < layout.L - layout.Lt * 0.4; x += step) {
+      c.beginPath(); c.moveTo(p.X(x), p.Y(x, 0.95)); c.lineTo(p.X(x), p.Y(x, -0.95)); c.stroke();
+    }
+    for (const h of [0.55, -0.15, -0.6]) {
+      c.beginPath();
+      for (let k = 0; k <= 120; k++) { const x = lerp(layout.Ln * 0.6, layout.L - layout.Lt * 0.3, k / 120); k ? c.lineTo(p.X(x), p.Y(x, h)) : c.moveTo(p.X(x), p.Y(x, h)); }
+      c.stroke();
+    }
+  });
 }
 
 function drawDoors(p, lv) {
@@ -228,8 +250,17 @@ function drawCockpit(p, lv) {
     two: [[[0, 0], [0.3, 1], [0.45, 0.97], [0.45, 0]], [[0.5, 0.93], [0.85, 0.78], [0.97, 0.1], [0.5, 0]]],
   };
   const fam = { boeing: 'boeing', '757': 'boeing', '767': 'boeing', b747: 'boeing', dc10: 'boeing', '777': 'b777', airbus: 'airbus', a380: 'airbus', '787': 'wide2', a350: 'wide2' }[g.nose] || 'two';
+  // panes are glass, not paint: a vertical sky-reflection gradient (bright at the top edge, dark below),
+  // a thin metal frame round each pane and a soft diagonal glint
+  const yTop = p.Yn(z1), yBot = p.Yn(z0);
+  const gr = p.ctx.createLinearGradient(0, Math.min(yTop, yBot), 0, Math.max(yTop, yBot));
+  gr.addColorStop(0, '#6f8193'); gr.addColorStop(0.35, '#2b3846'); gr.addColorStop(1, col);
   for (const pane of PANES[fam]) {
-    p.poly(pane.map(([u, v]) => [lerp(x0, x2, u), lerp(z0, z1, v)]), col, { local: true, stroke: 'rgba(0,0,0,0.22)', lineWidth: 2 });
+    p.poly(pane.map(([u, v]) => [lerp(x0, x2, u), lerp(z0, z1, v)]), gr, { local: true, stroke: 'rgba(150,158,168,0.85)', lineWidth: 5 });
+    p.poly(pane.map(([u, v]) => [lerp(x0, x2, u), lerp(z0, z1, v)]), 'rgba(0,0,0,0)', { local: true, stroke: 'rgba(20,24,30,0.55)', lineWidth: 1.5 });
+    const [u0, v0] = pane[0], [u1, v1] = pane[2];
+    const um = (u0 + u1) / 2, du = Math.abs(u1 - u0);
+    p.poly([[lerp(x0, x2, um - du * 0.25), lerp(z0, z1, 0.85)], [lerp(x0, x2, um - du * 0.05), lerp(z0, z1, 0.85)], [lerp(x0, x2, um + du * 0.2), lerp(z0, z1, 0.25)], [lerp(x0, x2, um), lerp(z0, z1, 0.25)]], 'rgba(255,255,255,0.10)', { local: true });
   }
 }
 
@@ -286,7 +317,7 @@ export async function paintLivery(layout, livery, opts = {}) {
     p.fillAll(col('base', '#ffffff'));
     if (lv.belly) p.band(-0.62, -1.5, lv.belly);
     if (lv.fuselage) lv.fuselage(p, layout);
-    if (!opts.detailed) { drawDoors(p, lv); drawWindows(p, lv); drawCockpit(p, lv); }
+    if (!opts.detailed) { drawPanels(p); drawDoors(p, lv); drawWindows(p, lv); drawCockpit(p, lv); }
     if (lv.after) lv.after(p, layout);
     if (lv.reg !== false) p.text(lv.reg || 'N' + (100 + Math.floor(Math.random() * 899)) + 'OS', layout.tailStart + layout.Lt * 0.25, -0.15, Math.min(0.42, layout.H0 * 0.12), lv.regColor || 'rgba(40,40,50,0.85)', { weight: 600 });
   }
