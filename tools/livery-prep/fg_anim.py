@@ -132,6 +132,8 @@ def build(objs, A, S, xcg, plugs, group_of, level_dz, centroid, flex_k=0.04):
         cs = [centroid(o) for o in g['objs']]
         cy = sum(c.y for c in cs) / len(cs)
         side = 0 if typ == 'rudder' else (1 if cy >= 0 else -1)
+        # a speedbrake on the centre line (F-15 dorsal brake) is not a roll spoiler: own type, deploys with the speedbrake only
+        if typ == 'spoiler' and abs(cy) < 1.0 and re.search(r'speedbrake', rec['prop'], re.I): typ, side = 'speedbrake', 1
         v = Vector(rec['v'])
         if typ == 'rudder':
             if v.z < 0: v = -v

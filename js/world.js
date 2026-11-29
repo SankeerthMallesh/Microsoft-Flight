@@ -815,6 +815,7 @@ export class World {
         teDown = fm.flap * (a.maxDeg || 35) * D;
         t = a.slide ? [a.slide[0] * fm.flap, a.slide[1] * fm.flap, a.slide[2] * fm.flap] : [-fm.flap * (a.chord || 1) * 0.6, 0, -fm.flap * (a.chord || 1) * 0.12];
       } else if (a.type === 'spoiler') teDown = -(fm.spoiler * (a.maxDeg || 45) + Math.max(0, (a.side > 0 ? -1 : 1) * s.da - 0.3) * 25) * D;
+      else if (a.type === 'speedbrake') teDown = -fm.spoiler * (a.maxDeg || 45) * D; // centre-line brake: no roll assist
       else if (a.type === 'slat') teDown = -Math.min(1, fm.flap * 3) * (a.maxDeg || 20) * D; // leading edge droops with the first flap stage
       if (a.type === 'rudder') { a.n.matrix = this.withFlex(a, this.hingeMatrix(a.p0, axis, s.dr * (a.maxDeg || 25) * D)); continue; }
       a.n.matrix = this.withFlex(a, this.hingeMatrix(a.p0, axis, a.side > 0 ? -teDown : teDown, t));

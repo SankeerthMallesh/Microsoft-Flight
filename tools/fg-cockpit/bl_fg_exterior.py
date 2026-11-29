@@ -126,4 +126,10 @@ if anim_f: meta['fans'] = [e for _, _, e in anim_f]
 if flex_sets: meta['flexSets'] = flex_sets; meta['flex'] = [e for _, _, e in anim_x]
 json.dump(meta, open(out.replace('.glb', '.meta.json'), 'w'), indent=1)
 print('META', json.dumps(meta))
-bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=False, export_apply=True, export_image_format='AUTO')
+# `jpeg`: store textures as JPEG (much smaller; only for models whose textures need no alpha)
+if cfg.get('jpeg'):  # Blender keeps PNG for any texture whose alpha is wired: unwire (glass has its own material)
+    for m in bpy.data.materials:
+        bn = m.node_tree.nodes.get('Principled BSDF') if m.node_tree else None
+        if bn and m.name != 'GLASS':
+            for l in list(bn.inputs['Alpha'].links): m.node_tree.links.remove(l)
+bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=False, export_apply=True, export_image_format='JPEG' if cfg.get('jpeg') else 'AUTO', export_jpeg_quality=88)
