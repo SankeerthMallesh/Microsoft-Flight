@@ -172,6 +172,7 @@ export const AIRCRAFT = [
   {
     id: 'a340-600', maker: 'Airbus', name: 'A340-600', family: 'A340', category: 'Wide-body',
     cockpit: { glb: 'models/a320neo-cockpit.glb', meta: 'models/a320neo-cockpit.meta.json', offset: [16.567, 0, 0.459], credit: 'FlightGear A320-family flight deck (GPL v2), used for the A340 (common Airbus flight-deck layout; the open FlightGear A340-600 deck is too basic)' },
+    detailed: { glb: 'models/a340-600.glb', meta: 'models/a340-600.meta.json', credit: 'FlightGear Airbus A340-600 by Liam Gathercole and contributors (GPL v3) — modified' },
     length: 75.36, span: 63.45, height: 17.22, wingArea: 439.4, mtow: 380000, oew: 177000, fuel: 155000,
     engines: { count: 4, type: 'turbofan', thrust: 249, name: 'RR Trent 556' },
     perf: { mmo: 0.86, vmo: 330, cruiseMach: 0.83, ceiling: 41450, range: 14450, seats: '326–380' },

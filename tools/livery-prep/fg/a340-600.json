@@ -1,0 +1,16 @@
+{
+ "_note": "FGMEMBERS/A340-600 Models/A340.ac assembled with bl_fg.py; gear objects pre-sorted by position into NG_/LG_/RG_/CG_ (CG = centre gear, static) by a rename pass",
+ "exterior": "Models/A340.ac",
+ "extNames": "^fuselage\\.001$",
+ "xcg": 32.10806033791591, "groundFG": -5.1357, "groundZ": -4.42,
+ "keep": "Models/A340\\.ac$",
+ "fuselage": ":(fuselage\\.001|Color_00\\.005)$",
+ "fin": ":(Mesh01|Mesh03)$",
+ "paintMats": "^ac3dmat1_tex$",
+ "engine": ":blah\\.00[6-9]$",
+ "gear": { "gearN": ":NG", "gearL": ":LG", "gearR": ":RG" },
+ "tires": { "gearN": ":NG_(_Black_|_Gainsbo\\.003)$", "gearL": ":LGT_", "gearR": ":RGT_" },
+ "decal": { "tex": "a340-600-white.png", "mats": "^ac3dmat1_tex$", "objects": ":fuselage\\.001$" },
+ "robustProfile": true, "maxEdge": 0.6,
+ "maxTex": 2048
+}
