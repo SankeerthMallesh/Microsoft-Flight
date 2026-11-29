@@ -86,6 +86,11 @@ texture for the window/door decal). The 767-400ER is the 767-300 with plugs fore
 Converted the same way (config `tools/livery-prep/fg/kingair350.json`; fin split from the fuselage mesh, spinning props at the measured hubs,
 model set 1 m aft of the procedural nose so the main wheels sit behind the centre of gravity).
 
+| `pc12.glb` | Pilatus PC-12 for [FlightGear](https://www.flightgear.org/) (exterior, landing gear), from the official FlightGear aircraft download mirror | Emmanuel Baranger (3D, FDM) | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (config `tools/livery-prep/fg/pc12.json`; fin split from the fuselage mesh, spinning prop at the measured hub,
+model set 1 m aft of the procedural nose so the main wheels sit behind the centre of gravity).
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |

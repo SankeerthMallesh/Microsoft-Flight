@@ -1,0 +1,29 @@
+{
+ "exterior": "Models/pc12.ac",
+ "extNames": "^fuselage$",
+ "xcg": 4.365,
+ "groundFG": -2.113,
+ "groundZ": -1.375,
+ "keep": "Models/pc12\\.ac$",
+ "drop": ":(HDRvitre.*|helice|propblur|propdisc)$",
+ "props": ":bol$",
+ "fuselage": ":(fuselage|porte|baie)$",
+ "fin": ":direction$",
+ "finSplit": {
+  "z": 1.358,
+  "xn": 11.2
+ },
+ "paintMats": ".",
+ "glass": ":(vitres|vitrebaie)$",
+ "gear": {
+  "gearN": ":(roueA|axeA.*|porteA[DG])$",
+  "gearL": ":(roueG|axeG.*|porteG)$",
+  "gearR": ":(roueD|axeD.*|porteD)$"
+ },
+ "tires": {
+  "gearN": ":roueA$",
+  "gearL": ":roueG$",
+  "gearR": ":roueD$"
+ },
+ "maxTex": 2048
+}

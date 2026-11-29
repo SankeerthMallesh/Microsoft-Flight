@@ -643,6 +643,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'pc12', maker: 'Pilatus', name: 'PC-12 NGX', family: 'PC-12', category: 'Turboprop',
+    detailed: { glb: 'models/pc12.glb', meta: 'models/pc12.meta.json', credit: 'FlightGear Pilatus PC-12 by Emmanuel Baranger (GPL v2) — modified' },
     cockpit: { glb: 'models/pc12-cockpit.glb', meta: 'models/pc12-cockpit.meta.json', pitchDeg: -12, credit: 'FlightGear Pilatus PC-12 cockpit (GPL v2); the open model has the earlier analog panel, not the NGX glass deck' },
     length: 14.4, span: 16.28, height: 4.26, wingArea: 25.8, mtow: 4740, oew: 2961, fuel: 1220,
     engines: { count: 1, type: 'turboprop', power: 1007, name: 'P&W Canada PT6E-67XP', propD: 2.67, blades: 5 },
