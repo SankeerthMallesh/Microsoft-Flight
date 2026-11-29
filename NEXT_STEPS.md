@@ -122,9 +122,15 @@ Status (2026-11-29):
   angle from height *and* width (`atan2`) so the chin no longer clamps to the keel. Older GLBs: `tools/livery-prep/uv_inset.py`.
   Known: on the 747 hump the belly colour rises toward the lower-deck windows behind the nose (profile includes the upper deck).
 
+- Wing flex (2026-11-29) on the A330s, A350s, 777s and 787s: FlightGear flex chains (`aircraft/wingflex`, `wingflexer/z-m`) baked
+  in `meta.flexSets` at lift fractions -0.5..2.5 (calibrated: tip rises 4 % / 787 5.5 % of its span station at 1 g); `world.updateFlex`
+  drives them from CL·q·S / weight through a light spring; surfaces, fans and gear on a flexing section carry `flex: <set>`.
+  Small gap: nav/strobe lights stay at the unflexed tip.
+- Multiplayer pilots are drawn with their detailed models (`Traffic.variantFor`, `tg.mp`).
+
 Still to do:
-- Bogie tilt, F-14 sweep, F-15 speedbrake, nozzles, wing flex (FlightGear `aircraft/wingflex` rotations are parsed: could drive
-  them from load factor).
+- Bogie tilt (only the A330-300 has FlightGear data), F-14 sweep, F-15 speedbrake, nozzles (fighters are not FlightGear models:
+  their surfaces must be split by hand in Blender), A220 / A340 control surfaces (no FlightGear animation data).
 
 Original to-do list (kept for reference):
 To do, for every detailed model (and every new exterior from the list above):
