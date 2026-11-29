@@ -1,2 +1,6 @@
 # local Cesium ion token written by the setup script
 config.js
+
+# wrangler local dev state
+.wrangler/
+node_modules/
