@@ -222,7 +222,7 @@ def parse_anims(root, Mr, objs):
         if v.length < 1e-9: continue
         cw = Mr @ c; vw = (R3 @ v).normalized()
         table = [[_num(e, 'ind', 0), _num(e, 'dep', 0)] for e in a.findall('interpolation/entry')]
-        rec = {'type': typ, 'prop': (a.findtext('property') or '').strip().lstrip('/'), 'c': list(cw), 'v': list(vw),
+        rec = {'type': typ, 'prop': (a.findtext('property') or '').strip().lstrip('/'), 'name': gname, 'objs': names, 'c': list(cw), 'v': list(vw),
                'table': table or None, 'factor': _num(a, 'factor', 1.0), 'offset': _num(a, 'offset-deg', _num(a, 'offset-m', 0.0)),
                'min': _num(a, 'min-deg', _num(a, 'min-m')), 'max': _num(a, 'max-deg', _num(a, 'max-m'))}
         for o in dict.fromkeys(targets):

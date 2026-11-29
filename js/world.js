@@ -780,13 +780,15 @@ export class World {
     const dzN = legDz('nose'), dzL = legDz('left'), dzR = legDz('right'), dzB = (dzL + dzR) / 2;
     const ID = this._identity || (this._identity = C().Matrix4.clone(C().Matrix4.IDENTITY));
     const gp = clamp(fm.gearPos, 0, 1);
+    let rev = 0; for (const e of fm.engines || []) rev = Math.max(rev, e.reverse || 0);
     for (const gl of this.gearLegs) {
-      if (gl.kind === 'sampled') { // FlightGear retraction sequence (doors, legs, bogies), relative to gear-down
-        const f = gp * (gl.m.length - 1), i = Math.min(gl.m.length - 2, Math.floor(f)), w = f - i, A = gl.m[i], B = gl.m[i + 1];
+      if (gl.kind === 'sampled') { // baked FlightGear sequence: gear (doors, legs, bogies; relative to gear-down) or reversers
+        const x = gl.driver === 'reverser' ? rev : gp;
+        const f = x * (gl.m.length - 1), i = Math.min(gl.m.length - 2, Math.floor(f)), w = f - i, A = gl.m[i], B = gl.m[i + 1];
         const dz = gl.gear === 'gearN' ? dzN : gl.gear === 'gearL' ? dzL : gl.gear === 'gearR' ? dzR : 0;
         const arr = gl._arr || (gl._arr = new Array(16));
         for (let j = 0; j < 16; j++) arr[j] = A[j] + (B[j] - A[j]) * w;
-        arr[14] += dz * gp; // oleo travel only while the leg is down
+        if (gl.driver !== 'reverser') arr[14] += dz * gp; // oleo travel only while the leg is down
         gl.n.matrix = C().Matrix4.fromArray(arr, 0, gl._mat || (gl._mat = new (C().Matrix4)())); // Cesium skips unchanged matrices
         continue;
       }

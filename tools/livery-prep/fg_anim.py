@@ -16,9 +16,14 @@ SURF = [  # property regex -> surface type (trim channels are ignored)
     (re.compile(r'flap', re.I), 'flap'),
     (re.compile(r'speedbrake|spoiler|lift-dump|ground-spoiler', re.I), 'spoiler'),
 ]
-PRIORITY = ['spoiler', 'flap', 'slat', 'aileron', 'elevator', 'rudder']
+# a roll spoiler is a spoiler; an aileron that also droops with the flaps (747-8 inboard) is an aileron
+PRIORITY = ['spoiler', 'aileron', 'flap', 'slat', 'elevator', 'rudder']
+GENERIC = re.compile(r'multiplay/generic|^sim/model/|/float\[|/int\[', re.I)
 GEAR = re.compile(r'gear/gear\[\d+\]/position-norm|gear/gear-pos-norm|gear/position-norm', re.I)
 TRIM = re.compile(r'trim', re.I)
+REV = re.compile(r'reverser-pos-norm|reverser-position|reverse-pos|/reverser$', re.I)
+# baked drivers: name, property regex, reference value (the modelled pose: gear down, reversers stowed)
+DRIVERS = [('gear', GEAR, 1.0), ('reverser', REV, 0.0)]
 N_SAMPLES = 21
 
 
@@ -57,10 +62,10 @@ def rec_matrix(r, x):
     return Matrix.Identity(4)  # spin: not baked
 
 
-def chain_matrix(chain, gear_x):
+def chain_matrix(chain, gear_x, rx=GEAR):
     M = Matrix.Identity(4)
     for r in chain:  # declaration order = innermost first
-        x = gear_x if GEAR.search(r['prop']) else 0.0
+        x = gear_x if rx.search(r['prop']) else 0.0
         M = rec_matrix(r, x) @ M
     return M
 
@@ -73,16 +78,20 @@ def build(objs, A, S, xcg, plugs, group_of, level_dz, centroid):
         if not raw: continue
         key = group_of.get(o.name)
         chain = [to_model(r, A, S, xcg, plugs, level_dz.get(key, 0.0)) for r in raw if r['type'] in ('rotate', 'translate')]
-        if any(GEAR.search(r['prop']) for r in chain):
-            sig = json.dumps([[r['type'], r['prop'], [round(x, 3) for x in r['c']], [round(x, 4) for x in r['v']], r.get('table'), r.get('factor'), r.get('offset')] for r in chain])
-            gears.setdefault((key, sig), {'objs': [], 'chain': chain, 'key': key})['objs'].append(o)
+        drv = next((d for d in DRIVERS if any(d[1].search(r['prop']) for r in chain)), None)
+        if drv:
+            sig = drv[0] + json.dumps([[r['type'], r['prop'], [round(x, 3) for x in r['c']], [round(x, 4) for x in r['v']], r.get('table'), r.get('factor'), r.get('offset')] for r in chain])
+            gears.setdefault((key, sig), {'objs': [], 'chain': chain, 'key': key, 'drv': drv})['objs'].append(o)
             continue
         if key: continue  # other gear-group animations (steering, compression) stay with the static leg
         # surface type by priority (a roll spoiler is a spoiler, a flaperon a flap), hinge = its first rotate animation
         typ, rec = None, None
         for t in PRIORITY:
             rx = dict((tt, r) for r, tt in SURF)[t]
-            rot = [r for r in chain if r['type'] == 'rotate' and not TRIM.search(r['prop']) and rx.search(r['prop'])]
+            # the control name says what it is; for generic multiplayer channels (A320: sim/multiplay/generic/float[6]) use
+            # the animation's name ("Left aileron") or its object names ("AileronL", "Rudder") instead
+            label = lambda r: r['prop'] if not GENERIC.search(r['prop']) else ' '.join([r.get('name') or ''] + (r.get('objs') or []))
+            rot = [r for r in chain if r['type'] == 'rotate' and not TRIM.search(r['prop']) and rx.search(label(r))]
             if rot: typ, rec = t, rot[0]; break
         if not typ: continue
         sig = (typ, tuple(round(x, 2) for x in rec['c']), tuple(round(x, 3) for x in rec['v']))
@@ -115,14 +124,16 @@ def build(objs, A, S, xcg, plugs, group_of, level_dz, centroid):
 
     out_g = []
     for n, g in enumerate(gears.values()):
-        chain = g['chain']
-        down_inv = chain_matrix(chain, 1.0).inverted_safe()
+        chain = g['chain']; dname, drx, ref = g['drv']
+        down_inv = chain_matrix(chain, ref, drx).inverted_safe()
         mats = []
         for i in range(N_SAMPLES):
-            M = chain_matrix(chain, i / (N_SAMPLES - 1)) @ down_inv
+            M = chain_matrix(chain, i / (N_SAMPLES - 1), drx) @ down_inv
             mats.append([round(M[r][c], 5) for c in range(4) for r in range(4)])  # column-major
         moving = any(abs(a - b) > 1e-4 for m in mats for a, b in zip(m, mats[-1]))
         if not moving: continue
-        name = f"{g['key'] or 'door'}_a{n}"
-        out_g.append((name, g['objs'], {'node': name, 'gear': g['key'], 'm': mats}))
+        name = f"rev_a{n}" if dname == 'reverser' else f"{g['key'] or 'door'}_a{n}"
+        ent = {'node': name, 'gear': g['key'], 'm': mats}
+        if dname != 'gear': ent['driver'] = dname
+        out_g.append((name, g['objs'], ent))
     return out_s, out_g
