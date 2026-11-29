@@ -176,7 +176,8 @@ The test had no Cesium token, so the Google 3D scenery was not tested. Fix these
 ## Added on user request (2026-11-29)
 - **Multiplayer** (`multiplayer/` Cloudflare Worker + Durable Objects, `js/multiplayer.js`): server list (6 official + player-made,
   each with a map = start airport), other pilots drawn through the traffic system, chat (Enter). Tested with two browsers locally.
-  Known gaps: players spawning on the same runway overlap; other pilots use the light traffic models; no collisions.
+  Other pilots use the same detailed livery-painted model as the player (`Traffic.variantFor`, `tg.mp`); a joining pilot
+  lines up further down the runway if the spot is taken (server keeps each pilot's last position). Gap: no collisions.
 - **Place / address search in flight** (map search box, Enter = OpenStreetMap Nominatim): pin + line, directions card, autopilot steering.
 - **`deploy.sh`** deploys the Worker, writes its URL into the local `config.js` and deploys Pages straight from the folder (no copy:
   the user's Mac was out of disk space).
