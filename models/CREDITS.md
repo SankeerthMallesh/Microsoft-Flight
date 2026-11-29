@@ -76,6 +76,11 @@ Converted the same way (configs `tools/livery-prep/fg/crj700.json`, `crj900.json
 shortened or stretched with fuselage plugs ahead of and behind the wing to each type's real length (`tools/livery-prep/bl_stretch.py`,
 which also re-derives the livery mapping along the new length).
 
+| `b767-300er.glb`, `b767-400er.glb` | Boeing 767-300 for [FlightGear](https://www.flightgear.org/) (exterior, engines, landing gear), from the official FlightGear aircraft download mirror | Liam Gathercole and Isaias V. Prestes (model, animations), John Williams and other FlightGear contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (configs `tools/livery-prep/fg/b767-300er.json`, `b767-400er.json`; airline paint removed from the base
+texture for the window/door decal). The 767-400ER is the 767-300 with plugs fore (+3.35 m) and aft (+3.08 m) of the wing.
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |

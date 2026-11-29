@@ -286,6 +286,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'b767-300er', maker: 'Boeing', name: '767-300ER', family: '767', category: 'Wide-body',
+    detailed: { glb: 'models/b767-300er.glb', meta: 'models/b767-300er.meta.json', credit: 'FlightGear Boeing 767-300 by Liam Gathercole and Isaias V. Prestes (GPL v2) — modified' },
     cockpit: { glb: 'models/b757-200-cockpit.glb', meta: 'models/b757-200-cockpit.meta.json', offset: [3.527, 0, -0.236], credit: 'FlightGear Boeing 757-200 flight deck (GPL v2), used for the 767-300ER (common 757/767 flight deck)' },
     length: 54.9, span: 47.6, height: 15.8, wingArea: 283.3, mtow: 186880, oew: 90010, fuel: 73400,
     engines: { count: 2, type: 'turbofan', thrust: 282, name: 'GE CF6-80C2 / PW4060' },
@@ -556,6 +557,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'b767-400er', maker: 'Boeing', name: '767-400ER', family: '767', category: 'Wide-body',
+    detailed: { glb: 'models/b767-400er.glb', meta: 'models/b767-400er.meta.json', credit: 'FlightGear Boeing 767-300 by Liam Gathercole and Isaias V. Prestes (GPL v2) — modified, stretched to the 767-400ER' },
     cockpit: { glb: 'models/b777-300er-cockpit.glb', meta: 'models/b777-300er-cockpit.meta.json', offset: [-5.524, 0, 0.346], credit: 'FlightGear Boeing 777 flight deck (GPL v2), used for the 767-400ER (777-style LCD flight deck)' },
     length: 61.37, span: 51.92, height: 16.87, wingArea: 290.7, mtow: 204120, oew: 103872, fuel: 73400,
     engines: { count: 2, type: 'turbofan', thrust: 282, name: 'GE CF6-80C2 / PW4062' },

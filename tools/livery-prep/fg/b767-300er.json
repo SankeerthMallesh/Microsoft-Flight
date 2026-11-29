@@ -1,0 +1,33 @@
+{
+ "exterior": "Models/767-300.ac",
+ "extNames": "^Fuselage$",
+ "groundFG": -5.4628,
+ "keep": "Models/(767-300|passengerdoor|cargodoor)\\.ac$",
+ "drop": ":([LR]lightWing2)$",
+ "fuselage": ":(Fuselage|Glass_Fuselage|cargodoor(\\.00\\d)?)$",
+ "fin": ":(VStab|VStab\\.00[12]|VRudder)$",
+ "paintMats": "^(ac3dmat1|_White_)",
+ "engine": ":[LR]Capaturbofan(\\.\\d+)?$",
+ "glass": ":(Glass_Front)$",
+ "gear": {
+  "gearN": ":(F.*barNG(\\.\\d+)?|GDR|[LR]TirenoseGear|[LR]WhellnoseGear|LdoorNoseGear)$",
+  "gearL": ":(L[FB]trim(Tire|Whell)\\d(\\.\\d+)?|Ltrimpiece\\d(\\.\\d+)?|LiEixo\\d(\\.\\d+)?|LmeEixo(\\.\\d+)?|LmiEixo|Mesh(17|19|20|25)(\\.\\d+)?)$",
+  "gearR": ":(R[FB]trim(Tire|Whell)\\d(\\.\\d+)?|Rtrimpiece\\d(\\.\\d+)?|RiEixo\\d(\\.\\d+)?|RmeEixo(\\.\\d+)?|RmiEixo|Mesh(21|22|23|24|26)(\\.\\d+)?)$"
+ },
+ "tires": {
+  "gearN": ":[LR]TirenoseGear$",
+  "gearL": ":L[FB]trimTire[12]$",
+  "gearR": ":R[FB]trimTire[12]$"
+ },
+ "baseTex": {
+  "TFL": "b767-white.png"
+ },
+ "decal": {
+  "tex": "b767-white.png",
+  "mats": "^ac3dmat1",
+  "objects": ":(Fuselage|Glass_Fuselage)$"
+ },
+ "maxTex": 2048,
+ "xcg": 23.22542029161891,
+ "groundZ": -4.065399700057666
+}
