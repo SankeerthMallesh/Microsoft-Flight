@@ -137,7 +137,8 @@ Still to do:
 - F-16 not redone: FGMEMBERS f16 `Models/F-16.xml` gives a different model than the installed one (nose/gear 0.7 m off, 19k vs 46k
   faces): find which XML / variant the earlier session used before re-exporting. The F/A-18E is Sketchfab (no data);
   F-22 / F-35 have hand-made `surfaces`.
-- Bogie tilt (only the A330-300 has FlightGear data); A220 / A340 control surfaces (no FlightGear animation data).
+- Bogie tilt (only the A330-300 has FlightGear data); A220 / A340 control surfaces (no FlightGear animation data). Checked: the
+  CS100's animations cannot be reused on the CS300 - in the CS300 mesh the ailerons, elevators and flaps are not separate objects.
 - Draw calls: moving parts raised the median detailed airliner from ~21 to ~74 draw calls (~105-120 for 747/A380/787/777).
   Retracted gear is now skipped; merging each node's materials would cut more.
 
