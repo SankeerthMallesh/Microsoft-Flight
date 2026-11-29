@@ -43,11 +43,14 @@ function detailedPhysics(phys, meta) {
   // gearAnim: legs / bogies / doors with their FlightGear retraction baked at 21 gear positions (tools/livery-prep/fg_anim.py).
   // A gear whose legs retract that way keeps its remaining parts visible ('static'); otherwise it pops in/out ('hide').
   const ga = meta.gearAnim || [];
-  const animated = new Set(ga.filter((g) => !g.driver || g.driver === 'gear').map((g) => g.gear).filter(Boolean));
+  const animated = new Set(ga.filter((g) => g.m && (!g.driver || g.driver === 'gear')).map((g) => g.gear).filter(Boolean));
   p.anim = {
     surfaces: meta.surfaces || [],
     gear: ['gearN', 'gearL', 'gearR'].filter((k) => c[k]).map((k) => ({ node: k, kind: animated.has(k) ? 'static' : 'hide', pivot: c[k] }))
-      .concat(ga.map((g) => ({ node: g.node, kind: 'sampled', gear: g.gear, driver: g.driver || 'gear', m: g.m }))),
+      .concat(ga.map((g) => ({
+        node: g.node, kind: 'sampled', gear: g.gear, driver: g.driver || 'gear', m: g.m, spin: g.spin, steer: g.steer,
+        hideUp: !g.m && !!g.gear && !animated.has(g.gear), // wheel of a gear that pops in/out instead of retracting
+      }))),
   };
   // propeller hubs measured on the detailed model: the procedural (spinning) propellers are placed there
   if (meta.props) {

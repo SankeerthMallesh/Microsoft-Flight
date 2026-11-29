@@ -25,6 +25,8 @@ REV = re.compile(r'reverser-pos-norm|reverser-position|reverse-pos|/reverser$', 
 # baked drivers: name, property regex, reference value (the modelled pose: gear down, reversers stowed)
 DRIVERS = [('gear', GEAR, 1.0), ('reverser', REV, 0.0)]
 N_SAMPLES = 21
+WHEELSPIN = re.compile(r'rollspeed|wheel.*(speed|spin|rot)|gear\[\d+\]/.*spin', re.I)
+STEER = re.compile(r'steer|tiller|controls/flight/rudder|rudder-pos', re.I)
 
 
 def value(rec, x):
@@ -77,11 +79,16 @@ def build(objs, A, S, xcg, plugs, group_of, level_dz, centroid):
         raw = json.loads(o.get('fg_anim', '[]')) if o.get('fg_anim') else []
         if not raw: continue
         key = group_of.get(o.name)
-        chain = [to_model(r, A, S, xcg, plugs, level_dz.get(key, 0.0)) for r in raw if r['type'] in ('rotate', 'translate')]
+        conv = [to_model(r, A, S, xcg, plugs, level_dz.get(key, 0.0)) for r in raw if r['type'] in ('rotate', 'translate', 'spin')]
+        chain = [r for r in conv if r['type'] != 'spin']
         drv = next((d for d in DRIVERS if any(d[1].search(r['prop']) for r in chain)), None)
-        if drv:
-            sig = drv[0] + json.dumps([[r['type'], r['prop'], [round(x, 3) for x in r['c']], [round(x, 4) for x in r['v']], r.get('table'), r.get('factor'), r.get('offset')] for r in chain])
-            gears.setdefault((key, sig), {'objs': [], 'chain': chain, 'key': key, 'drv': drv})['objs'].append(o)
+        # gear parts also carry wheel spin (rolling) and nose-wheel steering, played back at runtime on top of the retraction
+        spin = next((r for r in conv if r['type'] == 'spin' and WHEELSPIN.search(r['prop'])), None) if (key or (drv and drv[0] == 'gear')) else None
+        steer = next((r for r in chain if r['type'] == 'rotate' and STEER.search(r['prop'])), None) if (key or (drv and drv[0] == 'gear')) else None
+        if drv or spin or steer:
+            cs = lambda r: [round(x, 3) for x in r['c']] + [round(x, 4) for x in r['v']] if r else None
+            sig = (drv[0] if drv else 'static') + json.dumps([[r['type'], r['prop'], cs(r), r.get('table'), r.get('factor'), r.get('offset')] for r in chain]) + json.dumps([cs(spin), cs(steer)])
+            gears.setdefault((key, sig), {'objs': [], 'chain': chain, 'key': key, 'drv': drv, 'spin': spin, 'steer': steer})['objs'].append(o)
             continue
         if key: continue  # other gear-group animations (steering, compression) stay with the static leg
         # surface type by priority (a roll spoiler is a spoiler, a flaperon a flap), hinge = its first rotate animation
@@ -124,16 +131,29 @@ def build(objs, A, S, xcg, plugs, group_of, level_dz, centroid):
 
     out_g = []
     for n, g in enumerate(gears.values()):
-        chain = g['chain']; dname, drx, ref = g['drv']
-        down_inv = chain_matrix(chain, ref, drx).inverted_safe()
-        mats = []
-        for i in range(N_SAMPLES):
-            M = chain_matrix(chain, i / (N_SAMPLES - 1), drx) @ down_inv
-            mats.append([round(M[r][c], 5) for c in range(4) for r in range(4)])  # column-major
-        moving = any(abs(a - b) > 1e-4 for m in mats for a, b in zip(m, mats[-1]))
-        if not moving: continue
-        name = f"rev_a{n}" if dname == 'reverser' else f"{g['key'] or 'door'}_a{n}"
-        ent = {'node': name, 'gear': g['key'], 'm': mats}
+        chain = g['chain']
+        mats, dname = None, 'gear'
+        if g['drv']:
+            dname, drx, ref = g['drv']
+            down_inv = chain_matrix(chain, ref, drx).inverted_safe()
+            mats = []
+            for i in range(N_SAMPLES):
+                M = chain_matrix(chain, i / (N_SAMPLES - 1), drx) @ down_inv
+                mats.append([round(M[r][c], 5) for c in range(4) for r in range(4)])  # column-major
+            if not any(abs(a - b) > 1e-4 for m in mats for a, b in zip(m, mats[-1])): mats = None
+        ent = {'node': None, 'gear': g['key'], 'm': mats}
+        sp, st = g['spin'], g['steer']
+        if sp:  # axle through the hub, pointing left (+y), so a positive angle rolls the wheel forward
+            v = Vector(sp['v']); v = -v if v.y < 0 else v
+            c = Vector(sp['c'])
+            r = max((((ve.co - c) - (ve.co - c).dot(v) * v).length for o in g['objs'] for ve in o.data.vertices), default=0)
+            if 0.12 < r < 2.5: ent['spin'] = {'c': [round(x, 4) for x in c], 'v': [round(x, 4) for x in v], 'r': round(r, 3)}
+        if st:  # steering axis pointing up (+z): a right turn is a negative angle
+            v = Vector(st['v']); v = -v if v.z < 0 else v
+            if abs(v.z) > 0.7: ent['steer'] = {'c': [round(x, 4) for x in st['c']], 'v': [round(x, 4) for x in v]}
+        if mats is None and 'spin' not in ent and 'steer' not in ent: continue
+        name = f"rev_a{n}" if dname == 'reverser' else f"{g['key'] or 'door'}_{'a' if mats else 'w'}{n}"
+        ent['node'] = name
         if dname != 'gear': ent['driver'] = dname
         out_g.append((name, g['objs'], ent))
     return out_s, out_g

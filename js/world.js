@@ -781,15 +781,28 @@ export class World {
     const ID = this._identity || (this._identity = C().Matrix4.clone(C().Matrix4.IDENTITY));
     const gp = clamp(fm.gearPos, 0, 1);
     let rev = 0; for (const e of fm.engines || []) rev = Math.max(rev, e.reverse || 0);
+    const tNow = performance.now(), wdt = this._partsT ? Math.min(0.1, (tNow - this._partsT) / 1000) : 0; this._partsT = tNow;
     for (const gl of this.gearLegs) {
       if (gl.kind === 'sampled') { // baked FlightGear sequence: gear (doors, legs, bogies; relative to gear-down) or reversers
         const x = gl.driver === 'reverser' ? rev : gp;
-        const f = x * (gl.m.length - 1), i = Math.min(gl.m.length - 2, Math.floor(f)), w = f - i, A = gl.m[i], B = gl.m[i + 1];
         const dz = gl.gear === 'gearN' ? dzN : gl.gear === 'gearL' ? dzL : gl.gear === 'gearR' ? dzR : 0;
         const arr = gl._arr || (gl._arr = new Array(16));
-        for (let j = 0; j < 16; j++) arr[j] = A[j] + (B[j] - A[j]) * w;
+        if (gl.m) {
+          const f = x * (gl.m.length - 1), i = Math.min(gl.m.length - 2, Math.floor(f)), w = f - i, A = gl.m[i], B = gl.m[i + 1];
+          for (let j = 0; j < 16; j++) arr[j] = A[j] + (B[j] - A[j]) * w;
+        } else { for (let j = 0; j < 16; j++) arr[j] = j % 5 === 0 ? 1 : 0; }
         if (gl.driver !== 'reverser') arr[14] += dz * gp; // oleo travel only while the leg is down
-        gl.n.matrix = C().Matrix4.fromArray(arr, 0, gl._mat || (gl._mat = new (C().Matrix4)())); // Cesium skips unchanged matrices
+        if (gl.hideUp) gl.n.show = fm.gearPos > 0.5;
+        let M = C().Matrix4.fromArray(arr, 0, gl._mat || (gl._mat = new (C().Matrix4)()));
+        // nose-wheel steering and wheel rolling, in the gear-down pose, under the retraction
+        if (gl.steer && fm.onGround && fm.steerAngle) M = C().Matrix4.multiply(M, this.hingeMatrix(gl.steer.c, gl.steer.v, -fm.steerAngle), gl._m2 || (gl._m2 = new (C().Matrix4)()));
+        if (gl.spin) {
+          const gs = (fm.out?.gs || 0) * 0.514444;
+          gl._w = fm.onGround ? gs / gl.spin.r : (gl._w || 0) * Math.exp(-wdt / 2.5); // rad/s; spins down after lift-off
+          gl._a = ((gl._a || 0) + gl._w * wdt) % (Math.PI * 2);
+          if (gl._a) M = C().Matrix4.multiply(M, this.hingeMatrix(gl.spin.c, gl.spin.v, gl._a), gl._m3 || (gl._m3 = new (C().Matrix4)()));
+        }
+        gl.n.matrix = M; // Cesium skips unchanged matrices
         continue;
       }
       if (gl.kind === 'static') { // parts of an animated gear that do not move with the retraction (bays, fixed fittings)

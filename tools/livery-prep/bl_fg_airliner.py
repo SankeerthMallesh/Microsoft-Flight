@@ -263,13 +263,18 @@ if fpts is not None:
     leF = np.polyfit(hs, les, 1); teF = np.polyfit(hs, tes, 1)
     print('real fin root z', fz0, 'h', fh, 'LE', leF, 'TE', teF)
 def lerp(a, b, t): return a + (b - a) * t
+# The painter's livery atlas packs its strips edge to edge (fuselage right/left sides, fin sides): keep every UV a few texels
+# inside its own strip, or texture filtering / mipmaps bleed the neighbouring strip in (red fin paint under a Delta nose,
+# blue keel paint along the crown). 4096 x 2048 atlas: 6 texels.
+EU, EV = 6 / 4096, 6 / 2048
+def inset(u, b0, f, umax):
+    return max(EU, min(umax - EU, u)), b0 + EV + max(0.0, min(1.0, f)) * (0.25 - 2 * EV)
 def uv_fus(p, side):
     xn = xcg - p.x
     cz, ht = section(xn)
     zn = max(-1, min(1, (p.z - cz) / ht))
     u = xn / L if side > 0 else 1 - xn / L
-    v = (0.25 if side > 0 else 0) + math.acos(zn) / math.pi * 0.25
-    return u, v
+    return inset(u, (0.25 if side > 0 else 0), math.acos(zn) / math.pi, 1.0)
 def uv_fin(p, side):
     xn = xcg - p.x
     hf = (p.z - fz0) / fh
@@ -279,8 +284,7 @@ def uv_fin(p, side):
     xb = lerp(lerp(F['rootLE'], F['tipLE'], hc), lerp(F['rootTE'], F['tipTE'], hc), a)
     uf = (xb - F['xMin']) / (F['xMax'] - F['xMin'])
     u = 0.5 * uf if side > 0 else 0.5 * (1 - uf)
-    v = (0.5 if side > 0 else 0.75) + 0.25 * (1 - hc)
-    return u, v
+    return inset(u, (0.5 if side > 0 else 0.75), 1 - hc, 0.5)
 paint_mats = re.compile(cfg.get('paintMats', '.'))
 nf = 0
 for o in fus + [o for o in fin if o is not None]:
