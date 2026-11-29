@@ -4,3 +4,4 @@ config.js
 # wrangler local dev state
 .wrangler/
 node_modules/
+__pycache__/
