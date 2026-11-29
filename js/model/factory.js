@@ -40,7 +40,15 @@ function detailedPhysics(phys, meta) {
   const tail = p.strikes.find((s) => s.kind === 'tail');
   if (tail && p.tailAngle) tail.z = gz + Math.tan(p.tailAngle * Math.PI / 180) * (mx - tail.x);
   // optional animated control surfaces / thrust-vectoring nozzles exported with the model (hinge lines in model space)
-  p.anim = { surfaces: meta.surfaces || [], gear: ['gearN', 'gearL', 'gearR'].filter((k) => c[k]).map((k) => ({ node: k, kind: 'hide', pivot: c[k] })) };
+  // gearAnim: legs / bogies / doors with their FlightGear retraction baked at 21 gear positions (tools/livery-prep/fg_anim.py).
+  // A gear whose legs retract that way keeps its remaining parts visible ('static'); otherwise it pops in/out ('hide').
+  const ga = meta.gearAnim || [];
+  const animated = new Set(ga.map((g) => g.gear).filter(Boolean));
+  p.anim = {
+    surfaces: meta.surfaces || [],
+    gear: ['gearN', 'gearL', 'gearR'].filter((k) => c[k]).map((k) => ({ node: k, kind: animated.has(k) ? 'static' : 'hide', pivot: c[k] }))
+      .concat(ga.map((g) => ({ node: g.node, kind: 'sampled', gear: g.gear, m: g.m }))),
+  };
   // propeller hubs measured on the detailed model: the procedural (spinning) propellers are placed there
   if (meta.props) {
     p.engines = p.engines.map((e) => {

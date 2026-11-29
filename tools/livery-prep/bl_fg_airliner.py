@@ -308,7 +308,7 @@ for o in fus + [o for o in fin if o is not None]:
 print('livery faces', nf)
 
 # ---------------------------------------------------------------- gear groups + contacts
-contacts, groups = {}, {}
+contacts, groups, level_dz = {}, {}, {}
 for key, r in cfg.get('gear', {}).items():
     rr = re.compile(r); groups[key] = [o for o in objs if o.name in bpy.data.objects and rr.search(full(o))]
     tr = re.compile(cfg.get('tires', {}).get(key, r))
@@ -321,7 +321,7 @@ if contacts and cfg.get('levelGear', True):
     # (FG models whose nose strut is modelled fully extended would otherwise lower the whole main gear)
     zl = contacts['gearL'][2] if cfg.get('levelTo') == 'mains' and 'gearL' in contacts else min(c[2] for c in contacts.values())
     for key, c in contacts.items():
-        dz = zl - c[2]
+        dz = zl - c[2]; level_dz[key] = dz
         if abs(dz) > 1e-4:
             for o in groups[key]: o.data.transform(Matrix.Translation((0, 0, dz)))
             c[2] = zl
@@ -345,8 +345,22 @@ def join(lst, name):
     if len(lst) > 1: bpy.ops.object.join()
     ob = bpy.context.view_layer.objects.active; ob.name = name; ob.data.name = name
     return ob
+# moving parts from the FlightGear animations (control surfaces, gear retraction): separate nodes + meta (fg_anim.py)
+anim_s, anim_g = [], []
+if cfg.get('anim', True):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import fg_anim
+    group_of = {o.name: k for k, l in groups.items() for o in l}
+    def centroid(o):
+        n = max(1, len(o.data.vertices)); return sum((v.co for v in o.data.vertices), Vector()) / n
+    live = [o for o in bpy.data.objects if o.type == 'MESH' and o not in decal_objs and o.get('fg_anim')]
+    anim_s, anim_g = fg_anim.build(live, A, S, xcg, cfg.get('plugs', []), group_of, level_dz, centroid)
+    moved = {o for _, l, _ in anim_s + anim_g for o in l}
+    for k in groups: groups[k] = [o for o in groups[k] if o not in moved]
+    print('moving parts:', len(anim_s), 'surfaces', sorted({e['type'] for _, _, e in anim_s}), '·', len(anim_g), 'gear/door nodes')
+animobs = [join(l, name) for name, l, _ in anim_s + anim_g]
 gearobs = [join(l, key) for key, l in groups.items()]
-join([o for o in bpy.data.objects if o.type == 'MESH' and o not in gearobs and o not in decal_objs], 'body')
+join([o for o in bpy.data.objects if o.type == 'MESH' and o not in gearobs and o not in animobs and o not in decal_objs], 'body')
 if decal_objs: join(decal_objs, 'decals')
 mx = cfg.get('maxTex', 2048)
 for im in bpy.data.images:
@@ -356,6 +370,8 @@ allp = [v.co for o in bpy.data.objects if o.type == 'MESH' for v in o.data.verti
 bbox = [[min(p[k] for p in allp) for k in range(3)], [max(p[k] for p in allp) for k in range(3)]]
 meta = {'bbox': bbox, 'contacts': contacts, 'faces': sum(len(o.data.polygons) for o in bpy.data.objects if o.type == 'MESH')}
 if prop_hubs: meta['props'] = prop_hubs
+if anim_s: meta['surfaces'] = [e for _, _, e in anim_s]
+if anim_g: meta['gearAnim'] = [e for _, _, e in anim_g]
 json.dump(meta, open(out.replace('.glb', '.meta.json'), 'w'), indent=1)
 print('META', json.dumps(meta))
 bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=False, export_apply=True, export_image_format='AUTO')

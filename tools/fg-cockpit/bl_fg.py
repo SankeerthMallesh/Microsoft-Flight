@@ -1,6 +1,6 @@
 # Assemble a FlightGear aircraft model (AC3D files + XML includes/offsets) in Blender.
 # Usage: python bl_fg.py -- <aircraft_dir> <model.xml relative to aircraft dir> <out.blend> [keep-regex]
-import bpy, bmesh, sys, os, re, math, mathutils
+import bpy, bmesh, sys, os, re, math, mathutils, json
 import xml.etree.ElementTree as ET
 from mathutils import Matrix, Vector
 
@@ -135,7 +135,7 @@ def load_ac(path, M, tag):
                 f.smooth = bool(flags & 0x10)
                 for lp, r in zip(f.loops, refs): lp[uvl].uv = (r[1] * texrep[0] + texoff[0], r[2] * texrep[1] + texoff[1])
             bm.to_mesh(me); bm.free()
-            ob = bpy.data.objects.new(name or 'poly', me); ob['src'] = tag; ob['path'] = gpath; coll.objects.link(ob)
+            ob = bpy.data.objects.new(name or 'poly', me); ob['src'] = tag; ob['path'] = gpath; ob['fg_name'] = name; coll.objects.link(ob)
         for _ in range(kids): read_object(Mw, gpath + '/' + (name or kind))
     def i_inc():
         nonlocal i; i += 1
@@ -183,12 +183,58 @@ def parse_prop(path):
         if ip and os.path.exists(ip): root = merge(parse_prop(ip), root)
     return root
 
+ANIM_TYPES = ('rotate', 'translate', 'spin')
+def _num(el, k, d=None):
+    t = el.findtext(k)
+    if t is None: return d
+    m = re.match(r'\s*([-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)', t)
+    return float(m.group(1)) if m else d
+
+def parse_anims(root, Mr, objs):
+    """FlightGear <animation> blocks (rotate / translate / spin) of this XML, applied to the objects its own model loaded.
+    Stored on each object as o['fg_anim'] (JSON list in declaration order = innermost first), with hinge points and axes
+    already in world FG coordinates (through this XML's offsets Mr). Named animations (<name>) define groups that later
+    animations can target by that name."""
+    byname = {}
+    for o in objs:
+        byname.setdefault(o.get('fg_name') or o.name, []).append(o)
+        # AC3D group objects are not created as meshes, but FlightGear animates everything below a group by its name
+        for g in set((o.get('path') or '').split('/')[2:]):
+            if g: byname.setdefault(g, []).append(o)
+    groups = {}
+    R3 = Mr.to_3x3()
+    for a in root.findall('animation'):
+        typ = (a.findtext('type') or '').strip()
+        names = [n.text.strip() for n in a.findall('object-name') if n.text]
+        targets = []
+        for n in names: targets += groups.get(n, []) + [o for o in byname.get(n, []) if o not in targets]
+        gname = (a.findtext('name') or '').strip()
+        if gname: groups[gname] = list(dict.fromkeys(groups.get(gname, []) + targets))
+        if typ not in ANIM_TYPES or not targets: continue
+        ax = a.find('axis'); ce = a.find('center')
+        if ax is None: continue
+        if ax.find('x1-m') is not None:
+            p1 = Vector((_num(ax, 'x1-m', 0), _num(ax, 'y1-m', 0), _num(ax, 'z1-m', 0))); p2 = Vector((_num(ax, 'x2-m', 0), _num(ax, 'y2-m', 0), _num(ax, 'z2-m', 0)))
+            c, v = p1, p2 - p1
+        else:
+            v = Vector((_num(ax, 'x', 0), _num(ax, 'y', 0), _num(ax, 'z', 0)))
+            c = Vector((_num(ce, 'x-m', 0), _num(ce, 'y-m', 0), _num(ce, 'z-m', 0))) if ce is not None else Vector((0, 0, 0))
+        if v.length < 1e-9: continue
+        cw = Mr @ c; vw = (R3 @ v).normalized()
+        table = [[_num(e, 'ind', 0), _num(e, 'dep', 0)] for e in a.findall('interpolation/entry')]
+        rec = {'type': typ, 'prop': (a.findtext('property') or '').strip().lstrip('/'), 'c': list(cw), 'v': list(vw),
+               'table': table or None, 'factor': _num(a, 'factor', 1.0), 'offset': _num(a, 'offset-deg', _num(a, 'offset-m', 0.0)),
+               'min': _num(a, 'min-deg', _num(a, 'min-m')), 'max': _num(a, 'max-deg', _num(a, 'max-m'))}
+        for o in dict.fromkeys(targets):
+            L = json.loads(o.get('fg_anim', '[]')); L.append(rec); o['fg_anim'] = json.dumps(L)
+
 def load_xml(path, M, depth=0):
     if depth > 8 or not os.path.exists(path): print('missing xml', path); return
     try: root = parse_prop(path)
     except Exception as e: print('xml error', path, e); return
     base = os.path.dirname(path)
     Mr = M @ offsets_matrix(root, root)
+    before = set(coll.objects)
     p = root.findtext('path')
     if p:
         f = resolve(p, base)
@@ -203,6 +249,10 @@ def load_xml(path, M, depth=0):
         Mm = Mr @ offsets_matrix(m, root)
         if f and f.endswith('.xml'): load_xml(f, Mm, depth + 1)
         elif f and f.endswith('.ac') and (KEEP is None or KEEP.search(f)): load_ac(f, Mm, os.path.relpath(f, ACDIR))
+    own = [o for o in coll.objects if o not in before and 'fg_xml' not in o]
+    for o in own: o['fg_xml'] = os.path.relpath(path, ACDIR)
+    try: parse_anims(root, Mr, own)
+    except Exception as e: print('animation parse error', path, e)
 
 ACDIR = os.path.abspath(ACDIR)
 load_xml(os.path.join(ACDIR, ROOTXML), Matrix.Identity(4))

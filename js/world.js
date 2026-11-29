@@ -758,11 +758,15 @@ export class World {
     for (const a of this.surfaces) {
       const axis = [a.p1[0] - a.p0[0], a.p1[1] - a.p0[1], a.p1[2] - a.p0[2]];
       let teDown = 0, t = [0, 0, 0];
-      if (a.type === 'aileron') teDown = (a.side > 0 ? 1 : -1) * s.da * 20 * D;
-      else if (a.type === 'elevator') teDown = -s.de * 25 * D;
-      else if (a.type === 'flap') { teDown = fm.flap * 35 * D; t = [-fm.flap * (a.chord || 1) * 0.6, 0, -fm.flap * (a.chord || 1) * 0.12]; }
-      else if (a.type === 'spoiler') teDown = -(fm.spoiler * 45 + Math.max(0, (a.side > 0 ? -1 : 1) * s.da - 0.3) * 25) * D;
-      if (a.type === 'rudder') { a.n.matrix = this.hingeMatrix(a.p0, axis, s.dr * 25 * D); continue; }
+      // maximum angles: the model's own (FlightGear tables) when exported, else generic airliner values
+      if (a.type === 'aileron') teDown = (a.side > 0 ? 1 : -1) * s.da * (a.maxDeg || 20) * D;
+      else if (a.type === 'elevator') teDown = -s.de * (a.maxDeg || 25) * D;
+      else if (a.type === 'flap') {
+        teDown = fm.flap * (a.maxDeg || 35) * D;
+        t = a.slide ? [a.slide[0] * fm.flap, a.slide[1] * fm.flap, a.slide[2] * fm.flap] : [-fm.flap * (a.chord || 1) * 0.6, 0, -fm.flap * (a.chord || 1) * 0.12];
+      } else if (a.type === 'spoiler') teDown = -(fm.spoiler * (a.maxDeg || 45) + Math.max(0, (a.side > 0 ? -1 : 1) * s.da - 0.3) * 25) * D;
+      else if (a.type === 'slat') teDown = -Math.min(1, fm.flap * 3) * (a.maxDeg || 20) * D; // leading edge droops with the first flap stage
+      if (a.type === 'rudder') { a.n.matrix = this.hingeMatrix(a.p0, axis, s.dr * (a.maxDeg || 25) * D); continue; }
       a.n.matrix = this.hingeMatrix(a.p0, axis, a.side > 0 ? -teDown : teDown, t);
     }
     const k = 1 - fm.gearPos; // 0 = down, 1 = retracted
@@ -775,7 +779,22 @@ export class World {
     };
     const dzN = legDz('nose'), dzL = legDz('left'), dzR = legDz('right'), dzB = (dzL + dzR) / 2;
     const ID = this._identity || (this._identity = C().Matrix4.clone(C().Matrix4.IDENTITY));
+    const gp = clamp(fm.gearPos, 0, 1);
     for (const gl of this.gearLegs) {
+      if (gl.kind === 'sampled') { // FlightGear retraction sequence (doors, legs, bogies), relative to gear-down
+        const f = gp * (gl.m.length - 1), i = Math.min(gl.m.length - 2, Math.floor(f)), w = f - i, A = gl.m[i], B = gl.m[i + 1];
+        const dz = gl.gear === 'gearN' ? dzN : gl.gear === 'gearL' ? dzL : gl.gear === 'gearR' ? dzR : 0;
+        const arr = gl._arr || (gl._arr = new Array(16));
+        for (let j = 0; j < 16; j++) arr[j] = A[j] + (B[j] - A[j]) * w;
+        arr[14] += dz * gp; // oleo travel only while the leg is down
+        gl.n.matrix = C().Matrix4.fromArray(arr, 0, gl._mat || (gl._mat = new (C().Matrix4)())); // Cesium skips unchanged matrices
+        continue;
+      }
+      if (gl.kind === 'static') { // parts of an animated gear that do not move with the retraction (bays, fixed fittings)
+        const dz = gl.node === 'gearN' ? dzN : gl.node === 'gearL' ? dzL : dzR;
+        if (dz !== gl._dz) { gl.n.matrix = dz ? C().Matrix4.fromTranslation(new (C().Cartesian3)(0, 0, dz)) : ID; gl._dz = dz; }
+        continue;
+      }
       if (gl.kind === 'hide') {
         gl.n.show = fm.gearPos > 0.5;
         const dz = gl.node === 'gearN' ? dzN : gl.node === 'gearL' ? dzL : gl.node === 'gearR' ? dzR : dzB;
