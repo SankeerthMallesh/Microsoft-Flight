@@ -666,6 +666,19 @@ export class World {
     this.gearLegs = anim.gear.map((a) => ({ ...a, n: model.getNode(a.node) })).filter((a) => a.n);
     this.flexSets = anim.flexSets || []; this.flexM = this.flexSets.map(() => null); this._flexF = 0; this._flexV = 0;
     this.flexNodes = (anim.flex || []).map((a) => ({ ...a, n: model.getNode(a.node) })).filter((a) => a.n);
+    // wingtip lights ride on the flex set that moves each tip light the most
+    const tipSet = (p) => {
+      if (!p) return null;
+      let best = null, bd = 1e-3;
+      this.flexSets.forEach((set, j) => {
+        const A = set.m[2], B = set.m[set.m.length - 1];
+        // the outer section of this wing lifts the light most (a set of the other wing pushes it down)
+        const z = (m) => m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14];
+        const d = z(B) - z(A); if (d > bd) { bd = d; best = j; }
+      });
+      return best;
+    };
+    this.flexTip = { L: tipSet(physics.lights?.navLeft), R: tipSet(physics.lights?.navRight) };
     // detailed-model fans: each driven by the engine nearest to it sideways
     this.fans = (anim.fans || []).map((a) => {
       let best = 0; physics.engines.forEach((e, i) => { if (Math.abs(e.y - a.c[1]) < Math.abs(physics.engines[best].y - a.c[1])) best = i; });
@@ -912,7 +925,13 @@ export class World {
     }
     // lights
     const L = this.physics.lights, t = performance.now() / 1000;
-    const set = (pt, p, on = true) => { pt.position = this.modelPoint(f, p); pt.show = on && visible !== 'nolights'; };
+    const flexP = (p) => { // a wingtip light on a flexing wing
+      const j = p === L.navLeft ? this.flexTip?.L : p === L.navRight ? this.flexTip?.R : null;
+      const M = j != null && this.flexM ? this.flexM[j] : null; if (!M) return p;
+      const q = Cesium.Matrix4.multiplyByPoint(M, new Cesium.Cartesian3(p[0], p[1], p[2]), new Cesium.Cartesian3());
+      return [q.x, q.y, q.z];
+    };
+    const set = (pt, p, on = true) => { pt.position = this.modelPoint(f, flexP(p)); pt.show = on && visible !== 'nolights'; };
     const S = fm.systems, sw = (k) => !S || S.lightOn(k);
     set(this.lights.navL, L.navLeft, sw('nav')); set(this.lights.navR, L.navRight, sw('nav')); set(this.lights.tail, L.tail, sw('nav'));
     const strobe = t % 1.2 < 0.07;
