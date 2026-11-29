@@ -84,9 +84,9 @@
    "chord": 0.001
   },
   {
-   "node": "surf_spoiler_3",
-   "type": "spoiler",
-   "side": -1,
+   "node": "surf_speedbrake_3",
+   "type": "speedbrake",
+   "side": 1,
    "p0": [
     -5.1482,
     0.0,
@@ -94,7 +94,7 @@
    ],
    "p1": [
     -5.1482,
-    -1.3365,
+    1.3365,
     -0.4476
    ],
    "maxDeg": 60.0
@@ -179,9 +179,9 @@
    "maxDeg": 20.0
   },
   {
-   "node": "surf_spoiler_9",
-   "type": "spoiler",
-   "side": -1,
+   "node": "surf_speedbrake_9",
+   "type": "speedbrake",
+   "side": 1,
    "p0": [
     -5.1482,
     0.0,
@@ -189,7 +189,7 @@
    ],
    "p1": [
     -5.1482,
-    -1.2261,
+    1.2261,
     -0.1026
    ],
    "maxDeg": 60.0

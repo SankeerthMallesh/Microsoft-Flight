@@ -5,6 +5,6 @@
   "gear": { "gearN": "/(UC-N/|FwdNsGrDoor|MidNsGrDoor)", "gearL": "/UC-L/", "gearR": "/UC-R/" },
   "tires": { "gearN": "/NsWheel$", "gearL": "/MainWheelL$", "gearR": "/MainWheelR$" },
   "glass": "/tex-glass/", "glassColor": [0.05, 0.06, 0.07], "glassAlpha": 0.22,
-  "maxTex": 2048,
+  "maxTex": 2048, "jpeg": true,
   "propAlias": { "sim/multiplay/generic/float\\[0\\]": "wing-sweep-norm", "sim/multiplay/generic/float\\[2\\]": "surface-positions/flap-pos-norm",
                  "sim/multiplay/generic/float\\[3\\]": "surface-positions/slat-pos-norm", "sim/multiplay/generic/float\\[6\\]": "refuel-probe-pos" } }
