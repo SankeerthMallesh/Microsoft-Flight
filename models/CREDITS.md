@@ -96,6 +96,11 @@ model set 1 m aft of the procedural nose so the main wheels sit behind the centr
 Converted the same way (config `tools/livery-prep/fg/pa28.json`; fin split from the fuselage mesh, spinning prop at the measured hub,
 main wheels set behind the centre of gravity).
 
+| `sr22.glb` | Cirrus SR22T for [FlightGear](https://www.flightgear.org/) (exterior, fixed gear), from the official FlightGear aircraft download mirror | Benedikt Wolf (D-ECHO) | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (config `tools/livery-prep/fg/sr22.json`; fin split from the fuselage mesh, spinning prop at the measured hub,
+main wheels set behind the centre of gravity).
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |

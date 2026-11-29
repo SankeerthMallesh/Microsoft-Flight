@@ -1,0 +1,29 @@
+{
+ "exterior": "Models/SR22T.ac",
+ "extNames": "^(fuselage|spinner)$",
+ "xcg": 2.37,
+ "groundFG": -1.364,
+ "groundZ": -1.05,
+ "keep": "Models/SR22T\\.ac$",
+ "drop": ":(prop[123]|propblur|propdisc|spinner_fast)$",
+ "props": ":spinner$",
+ "fuselage": ":(fuselage|doorL|doorR|baggage_door)$",
+ "fin": ":rudder$",
+ "finSplit": {
+  "z": 0.914,
+  "xn": 6.5
+ },
+ "paintMats": ".",
+ "glass": ":(glass\\.ext|windowL|windowR)$",
+ "gear": {
+  "gearN": ":(wheelF|wheelfairingF|gearfairingF)$",
+  "gearL": ":(wheelL|wheelfairingL)$",
+  "gearR": ":(wheelR|wheelfairingR)$"
+ },
+ "tires": {
+  "gearN": ":wheelF$",
+  "gearL": ":wheelL$",
+  "gearR": ":wheelR$"
+ },
+ "maxTex": 2048
+}
