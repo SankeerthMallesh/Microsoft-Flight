@@ -25,5 +25,6 @@
   "mats": "^DefaultWhite\\.005_tex$",
   "objects": ":fuselage$"
  },
- "maxTex": 2048
+ "maxTex": 2048,
+ "levelTo": "mains"
 }

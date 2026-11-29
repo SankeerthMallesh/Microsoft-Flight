@@ -261,6 +261,7 @@ export const AIRCRAFT = [
   {
     id: 'b747-400', maker: 'Boeing', name: '747-400', family: '747', category: 'Wide-body',
     cockpit: { glb: 'models/b747-8i-cockpit.glb', meta: 'models/b747-8i-cockpit.meta.json', offset: [-2.7241, 0, 0], credit: 'FlightGear Boeing 747-8 flight deck (GPL v2), used for the 747-400 (same six-display layout)' },
+    detailed: { glb: 'models/b747-400.glb', meta: 'models/b747-400.meta.json', credit: 'FlightGear Boeing 747-400 by Gijs de Rooy and contributors (GPL v2) — modified' },
     length: 70.6, span: 64.4, height: 19.4, wingArea: 525, mtow: 396900, oew: 178756, fuel: 174000,
     engines: { count: 4, type: 'turbofan', thrust: 252, name: 'P&W PW4056 / GE CF6-80C2 / RB211' },
     perf: { mmo: 0.92, vmo: 365, cruiseMach: 0.85, ceiling: 45100, range: 13450, seats: '416–524' },

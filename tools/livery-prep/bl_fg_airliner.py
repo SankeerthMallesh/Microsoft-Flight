@@ -317,7 +317,9 @@ for key, r in cfg.get('gear', {}).items():
     zmin = min(p.z for p in pp); low = [p for p in pp if p.z < zmin + 0.03]
     contacts[key] = [sum(p.x for p in low) / len(low), sum(p.y for p in low) / len(low), zmin]
 if contacts and cfg.get('levelGear', True):
-    zl = min(c[2] for c in contacts.values())
+    # default: every leg down to the lowest wheel; `levelTo: "mains"` instead moves the other legs to the main gear
+    # (FG models whose nose strut is modelled fully extended would otherwise lower the whole main gear)
+    zl = contacts['gearL'][2] if cfg.get('levelTo') == 'mains' and 'gearL' in contacts else min(c[2] for c in contacts.values())
     for key, c in contacts.items():
         dz = zl - c[2]
         if abs(dz) > 1e-4:
