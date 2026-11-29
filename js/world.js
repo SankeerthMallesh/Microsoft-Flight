@@ -791,6 +791,8 @@ export class World {
     const target = clamp(L / (fm.mass * 9.80665), -0.5, 2.5);
     if (dt > 0) { const w = 7, z = 0.22; this._flexV += (w * w * (target - this._flexF) - 2 * z * w * this._flexV) * dt; this._flexF += this._flexV * dt; }
     const f = clamp(this._flexF, -0.5, 2.5), k = (f + 0.5) / 0.25, i = Math.min(11, Math.floor(k)), t = k - i;
+    if (this._flexLast !== undefined && Math.abs(f - this._flexLast) < 2e-4) return; // unchanged: parts keep their matrices
+    this._flexLast = f; this.flexVer = (this.flexVer || 0) + 1;
     this.flexSets.forEach((set, j) => {
       const A = set.m[i], B = set.m[i + 1], arr = set._arr || (set._arr = new Array(16));
       for (let q = 0; q < 16; q++) arr[q] = A[q] + (B[q] - A[q]) * t;
@@ -817,8 +819,12 @@ export class World {
       } else if (a.type === 'spoiler') teDown = -(fm.spoiler * (a.maxDeg || 45) + Math.max(0, (a.side > 0 ? -1 : 1) * s.da - 0.3) * 25) * D;
       else if (a.type === 'speedbrake') teDown = -fm.spoiler * (a.maxDeg || 45) * D; // centre-line brake: no roll assist
       else if (a.type === 'slat') teDown = -Math.min(1, fm.flap * 3) * (a.maxDeg || 20) * D; // leading edge droops with the first flap stage
-      if (a.type === 'rudder') { a.n.matrix = this.withFlex(a, this.hingeMatrix(a.p0, axis, s.dr * (a.maxDeg || 25) * D)); continue; }
-      a.n.matrix = this.withFlex(a, this.hingeMatrix(a.p0, axis, a.side > 0 ? -teDown : teDown, t));
+      const ang = a.type === 'rudder' ? s.dr * (a.maxDeg || 25) * D : a.side > 0 ? -teDown : teDown;
+      // skip parts whose inputs did not change since the last frame (most of the time in cruise): less work and garbage
+      const fv = a.flex != null ? this.flexVer : 0;
+      if (a._ang === ang && a._t0 === t[0] && a._t1 === t[1] && a._t2 === t[2] && a._fv === fv) continue;
+      a._ang = ang; a._t0 = t[0]; a._t1 = t[1]; a._t2 = t[2]; a._fv = fv;
+      a.n.matrix = this.withFlex(a, this.hingeMatrix(a.p0, axis, ang, a.type === 'rudder' ? [0, 0, 0] : t));
     }
     const k = 1 - fm.gearPos; // 0 = down, 1 = retracted
     // oleo travel from the physics: a leg hangs lower when unloaded and rises as its strut compresses
@@ -845,15 +851,18 @@ export class World {
         else if (gl.driver === 'sweep') x = this._sweepX;
         else if (gl.driver === 'nozzle') { const e = fm.engines[gl.eng] || fm.engines[0]; x = e ? (e.ab > 0.02 ? 0.55 + 0.45 * e.ab : clamp((85 - e.n1) / 40, 0.1, 0.5)) : 0; }
         const dz = gl.gear === 'gearN' ? dzN : gl.gear === 'gearL' ? dzL : gl.gear === 'gearR' ? dzR : 0;
+        if (gl.hideUp) gl.n.show = fm.gearPos > 0.5;
+        else if (gl.gear && gl.driver !== 'reverser') { gl.n.show = gp > 0.01; if (!gl.n.show) continue; }
+        const st = gl.steer && fm.onGround ? fm.steerAngle || 0 : 0, spinning = gl.spin && (fm.onGround || (gl._w || 0) > 0.05);
+        const fv = gl.flex != null ? this.flexVer : 0;
+        if (!spinning && gl._x === x && gl._dz === dz && gl._st === st && gl._fv === fv) continue; // unchanged since last frame
+        gl._x = x; gl._dz = dz; gl._st = st; gl._fv = fv;
         const arr = gl._arr || (gl._arr = new Array(16));
         if (gl.m) {
           const f = x * (gl.m.length - 1), i = Math.min(gl.m.length - 2, Math.floor(f)), w = f - i, A = gl.m[i], B = gl.m[i + 1];
           for (let j = 0; j < 16; j++) arr[j] = A[j] + (B[j] - A[j]) * w;
         } else { for (let j = 0; j < 16; j++) arr[j] = j % 5 === 0 ? 1 : 0; }
         if (gl.driver !== 'reverser') arr[14] += dz * gp; // oleo travel only while the leg is down
-        if (gl.hideUp) gl.n.show = fm.gearPos > 0.5;
-        // legs / wheels of a fully retracted gear sit in closed bays: skip drawing them (doors and reversers stay)
-        else if (gl.gear && gl.driver !== 'reverser') { gl.n.show = gp > 0.01; if (!gl.n.show) continue; }
         let M = C().Matrix4.fromArray(arr, 0, gl._mat || (gl._mat = new (C().Matrix4)()));
         // nose-wheel steering and wheel rolling, in the gear-down pose, under the retraction
         if (gl.steer && fm.onGround && fm.steerAngle) M = C().Matrix4.multiply(M, this.hingeMatrix(gl.steer.c, gl.steer.v, -fm.steerAngle), gl._m2 || (gl._m2 = new (C().Matrix4)()));
