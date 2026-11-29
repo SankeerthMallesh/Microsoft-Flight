@@ -117,6 +117,12 @@ fuselage plugs (+2.85 m); their newer wings and engines are not modelled.
 
 Converted the same way (config `tools/livery-prep/fg/a220-300.json`; scaled 1.4 % to the real length, its own cabin-window glass kept).
 
+| `a350-900.glb`, `a350-1000.glb` | Airbus A350 XWB-900 for [FlightGear](https://www.flightgear.org/), from the FGMEMBERS collection of GPL FlightGear aircraft (github.com/FGMEMBERS/A350XWB) | vezza and other FlightGear contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (configs `tools/livery-prep/fg/a350-900.json`, `a350-1000.json`; the -1000 is the -900 with fuselage plugs,
++3.6 m ahead of and +3.4 m behind the wing). New converter options used here: `maxEdge` (finer skin subdivision), `profSmooth` and
+`robustProfile` (keep the livery lines straight across gaps in the fuselage mesh).
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |

@@ -179,6 +179,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'a350-900', maker: 'Airbus', name: 'A350-900', family: 'A350', category: 'Wide-body',
+    detailed: { glb: 'models/a350-900.glb', meta: 'models/a350-900.meta.json', credit: 'FlightGear Airbus A350 XWB-900 by vezza and contributors (GPL v2) — modified' },
     cockpit: { glb: 'models/a380-800-cockpit.glb', meta: 'models/a380-800-cockpit.meta.json', offset: [-1.599, 0, 0.189], credit: 'FlightGear Airbus A380 flight deck (GPL v2), used as the closest match for the A350 (the A350 deck is derived from the A380; no open-licence A350 deck exists)' },
     length: 66.8, span: 64.75, height: 17.05, wingArea: 442, mtow: 283000, oew: 142400, fuel: 110500,
     engines: { count: 2, type: 'turbofan', thrust: 374, name: 'RR Trent XWB-84' },
@@ -189,6 +190,7 @@ export const AIRCRAFT = [
   },
   {
     id: 'a350-1000', maker: 'Airbus', name: 'A350-1000', family: 'A350', category: 'Wide-body',
+    detailed: { glb: 'models/a350-1000.glb', meta: 'models/a350-1000.meta.json', credit: 'FlightGear Airbus A350 XWB-900 by vezza and contributors (GPL v2) — modified, stretched to the A350-1000' },
     cockpit: { glb: 'models/a380-800-cockpit.glb', meta: 'models/a380-800-cockpit.meta.json', offset: [1.802, 0, 0.189], credit: 'FlightGear Airbus A380 flight deck (GPL v2), used as the closest match for the A350 (the A350 deck is derived from the A380; no open-licence A350 deck exists)' },
     length: 73.79, span: 64.75, height: 17.08, wingArea: 464.3, mtow: 319000, oew: 155000, fuel: 124700,
     engines: { count: 2, type: 'turbofan', thrust: 431, name: 'RR Trent XWB-97' },

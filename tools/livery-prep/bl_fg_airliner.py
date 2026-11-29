@@ -131,7 +131,7 @@ for i in range(NB):
     if prof[i] is None: prof[i] = last
     last = prof[i]
 P = np.array(prof)
-k = 5; ker = np.ones(2 * k + 1) / (2 * k + 1)
+k = cfg.get('profSmooth', 5); ker = np.ones(2 * k + 1) / (2 * k + 1)  # `profSmooth`: half-width in bins (L / 400 each)
 Ps = np.stack([np.convolve(np.pad(P[:, j], k, mode='edge'), ker, mode='valid') for j in range(3)], 1)
 top, bot, HW = Ps[:, 0], Ps[:, 1], Ps[:, 2]
 H0 = (np.percentile(top, 50) - np.percentile(bot, 50)) / 2
@@ -139,6 +139,14 @@ bpro = np.array(lay['profile'])  # [xn, cz, ht, hw]
 xc = (edges[:-1] + edges[1:]) / 2
 b_ht = np.interp(xc, bpro[:, 0], bpro[:, 2]); b_H = np.percentile(bpro[:, 2], 60)
 bot = np.maximum(bot, top - 2 * b_ht / b_H * H0 * cfg.get('keelK', 1.0))
+# `robustProfile`: in the constant section (15-75 % of the length) a belly measured shallower than the median depth is
+# a gap in the mesh (wing join, gear bay), not the real keel: hold the median depth there
+if cfg.get('robustProfile'):
+    mid = (xc_all := (edges[:-1] + edges[1:]) / 2) > 0.15 * L
+    mid &= xc_all < 0.75 * L
+    D = np.median((top - bot)[mid]); top_m = np.median(top[mid])
+    bad = mid & (((top - bot) < 0.93 * D) | (np.abs(top - top_m) > 0.08 * D))
+    top = np.where(bad, top_m, top); bot = np.where(bad, top_m - D, bot)
 CZ, HT = (top + bot) / 2, np.maximum((top - bot) / 2, 0.05)
 def section(xn):
     return np.interp(xn, xc, CZ), np.interp(xn, xc, HT)

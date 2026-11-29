@@ -1,0 +1,38 @@
+{
+ "exterior": "Models/A350XWB-900.ac",
+ "extNames": "^(Fuselage|Fuselage\\.000|Fuselage\\.003)$",
+ "xcg": 31.74013381982589,
+ "groundFG": -4.1972,
+ "groundZ": -4.822164312291526,
+ "keep": "Models/A350XWB-900\\.ac$",
+ "drop": ":(wiper[12]|.*wing\\.lamp|wing\\.text)$",
+ "fuselage": ":(Fuselage|Fuselage\\.000|Fuselage\\.003|doors)$",
+ "fin": ":(rudderfront|rudder)$",
+ "paintMats": "^skin",
+ "engine": ":(Nacelle|eng\\.reverser)$",
+ "glass": ":(cabin\\.windows|Windshield)$",
+ "gear": {
+  "gearN": ":(front\\..*|nose\\..*|tyres|lgdoor\\.(left|right)\\.front\\.2|lamp_chrome|lamps)$",
+  "gearL": ":(left\\.(arm\\d|scissor\\..*|strut\\..*|main\\.door)|tyres\\.left\\..*)$",
+  "gearR": ":(right\\.(arm\\d|scissor\\..*|strut\\..*|main\\.door)|tyres\\.right\\..*)$"
+ },
+ "tires": {
+  "gearN": ":tyres$",
+  "gearL": ":tyres\\.left\\.(front|back)$",
+  "gearR": ":tyres\\.right\\.(front|back)$"
+ },
+ "maxTex": 2048,
+ "plugs": [
+  [
+   22.5,
+   3.6
+  ],
+  [
+   40.0,
+   3.39
+  ]
+ ],
+ "profSmooth": 8,
+ "maxEdge": 0.45,
+ "robustProfile": true
+}
