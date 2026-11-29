@@ -26,6 +26,7 @@ REV = re.compile(r'reverser-pos-norm|reverser-position|reverse-pos|/reverser$', 
 DRIVERS = [('gear', GEAR, 1.0), ('reverser', REV, 0.0)]
 N_SAMPLES = 21
 WHEELSPIN = re.compile(r'rollspeed|wheel.*(speed|spin|rot)|gear\[\d+\]/.*spin', re.I)
+FAN = re.compile(r'engines/engine\[\d+\]/(n1|n2|fan|rpm|thrust-rpm)', re.I)
 STEER = re.compile(r'steer|tiller|controls/flight/rudder|rudder-pos', re.I)
 
 
@@ -73,8 +74,8 @@ def chain_matrix(chain, gear_x, rx=GEAR):
 
 
 def build(objs, A, S, xcg, plugs, group_of, level_dz, centroid):
-    """Returns (surface_groups, gear_groups): lists of (node_name, [objects], meta_entry)."""
-    surfaces, gears = {}, {}
+    """Returns (surface_groups, gear_groups, fan_groups): lists of (node_name, [objects], meta_entry)."""
+    surfaces, gears, fans = {}, {}, {}
     for o in objs:
         raw = json.loads(o.get('fg_anim', '[]')) if o.get('fg_anim') else []
         if not raw: continue
@@ -91,6 +92,11 @@ def build(objs, A, S, xcg, plugs, group_of, level_dz, centroid):
             gears.setdefault((key, sig), {'objs': [], 'chain': chain, 'key': key, 'drv': drv, 'spin': spin, 'steer': steer})['objs'].append(o)
             continue
         if key: continue  # other gear-group animations (steering, compression) stay with the static leg
+        # engine fans / spinners spun by N1: one node per fan (hub on the spin axis)
+        fan = next((r for r in conv if r['type'] == 'spin' and FAN.search(r['prop'])), None)
+        if fan:
+            fans.setdefault(tuple(round(x, 1) for x in fan['c']), {'objs': [], 'rec': fan})['objs'].append(o)
+            continue
         # surface type by priority (a roll spoiler is a spoiler, a flaperon a flap), hinge = its first rotate animation
         typ, rec = None, None
         for t in PRIORITY:
@@ -156,4 +162,9 @@ def build(objs, A, S, xcg, plugs, group_of, level_dz, centroid):
         ent['node'] = name
         if dname != 'gear': ent['driver'] = dname
         out_g.append((name, g['objs'], ent))
-    return out_s, out_g
+    out_f = []
+    for n, g in enumerate(fans.values()):
+        r = g['rec']; v = Vector(r['v']); v = -v if v.x < 0 else v  # axis pointing forward
+        if abs(v.x) < 0.8: continue
+        out_f.append((f'fanspin_{n}', g['objs'], {'node': f'fanspin_{n}', 'c': [round(x, 4) for x in r['c']], 'v': [round(x, 4) for x in v]}))
+    return out_s, out_g, out_f

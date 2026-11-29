@@ -116,9 +116,15 @@ Status (2026-11-29):
 - Procedural models animate everything as before. Still frozen: the 737 family (Sketchfab, no animation data) and the fighters
   except the F-22/F-35 (hand-made `surfaces`).
 
+- Also from FlightGear data (2026-11-29): wheels roll with ground speed (`gearAnim[].spin`: axle + measured radius), nose wheels
+  steer with `fm.steerAngle` (`gearAnim[].steer`), engine fans spin with N1 (`meta.fans`, matched to the nearest engine by y).
+- Livery mapping fixes (2026-11-29): UVs inset 6 texels inside their atlas strip (fin red bled under Delta noses); fuselage
+  angle from height *and* width (`atan2`) so the chin no longer clamps to the keel. Older GLBs: `tools/livery-prep/uv_inset.py`.
+  Known: on the 747 hump the belly colour rises toward the lower-deck windows behind the nose (profile includes the upper deck).
+
 Still to do:
-- Wheel spin (`spin` records are parsed but not baked), nose-wheel steering, bogie tilt, F-14 sweep, F-15 speedbrake, nozzles,
-  wing flex (FlightGear `aircraft/wingflex` rotations are parsed: could drive them from load factor), fan spin from N1.
+- Bogie tilt, F-14 sweep, F-15 speedbrake, nozzles, wing flex (FlightGear `aircraft/wingflex` rotations are parsed: could drive
+  them from load factor).
 
 Original to-do list (kept for reference):
 To do, for every detailed model (and every new exterior from the list above):

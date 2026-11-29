@@ -664,6 +664,11 @@ export class World {
     const anim = physics.anim || { surfaces: [], gear: [] };
     this.surfaces = anim.surfaces.map((a) => ({ ...a, n: model.getNode(a.node) })).filter((a) => a.n);
     this.gearLegs = anim.gear.map((a) => ({ ...a, n: model.getNode(a.node) })).filter((a) => a.n);
+    // detailed-model fans: each driven by the engine nearest to it sideways
+    this.fans = (anim.fans || []).map((a) => {
+      let best = 0; physics.engines.forEach((e, i) => { if (Math.abs(e.y - a.c[1]) < Math.abs(physics.engines[best].y - a.c[1])) best = i; });
+      return { ...a, eng: best, angle: Math.random() * 6, n: model.getNode(a.node) };
+    }).filter((a) => a.n);
     for (const e of physics.engines) {
       const n = model.getNode(e.node);
       if (n) this.nodes.props.push({ node: n, e, angle: Math.random() * 6 });
@@ -879,6 +884,11 @@ export class World {
       const rot = Cesium.Matrix3.fromRotationX(vis);
       pn.node.matrix = Cesium.Matrix4.fromRotationTranslation(rot, new Cesium.Cartesian3(pn.e.x, pn.e.y, pn.e.z));
     });
+    for (const fn of this.fans || []) {
+      const e = fm.engines[fn.eng]; if (!e) continue;
+      fn.angle = (fn.angle + (e.n1 * 40 / 60) * 2 * Math.PI * dt) % (Math.PI * 2);
+      fn.n.matrix = this.hingeMatrix(fn.c, fn.v, -fn.angle);
+    }
     // lights
     const L = this.physics.lights, t = performance.now() / 1000;
     const set = (pt, p, on = true) => { pt.position = this.modelPoint(f, p); pt.show = on && visible !== 'nolights'; };
