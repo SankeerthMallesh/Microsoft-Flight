@@ -125,7 +125,7 @@ Status (2026-11-29):
 - Wing flex (2026-11-29) on the A330s, A350s, 777s and 787s: FlightGear flex chains (`aircraft/wingflex`, `wingflexer/z-m`) baked
   in `meta.flexSets` at lift fractions -0.5..2.5 (calibrated: tip rises 4 % / 787 5.5 % of its span station at 1 g); `world.updateFlex`
   drives them from CL·q·S / weight through a light spring; surfaces, fans and gear on a flexing section carry `flex: <set>`.
-  Small gap: nav/strobe lights stay at the unflexed tip.
+  Wingtip nav/strobe lights follow the flex (`flexTip`).
 - Multiplayer pilots are drawn with their detailed models (`Traffic.variantFor`, `tg.mp`).
 
 Still to do:
