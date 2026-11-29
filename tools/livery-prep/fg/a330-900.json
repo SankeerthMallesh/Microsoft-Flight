@@ -1,0 +1,31 @@
+{
+ "exterior": "Models/a330-300-main.ac",
+ "extNames": "^(fuselage|fuselage\\.001|fuselage\\.002)$",
+ "xcg": 27.195580672282084,
+ "groundFG": -5.5614,
+ "groundZ": -4.485581286278924,
+ "keep": "Models/(a330-300-main|cf6-80e1)\\.ac$",
+ "drop": ":(pw\\.nacelle.*|land-light-[lr]|landing-[lr]|poly)$",
+ "fuselage": ":(fuselage\\.001|fuselage\\.002|bellyfairing)$",
+ "fin": ":(vstab|rudder)$",
+ "paintMats": "^ac3dmat1_tex",
+ "engine": ":(ge\\.nacelle[01]|ge\\.reverser[01]|ge\\.rim[01])$",
+ "gear": {
+  "gearN": ":(NGear|NGearStrut|NoseWheel|NoseGearDoor\\.[lr]r)$",
+  "gearL": ":(LeftGear(BaseRod|Compressor.*|RodDoor)|LeftWheel.*|leftgear\\..*|RGear\\.001)$",
+  "gearR": ":(RightGear(BaseRod|Compressor.*|RodDoor)|RightWheel.*|rightgear\\..*|RGear)$"
+ },
+ "tires": {
+  "gearN": ":NoseWheel$",
+  "gearL": ":LeftWheel(Front|Back)$",
+  "gearR": ":RightWheel(Front|Back)$"
+ },
+ "decal": {
+  "tex": "<FGMEMBERS>/A330-300/Models/323_blank.png",
+  "mats": "^ac3dmat1_tex",
+  "objects": ":fuselage\\.002$"
+ },
+ "robustProfile": true,
+ "maxEdge": 0.6,
+ "maxTex": 2048
+}

@@ -150,6 +150,7 @@ export const AIRCRAFT = [
   {
     id: 'a330-300', maker: 'Airbus', name: 'A330-300', family: 'A330', category: 'Wide-body',
     cockpit: { glb: 'models/a320neo-cockpit.glb', meta: 'models/a320neo-cockpit.meta.json', offset: [11.046, 0, 0.459], credit: 'FlightGear A320-family flight deck (GPL v2), used for the A330 (common Airbus flight-deck layout; the open FlightGear A330/A340 deck is too basic)' },
+    detailed: { glb: 'models/a330-300.glb', meta: 'models/a330-300.meta.json', credit: 'FlightGear Airbus A330-300 by Ampere K Hardraade (3D, FDM), Skyop and contributors (GPL v2) — modified' },
     length: 63.67, span: 60.3, height: 16.79, wingArea: 361.6, mtow: 242000, oew: 129400, fuel: 109200,
     engines: { count: 2, type: 'turbofan', thrust: 316, name: 'RR Trent 700 / GE CF6-80E' },
     perf: { mmo: 0.86, vmo: 330, cruiseMach: 0.82, ceiling: 41450, range: 11750, seats: '277–300' },
@@ -160,6 +161,7 @@ export const AIRCRAFT = [
   {
     id: 'a330-900', maker: 'Airbus', name: 'A330-900neo', family: 'A330', category: 'Wide-body',
     cockpit: { glb: 'models/a320neo-cockpit.glb', meta: 'models/a320neo-cockpit.meta.json', offset: [11.661, 0, 0.459], credit: 'FlightGear A320-family flight deck (GPL v2), used for the A330neo (common Airbus flight-deck layout; the open FlightGear A330/A340 deck is too basic)' },
+    detailed: { glb: 'models/a330-900.glb', meta: 'models/a330-900.meta.json', credit: 'FlightGear Airbus A330-300 by Ampere K Hardraade (3D, FDM), Skyop and contributors (GPL v2) — modified; stand-in for the A330-900neo (CF6 nacelles and the original wingtips, not Trent 7000 / sharklets)' },
     length: 63.66, span: 64.0, height: 16.79, wingArea: 465, mtow: 251000, oew: 135000, fuel: 109200,
     engines: { count: 2, type: 'turbofan', thrust: 324, name: 'RR Trent 7000' },
     perf: { mmo: 0.86, vmo: 330, cruiseMach: 0.82, ceiling: 41450, range: 13334, seats: '260–300' },
@@ -512,6 +514,7 @@ export const AIRCRAFT = [
   {
     id: 'a330-200', maker: 'Airbus', name: 'A330-200', family: 'A330', category: 'Wide-body',
     cockpit: { glb: 'models/a320neo-cockpit.glb', meta: 'models/a320neo-cockpit.meta.json', offset: [8.712, 0, 0.459], credit: 'FlightGear A320-family flight deck (GPL v2), used for the A330 (common Airbus flight-deck layout; the open FlightGear A330/A340 deck is too basic)' },
+    detailed: { glb: 'models/a330-200.glb', meta: 'models/a330-200.meta.json', credit: 'FlightGear Airbus A330-200 by Ampere K Hardraade (3D, FDM), Skyop and contributors (GPL v2) — modified' },
     length: 58.82, span: 60.3, height: 17.39, wingArea: 361.6, mtow: 242000, oew: 120600, fuel: 111300,
     engines: { count: 2, type: 'turbofan', thrust: 316, name: 'RR Trent 700 / GE CF6-80E / PW4000' },
     perf: { mmo: 0.86, vmo: 330, cruiseMach: 0.82, ceiling: 41450, range: 13450, seats: '210–250' },
