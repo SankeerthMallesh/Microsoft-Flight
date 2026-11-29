@@ -1,0 +1,29 @@
+{
+ "exterior": "Models/747-400_fuselage.ac",
+ "extNames": "^(fuselage|nosecone)$",
+ "xcg": 27.66725231559768,
+ "groundFG": -5.163,
+ "groundZ": -5.7,
+ "keep": "Models/(747-400_(fuselage|gear|wings)|GE_CF6-80C2B1F)\\.ac$",
+ "drop": ":(cockpit.*|lav.*|LHwiper.*|RHwiper.*|fuselage\\.002_2_1|fuselage_0|wlg_left_door\\.003_0|cargodoor1_0)$",
+ "fuselage": ":(fuselage|nosecone|fuselage\\.noseplane)$",
+ "fin": ":(vstab|rudder)$",
+ "paintMats": "^DefaultWhite\\.005_tex$",
+ "engine": ":(engine_body_[01](\\.00[1-3])?|engine_reverser(\\.00[1-3])?)$",
+ "gear": {
+  "gearN": ":(GearNose.*|Mesh2[025]|Plane|nlg_small_door\\..*)$",
+  "gearL": ":(wlg_left_.*|wlg\\.l[fr]|blg_left_.*|blg\\.l[fr]|Mesh[46])$",
+  "gearR": ":(wlg_right_.*|wlg\\.r[fr]|blg_right_.*|blg\\.r[fr]|Mesh[28])$"
+ },
+ "tires": {
+  "gearN": ":GearNoseWheels_[01]$",
+  "gearL": ":(wlg|blg)\\.l[fr]$",
+  "gearR": ":(wlg|blg)\\.r[fr]$"
+ },
+ "decal": {
+  "tex": "<FGMEMBERS 747-400>/Models/Liveries/BLANK.png",
+  "mats": "^DefaultWhite\\.005_tex$",
+  "objects": ":fuselage$"
+ },
+ "maxTex": 2048
+}
