@@ -468,7 +468,6 @@ async function mpConnect(ac) {
       onChat: (who, text) => mpChatLine(who, text),
       onClose: () => { if (app.flying && app.mpJoin) toast('Disconnected from the multiplayer server', 'warn'); },
     });
-    $('mpHud').classList.remove('hidden');
     toast(`Joined ${s.name} · ${w.players.length + 1} ${w.players.length ? 'pilots' : 'pilot'} online`, 'good');
     mpChatLine('✈', `Welcome to ${s.name}. Press Enter to chat.`);
   } catch (e) { toast('Could not join the server: ' + e.message, 'bad'); }
@@ -602,6 +601,7 @@ async function startFlight() {
     const base = { fuel, payload, geoid, wind, turbulence: wxs.turb, heading: rwy.heading, dT: wxs.dT, pRatio: wxs.pRatio };
     let spawn, gate = null;
     app.push = null;
+    if (app.mpJoin) { loading(true, 'Joining ' + app.mpJoin.name + '…', 0.7); await mpConnect(ac); } // know where other pilots are before spawning
     if (plan.start === 'gate' || plan.start === 'gate-cold') {
       loading(true, 'Finding a free gate…', 0.72);
       gate = await world.pickGate(ap, ac.span);
@@ -611,6 +611,10 @@ async function startFlight() {
     app.gate = gate;
     if (onGround) {
       let [la, lo] = destination(rwy.lat, rwy.lon, rwy.heading, 35 + ac.length * 0.5);
+      // multiplayer: if another pilot is sitting there, line up further down the runway
+      if (!gate && app.mp?.connected) {
+        for (let k = 1; k <= 6 && !app.mp.isClear(la * R2D, lo * R2D, ac.span * 0.6 + 30); k++) [la, lo] = destination(rwy.lat, rwy.lon, rwy.heading, 35 + ac.length * 0.5 + k * (ac.length + 70));
+      }
       if (gate) [la, lo] = destination(gate.lat, gate.lon, gate.hdg + Math.PI, built.physics.gear[0].x); // nose wheel on the stop bar
       let hg = gate ? world.groundFast(la, lo) : world.groundHeight(la, lo); if (hg === undefined || !isFinite(hg) || Math.abs(hg - (rwy.elevM + geoid)) > 15) hg = rwy.elevM + geoid;
       spawn = { ...base, heading: gate ? gate.hdg : rwy.heading, lat: la, lon: lo, h: hg - built.physics.groundZ - 0.1, groundH: hg, parkingBrake: true, flapIndex: gate ? 0 : ac.category === 'Military' ? 1 : Math.min(isGA ? 1 : 2, ac.flaps.length - 1), gearDown: true };
@@ -694,11 +698,11 @@ async function startFlight() {
     if (!onGround) { loading(true, 'Streaming scenery around the aircraft…', 0.75); await world.waitForScenery(world.mode === 'lite' ? 1500 : 8000, (f) => loading(true, null, 0.75 + f * 0.2)); }
     audio.start(ac.engines.type, ac); audio.vs = fm.vspeeds(); audio.callouts.clear();
     app.flying = true; app.paused = false; app.crashed = false;
+    $('mpHud').classList.toggle('hidden', !app.mp?.connected);
     if (app.traffic) {
       if (app.mpJoin) app.traffic.enabled = true; // other players are drawn as traffic
       app.traffic.start({ ap, rwy, geoid }); // live / AI air traffic
     }
-    if (app.mpJoin) mpConnect(ac);
     atc.start(app, plan);
     music.stop(4);
     if (app.map) { app.map.reset(fm, plan.start === 'cruise' ? 8 : 11); app.map.setDest(app.destAirport); }

@@ -49,7 +49,7 @@ export class Multiplayer {
       ws.onclose = () => { clearTimeout(to); if (this.ws === ws) { this.ws = null; this.id = null; this.h.onClose?.(); } };
       ws.onmessage = (ev) => {
         let m; try { m = JSON.parse(ev.data); } catch { return; }
-        if (m.t === 'welcome') { clearTimeout(to); this.id = m.id; this.peers.clear(); for (const p of m.players) this.peers.set(p.id, p); resolve(m); }
+        if (m.t === 'welcome') { clearTimeout(to); this.id = m.id; this.peers.clear(); for (const p of m.players) { if (p.s) p.t = performance.now() / 1000; this.peers.set(p.id, p); } resolve(m); }
         else if (m.t === 'join') { this.peers.set(m.p.id, m.p); this.h.onJoin?.(m.p); }
         else if (m.t === 'leave') { const p = this.peers.get(m.id); this.peers.delete(m.id); this.dropPeer(m.id); if (p) this.h.onLeave?.(p); }
         else if (m.t === 'chat') this.h.onChat?.(m.cs, m.text, m.id === this.id);
@@ -92,6 +92,16 @@ export class Multiplayer {
     this.sendT = 0.25;
     const o = fm.out;
     this.ws.send(JSON.stringify({ t: 's', lat: +(fm.lat * R2D).toFixed(7), lon: +(fm.lon * R2D).toFixed(7), alt: Math.round(o.alt), gs: +(o.gs * KT).toFixed(1), trk: +((o.gs > 2 ? o.track : o.hdg) * D2R).toFixed(4), vs: +((o.vs * FT) / 60).toFixed(2), g: !!fm.onGround }));
+  }
+  // is a spawn point clear of other pilots? (lat/lon degrees, radius metres; altFt null = on the ground)
+  isClear(lat, lon, radius, altFt = null) {
+    for (const p of this.peers.values()) {
+      const s = p.s; if (!s) continue;
+      if (altFt == null ? !s.g : s.g || Math.abs(s.alt - altFt) > 1500) continue;
+      const dn = (s.lat - lat) * 111320, de = (s.lon - lon) * 111320 * Math.cos(lat * D2R);
+      if (dn * dn + de * de < radius * radius) return false;
+    }
+    return true;
   }
   get count() { return this.peers.size + (this.connected ? 1 : 0); }
 }

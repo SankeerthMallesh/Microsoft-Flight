@@ -118,7 +118,10 @@ export class Room extends DurableObject {
     if (!a.id) return;
     if (m.t === 's') {
       const n = (k) => (typeof m[k] === 'number' && isFinite(m[k]) ? m[k] : 0);
-      this.broadcast({ t: 's', id: a.id, lat: n('lat'), lon: n('lon'), alt: n('alt'), gs: n('gs'), trk: n('trk'), vs: n('vs'), g: !!m.g }, ws);
+      const st = { lat: n('lat'), lon: n('lon'), alt: n('alt'), gs: n('gs'), trk: n('trk'), vs: n('vs'), g: !!m.g };
+      this.broadcast({ t: 's', id: a.id, ...st }, ws);
+      // remember the last position (sent to pilots who join later, so they don't spawn inside this aircraft)
+      if (!a.st || Date.now() - a.st > 2000) { a.p.s = st; a.st = Date.now(); ws.serializeAttachment(a); }
     } else if (m.t === 'chat') {
       const text = clean(m.text, 200); if (text) this.broadcast({ t: 'chat', id: a.id, cs: a.p.cs, text });
     }
