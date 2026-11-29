@@ -54,12 +54,12 @@ Steam-gauge decks get live round gauges: map `asi`, `ai`, `alt`, `tc`, `hi`, `vs
 `js/main.js` crops each gauge from the live six-pack onto the face.
 Cross-size deck offsets: `scratchpad xofs` rule = put the eye ~2.6 m (narrow-body) / 3.3 m (wide-body) behind the nose at (procedural eye height − 0.3 m).
 
-**Detailed exteriors added on 2026-11-28:** b757-200, b777-200er, b777f, b787-8, b787-9, b787-10 (plugs), b747-8i, b747-8f,
-a319neo, a321neo (A320neo with plugs). Configs in `tools/livery-prep/fg/*.json`; `tools/livery-prep/whiten.py` paints airline colours
-out of a FlightGear livery so it can be the window/door decal base. Still missing (re-check with the command below), roughly:
-a220-300, a330s, a340-600, a350s, a380-800, a300-600f, b737-700/900er/max7/9/10, b747-400, b767s, b777-9, b717-200, md-11f,
-E-Jets, CRJ700/900, ATRs, dash8-400, c919, ssj100, bizjets, GA. Downloaded and usable FlightGear sources: A380, CRJ700-family,
-ATR-72-500, 767-300, 717, MD-11 (has an MD-11F model), A300-600 (has a 600F), QSeries, King Air, PC-12, SR22T, Piper PA-28, c182s.
+**Detailed exteriors: DONE for 53 of 59 types** (2026-11-28/29). All FlightGear-based exteriors are built by
+`tools/livery-prep/bl_fg_airliner.py` from `tools/livery-prep/fg/<id>.json` (FGMEMBERS GPL models: A220 (CS300), A330-200/-300
+(also on the A330-900neo as a stand-in), A340-600, A350, A380 (its .3ds parts go through `tools/fg-cockpit/tds2ac.py`), 747-400,
+E-Jets, plus the FlightGear zips used earlier). The 737 family uses Sketchfab CC BY models (`bl_stretch.py` variants).
+**No open model exists** (keep the procedural model, say so): 777-9, C919, SSJ100, G650, Global 7500, CJ4. Nearby GPL models that are
+*different types* and were deliberately not used: Gulfstream G550, Challenger 650, Citation Bravo.
 
 Re-check both lists with this command:
 
@@ -95,22 +95,32 @@ node -e "import('./js/data/aircraft.js').then(m=>{const L=Object.values(m).find(
    - Ground effect that grows as the wing nears the ground, so the plane floats in the flare.
    - Mach effects: buffet and tuck.
    - Validate against real takeoff and landing distances in `tools/fdm-harness.mjs` (add references there if missing).
-6. **Graphics + FPS (user wants Unreal/MSFS-like realism without crashing the PC):**
-   - Profile first: `js/world.js` `adaptQuality`.
-   - Improve realism: lighting, atmosphere, volumetric-looking clouds, water, night lights, PBR materials on aircraft.
-   - Hold a steady 60 fps on mid-range GPUs.
-   - Safety already in place: 60 fps cap (`viewer.targetFrameRate`) and a scenery cache scaled to `navigator.deviceMemory`.
-   - Done: WebGL context-lost handler steps quality down and reloads instead of freezing (`js/world.js`).
-   - Never lower the resolution floor below 1.0.
+6. **Graphics + FPS:** DONE 2026-11-29 (`js/world.js`): the 60 fps cap made Cesium skip vsyncs on 60 Hz screens (it renders only when
+   MORE than 1000/target ms passed), so there is no cap on 60 Hz screens and a 62 fps cap on high-refresh screens (`detectRefreshRate`).
+   `adaptQuality` is now a 10-rung ladder (MSAA → bloom → resolution to ~1.25x → shadows → distant tile detail → resolution to 1.0x),
+   stepping down under ~50 fps and back up with back-off. Traffic model builds run in idle time. Never lower the 1.0x floor.
+   Still to do: realism (lighting, water, night lights) and a real-GPU profile with photoreal tiles.
 7. When finished, update the README credits and give the user the deploy script below.
 
 ## Moving parts: wings, tail, gear must not look frozen (user request)
 
-Status at handoff:
-- Procedural models already animate ailerons, elevators, rudder, flaps, spoilers and gear retraction (`animateParts` in `js/world.js`).
-- Detailed models F-22A and F-35A have moving surfaces through `surfaces` in their `models/*.meta.json`.
-- **Frozen:** the detailed b737-800, b737-max8, a320neo, b777-300er, f14d, f15c, f16c and fa18ef GLBs have no `surfaces` and no gear animation.
+Status (2026-11-29):
+- **Done from FlightGear's own animations** for every FlightGear-based exterior: `tools/fg-cockpit/bl_fg.py` records each object's
+  `<animation>` rotate/translate/spin (hinge in world FG coords, interpolation table, named groups, AC3D group names) as `o['fg_anim']`;
+  `tools/livery-prep/fg_anim.py` turns them into separate nodes:
+  - `meta.surfaces`: ailerons, elevators, rudder, flaps (with the FlightGear Fowler `slide`), slats, spoilers, with `maxDeg` from the tables.
+  - `meta.gearAnim`: gear legs, bogies and doors with their full retraction chain baked at 21 gear positions relative to gear-down
+    (identity when down, contacts unchanged), and thrust reversers (`driver: 'reverser'`, relative to stowed).
+  - Runtime: `animateParts` in `js/world.js` interpolates the baked matrices (gear position / max engine `reverse`) and adds oleo travel.
+  - Rebuild script used: `scratchpad/rebuild_anim.py` (source dir, root XML and keep regex for every exterior; copy it into tools/ if needed).
+- Procedural models animate everything as before. Still frozen: the 737 family (Sketchfab, no animation data) and the fighters
+  except the F-22/F-35 (hand-made `surfaces`).
 
+Still to do:
+- Wheel spin (`spin` records are parsed but not baked), nose-wheel steering, bogie tilt, F-14 sweep, F-15 speedbrake, nozzles,
+  wing flex (FlightGear `aircraft/wingflex` rotations are parsed: could drive them from load factor), fan spin from N1.
+
+Original to-do list (kept for reference):
 To do, for every detailed model (and every new exterior from the list above):
 1. In Blender, split each control surface into its own node: ailerons, elevators, rudder, flaps, slats, spoilers and speedbrakes.
    Write node names plus hinge lines (`p0`, `p1` in model coordinates, x forward, y left, z up) into the meta `surfaces` array, the same format as `models/f22a.meta.json`.
@@ -157,7 +167,21 @@ The test had no Cesium token, so the Google 3D scenery was not tested. Fix these
 7. **Not yet tested:** a full takeoff, cruise and landing in the browser, and night, rain and live traffic.
    Run a scripted flight per category (airliner, GA, fighter) with Playwright and check for stalls, gear and ground bugs and console errors.
 
-## Deploy script for the user (keep it unchanged)
+## Added on user request (2026-11-29)
+- **Multiplayer** (`multiplayer/` Cloudflare Worker + Durable Objects, `js/multiplayer.js`): server list (6 official + player-made,
+  each with a map = start airport), other pilots drawn through the traffic system, chat (Enter). Tested with two browsers locally.
+  Known gaps: players spawning on the same runway overlap; other pilots use the light traffic models; no collisions.
+- **Place / address search in flight** (map search box, Enter = OpenStreetMap Nominatim): pin + line, directions card, autopilot steering.
+- **`deploy.sh`** deploys the Worker, writes its URL into the local `config.js` and deploys Pages straight from the folder (no copy:
+  the user's Mac was out of disk space).
+
+## Deploy script for the user
+```bash
+cd ~/Microsoft-Flight && git fetch origin && git reset --hard origin/main && bash deploy.sh
+```
+(The old one-liner below is superseded by `deploy.sh`.)
+
+
 
 ```bash
 cd ~/Microsoft-Flight && git fetch origin && git reset --hard origin/main && rm -rf /tmp/openskies-deploy && mkdir /tmp/openskies-deploy && rsync -a --exclude .git ./ /tmp/openskies-deploy/ && npx wrangler pages deploy /tmp/openskies-deploy --project-name openskies-flight --branch main --commit-dirty=true && open https://openskies-flight.pages.dev
