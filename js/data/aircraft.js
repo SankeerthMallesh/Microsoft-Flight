@@ -105,6 +105,7 @@ export const AIRCRAFT = [
   // ---------------------------------------------------------------- AIRBUS
   {
     id: 'a220-300', maker: 'Airbus', name: 'A220-300', family: 'A220', category: 'Narrow-body',
+    detailed: { glb: 'models/a220-300.glb', meta: 'models/a220-300.meta.json', credit: 'FlightGear Bombardier CS300 (now A220-300) by ACJZA, Joshua Davidson, Jonathan Redpath, D-ECHO, Pakistan-1, Gabriel Hernandez (GPL v2) — modified' },
     cockpit: { glb: 'models/a380-800-cockpit.glb', meta: 'models/a380-800-cockpit.meta.json', offset: [-13.448, 0, -0.389], credit: 'FlightGear Airbus A380 flight deck (GPL v2), used as the closest sidestick glass deck for the A220 (no open-licence A220 deck exists)' },
     length: 38.7, span: 35.1, height: 11.5, wingArea: 112.3, mtow: 70900, oew: 37080, fuel: 17250,
     engines: { count: 2, type: 'turbofan', thrust: 103.6, name: 'P&W PW1500G' },

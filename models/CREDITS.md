@@ -113,6 +113,10 @@ Converted the same way (configs `tools/livery-prep/fg/e175.json`, `e190.json`, `
 lengths, decal from the package's blank paint textures). The E190-E2 uses the E190 airframe and the E195-E2 is the E195 with
 fuselage plugs (+2.85 m); their newer wings and engines are not modelled.
 
+| `a220-300.glb` | Bombardier CSeries CS300 (now Airbus A220-300) for [FlightGear](https://www.flightgear.org/), from the FGMEMBERS collection of GPL FlightGear aircraft (github.com/FGMEMBERS/CSeries) | ACJZA, Joshua Davidson (it0uchpods/411), Jonathan Redpath, D-ECHO, Pakistan-1, Gabriel Hernandez | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+
+Converted the same way (config `tools/livery-prep/fg/a220-300.json`; scaled 1.4 % to the real length, its own cabin-window glass kept).
+
 ## 3D cockpit (FlightGear, GPL)
 
 | File | Original | Authors | License |

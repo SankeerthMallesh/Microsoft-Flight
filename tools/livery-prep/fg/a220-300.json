@@ -1,0 +1,26 @@
+{
+ "exterior": "Models/CS300.ac",
+ "extNames": "^(body|fuselage|fuselage\\.001)$",
+ "xcg": 15.844664755614431,
+ "groundFG": -5.7379,
+ "groundZ": -3.1951859550468305,
+ "keep": "Models/CS300\\.ac$",
+ "drop": ":(interior|box(\\.001)?)$",
+ "fuselage": ":(body|fuselage|fuselage\\.001|fuselagefin|door(FL|FR|RL|RR))$",
+ "fin": ":vstab$",
+ "paintMats": "^(cs300|ac3dmat1)",
+ "engine": ":(nacelle[LR]|engine[LR])$",
+ "glass": ":(body\\.002|windows)$",
+ "gear": {
+  "gearN": ":(gearF.*|wheelF)$",
+  "gearL": ":(gearL.*|wheelL)$",
+  "gearR": ":(gearR.*|wheelR)$"
+ },
+ "tires": {
+  "gearN": ":wheelF$",
+  "gearL": ":wheelL$",
+  "gearR": ":wheelR$"
+ },
+ "maxTex": 2048,
+ "scale": 1.0139
+}
