@@ -177,10 +177,15 @@ export class FlightModel {
     let stallAsym = 0;
     if (alpha > aStall - 3 * D2R) {
       const Vs = Math.max(V, 20), bias = (this.wingDrop || 0) * 0.25 * D2R;
+      // spanwise high-lift devices: inboard flaps stall their strips earlier, outboard slats later; the offsets are
+      // weighted to a zero mean, so CLmax and the whole-wing stall angle are unchanged and only the stall pattern moves
+      // (stronger root-first stall with flaps and slats out, ailerons stay effective)
+      const hl = this.strips.map((st) => (st.eta < 0.7 ? -1.5 * D2R * flap : 0) + (st.eta > 0.2 ? 1.5 * D2R * slat : 0));
+      const hlMean = this.strips.reduce((a, st, i) => a + st.w * hl[i], 0) / this.strips.reduce((a, st) => a + st.w, 0);
       for (const side of [1, -1]) { // +1 right wing (body y > 0)
-        for (const st of this.strips) {
-          const y = st.eta * this.b / 2;
-          const aLoc = alpha + st.tw + side * (p * y / Vs) + side * beta * this.dihedral + side * bias;
+        for (let i = 0; i < this.strips.length; i++) {
+          const st = this.strips[i], y = st.eta * this.b / 2;
+          const aLoc = alpha + st.tw - (hl[i] - hlMean) + side * (p * y / Vs) + side * beta * this.dihedral + side * bias;
           const si = clamp((aLoc - aStall) / (4 * D2R), 0, 1);
           stall += st.w * si;
           stallAsym += side * st.w * si * st.eta * 0.5; // contributes y/b of the lost lift
