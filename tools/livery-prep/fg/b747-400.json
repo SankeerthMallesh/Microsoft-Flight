@@ -27,5 +27,6 @@
  },
  "maxTex": 2048,
  "levelTo": "mains",
- "capTop": true
+ "capTop": true,
+ "builderProfile": true
 }

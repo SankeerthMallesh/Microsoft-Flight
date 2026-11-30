@@ -26,5 +26,6 @@
   "objects": ":fuselage_1$"
  },
  "maxTex": 2048,
- "capTop": true
+ "capTop": true,
+ "builderProfile": true
 }

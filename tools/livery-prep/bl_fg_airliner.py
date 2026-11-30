@@ -155,6 +155,10 @@ if cfg.get('capTop'):
     top = np.minimum(top, crown)
     bot = np.minimum(bot, top - 0.1)
 CZ, HT = (top + bot) / 2, np.maximum((top - bot) / 2, 0.05)
+# `builderProfile`: map against the builder's own section (the one the painter lays its stripes out on) instead of the measured
+# one; for shapes far from it (747 nose + upper deck) the measured section moves the belly line up into the windows
+if cfg.get('builderProfile'):
+    CZ = np.interp(xc, bpro[:, 0], bpro[:, 1]); HT = np.maximum(np.interp(xc, bpro[:, 0], bpro[:, 2]), 0.05)
 # half width for the angle around the section: the builder's width / height ratio at that station (the measured width is
 # inflated by wing-body fairings)
 RW = np.interp(xc, bpro[:, 0], bpro[:, 3]) / np.maximum(b_ht, 1e-3)
