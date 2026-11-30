@@ -107,6 +107,8 @@ node -e "import('./js/data/aircraft.js').then(m=>{const L=Object.values(m).find(
    2026-11-30: night city lights (NASA VIIRS Black Marble via GIBS, `World.addNightLights`, nightAlpha only) on Standard/Lite
    scenery, checked at 22:00 vs 13:00 near Waco. Photoreal mode hides the globe, so it has no city lights yet.
    Controls changed 2026-11-30: WASD fly, Q/E rudder, 1-9 thrust, Shift+1-4 cameras (`js/input.js`), tested in the browser.
+   2026-12-01 main-thread work: parked aircraft use 1024x512 liveries built in idle time (`airportgates.js`); apron
+   point-in-polygon has a bounding-box pre-check (`airportdetail.js`). Steady flight JS cost measured at ~2-3 ms/frame.
    Still to do: realism (lighting, water, photoreal night) and a real-GPU profile with photoreal tiles.
 7. When finished, update the README credits and give the user the deploy script below.
 
