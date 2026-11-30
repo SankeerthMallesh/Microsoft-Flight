@@ -114,7 +114,9 @@ body = [o for o in bpy.data.objects if o.type == 'MESH' and o.name not in ingear
 join(body, 'body')
 # texture budget
 mx = cfg.get('maxTex', 2048)
+caps = [(re.compile(k), v) for k, v in cfg.get('maxTexBy', {}).items()]  # e.g. small cockpit panels seen through the canopy
 for im in bpy.data.images:
+    mx = next((v for r, v in caps if r.search(im.name)), cfg.get('maxTex', 2048))
     if im.size[0] > mx or im.size[1] > mx:
         f = mx / max(im.size); im.scale(max(1, int(im.size[0] * f)), max(1, int(im.size[1] * f)))
 allp = [o.matrix_world @ v.co for o in bpy.data.objects if o.type == 'MESH' for v in o.data.vertices]

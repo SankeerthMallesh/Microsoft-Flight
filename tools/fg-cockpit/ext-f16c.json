@@ -5,4 +5,4 @@
   "gear": { "gearN": "/(FrontGear/|ExternalFrontGearDoor|InternalFrontGearDoor)", "gearL": "/(LeftGear/|ExternalLeftMainDoor)", "gearR": "/(RightGear/|ExternalRightMainDoor)" },
   "tires": { "gearN": "/FrontTire", "gearL": "/LeftMainTire", "gearR": "/RightMainTire" },
   "glass": "/Glass/", "glassColor": [0.16, 0.13, 0.05], "glassAlpha": 0.3,
-  "maxTex": 2048, "jpeg": true }
+  "maxTex": 2048, "jpeg": true, "maxTexBy": { "^panels-": 256 } }
