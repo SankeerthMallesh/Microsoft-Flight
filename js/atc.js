@@ -76,7 +76,7 @@ const CSS = `
 #atcMenu{border-top:1px solid rgba(255,255,255,.1);padding:6px;display:flex;flex-direction:column;gap:3px}
 #atcMenu button{text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#e8edf3;border-radius:7px;padding:6px 9px;cursor:pointer;font-size:.8rem}
 #atcMenu button:hover{background:rgba(58,160,255,.25)} #atcMenu button kbd{margin-right:7px;font-size:.75rem}
-#atcSub{position:absolute;top:58px;right:12px;max-width:min(420px,calc(100vw - 24px));background:rgba(8,12,18,.78);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:7px 11px;font-size:.82rem;color:#e8edf3;pointer-events:none;transition:opacity .4s;z-index:39}
+#atcSub{position:absolute;top:96px;right:12px;max-width:min(420px,calc(100vw - 24px));background:rgba(8,12,18,.78);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:7px 11px;font-size:.82rem;color:#e8edf3;pointer-events:none;transition:opacity .4s;z-index:39}
 #atcSub.off{opacity:0} #atcSub i{color:#7cc4ff;font-style:normal;font-weight:700} #atcSub.pilot i{color:#ffcf5a}
 `;
 
@@ -691,6 +691,9 @@ export class ATC {
   showSub(kind, who, text) {
     if (!this.sub || this.open) return;
     this.sub.className = kind;
+    // below the quick-keys bar when it is open (it wraps on narrow windows), else below the master warning buttons
+    const qk = document.getElementById('quickKeys'), r = qk && qk.offsetParent ? qk.getBoundingClientRect() : null;
+    this.sub.style.top = Math.max(96, r && r.height ? Math.round(r.bottom + 8) : 0) + 'px';
     this.sub.innerHTML = '';
     const i = document.createElement('i'); i.textContent = who + ': '; this.sub.appendChild(i); this.sub.appendChild(document.createTextNode(text));
     clearTimeout(this.subT); this.subT = setTimeout(() => this.sub.classList.add('off'), 4000 + text.length * 55);

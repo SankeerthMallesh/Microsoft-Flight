@@ -194,7 +194,8 @@ The test had no Cesium token, so the Google 3D scenery was not tested. Fix these
    Autoland tested with `tools/landing-test.cjs` (6 NM final, AP + A/T, then idle, reversers, brakes): A320neo 279 fpm / 495 m past
    the threshold / 1128 m rollout, 777-300ER 197 fpm / 630 m / 1661 m, ATR 72 343 fpm / 355 m / 1513 m; all on the centreline.
    Test harnesses must drive pitch/brakes through `Input.prototype.poll` (the game re-reads the keyboard every frame).
-   Also all 59 types load and animate without errors (every-aircraft browser check). Still untested: night, rain.
+   Also all 59 types load and animate without errors (every-aircraft browser check). Night + storm (22:00, turbulence) checked
+   2026-11-30 on A330-300, C172, F-14D: no errors; the ATC subtitle now places itself below the quick-keys bar (it overlapped it).
    Original note: a full takeoff, cruise and landing in the browser, and night, rain and live traffic.
    Run a scripted flight per category (airliner, GA, fighter) with Playwright and check for stalls, gear and ground bugs and console errors.
 
