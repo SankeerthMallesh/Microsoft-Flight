@@ -188,7 +188,11 @@ The test had no Cesium token, so the Google 3D scenery was not tested. Fix these
    Add the Overpass host to the relay allow-list if needed.
    One request returns 404 (probably the missing `config.js` locally); confirm and silence it.
 6. ~~**Speed reads about 7 kt while parked.**~~ Confirmed 2026-11-28: ground speed is 0 with the parking brake set; the IAS is the wind. This is probably wind on the airspeed indicator; confirm it isn't the aircraft creeping with the parking brake set.
-7. **Not yet tested:** a full takeoff, cruise and landing in the browser, and night, rain and live traffic.
+7. **Takeoffs tested 2026-11-30** with  (scripted pilot in the browser): A320neo rotates 133 kt / lifts off
+   140 kt, 777-300ER 157 / 166, ATR 72 86 / 93, C172 47 / 49, F-16 147 / 202; all climb and retract the gear, no errors or crashes
+   (an undamped bang-bang test pilot caused a pilot-induced oscillation on the F-16 at 10 Hz sim steps - not a game bug).
+   Also all 59 types load and animate without errors (every-aircraft browser check). Still untested: full landing, night, rain.
+   Original note: a full takeoff, cruise and landing in the browser, and night, rain and live traffic.
    Run a scripted flight per category (airliner, GA, fighter) with Playwright and check for stalls, gear and ground bugs and console errors.
 
 ## Added on user request (2026-11-29)
