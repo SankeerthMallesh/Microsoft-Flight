@@ -24,8 +24,15 @@ const glbCache = new Map();
 async function lowDetailGLB(acId, lvId) {
   const key = acId + '|' + lvId;
   if (!glbCache.has(key)) glbCache.set(key, (async () => {
+    // built in browser idle time, one at a time, with a 1024 x 512 livery (parked aircraft are seen from a distance; the
+    // full 4096 x 2048 atlas cost a long PNG encode on the main thread and ~32 MB of video memory per type)
+    await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 3000 }) : setTimeout(r, 300)));
     const geo = getGeometry(acId), lv = getLivery(lvId);
-    const { bytes } = await paintLivery(geo.layout, lv);
+    const { canvas } = await paintLivery(geo.layout, lv, { canvasOnly: true });
+    const small = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(1024, 512) : Object.assign(document.createElement('canvas'), { width: 1024, height: 512 });
+    const c2 = small.getContext('2d'); c2.imageSmoothingQuality = 'high'; c2.drawImage(canvas, 0, 0, 1024, 512);
+    const blob = small.convertToBlob ? await small.convertToBlob({ type: 'image/png' }) : await new Promise((r) => small.toBlob(r, 'image/png'));
+    const bytes = new Uint8Array(await blob.arrayBuffer());
     // parked: one merged mesh, one draw call
     const glb = writeGLB(mergeNodes(geo.nodes), bytes, { metallic: lv.metallic ?? 0.12, roughness: lv.roughness ?? 0.38 });
     return { url: URL.createObjectURL(new Blob([glb], { type: 'model/gltf-binary' })), physics: geo.physics };
@@ -103,7 +110,7 @@ export class AirportGates {
         else if (combos.size < 5) { const t = types[Math.floor(rnd() * types.length)]; choice = t.id + '|' + lv.id; }
       }
       if (!choice) continue;
-      if (!combos.has(choice)) combos.set(choice, lowDetailGLB(...choice.split('|')));
+      if (!combos.has(choice)) { combos.set(choice, lowDetailGLB(...choice.split('|'))); await new Promise((r) => setTimeout(r, 250)); }
       let g;
       try { g = await combos.get(choice); } catch (e) { continue; }
       if (this.dead || s.occupied) continue;
