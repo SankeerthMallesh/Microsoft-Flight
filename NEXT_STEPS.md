@@ -134,11 +134,8 @@ Still to do:
   `propAlias` in `ext-f14d.json` maps generic MP channels; `jpeg: true` keeps textures small. Sources: FGMEMBERS f-14b / F-15,
   imported with `bl_fg.py -- f-14b Models/f-14b.xml ... '/Models/(f-14b\.ac|Cockpit/)'` and `-- F-15 Models/F-15C.xml ...
   '/Models/(f15c\.ac|nozzle[LR]\.ac|Cockpit/)'`.
-- F-16: the matching source is https://mirrors.ibiblio.org/flightgear/ftp/Aircraft-2020/f16.zip (import `Models/F-16.xml` with the
-  ext-f16c keep regex: contacts and bbox match exactly; 12 surfaces + speedbrake + nozzles found). Not installed yet (session
-  limit): export with `bl_fg_exterior.py` + `"jpeg": true`, check in game, commit. The FGMEMBERS f16 `Models/F-16.xml` gives a different model than the installed one (nose/gear 0.7 m off, 19k vs 46k
-  faces): find which XML / variant the earlier session used before re-exporting. The F/A-18E is Sketchfab (no data);
-  F-22 / F-35 have hand-made `surfaces`.
+- DONE (2026-11-30): F-16 surfaces, speedbrakes, nozzles and gear from the FlightGear 2020 package
+  (https://mirrors.ibiblio.org/flightgear/ftp/Aircraft-2020/f16.zip, `Models/F-16.xml`; contacts and bbox unchanged).
 - Bogie tilt (only the A330-300 has FlightGear data); A220 / A340 control surfaces (no FlightGear animation data). Checked: the
   CS100's animations cannot be reused on the CS300 - in the CS300 mesh the ailerons, elevators and flaps are not separate objects.
 - Draw calls: moving parts raised the median detailed airliner from ~21 to ~74 draw calls (~105-120 for 747/A380/787/777).
