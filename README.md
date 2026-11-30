@@ -135,6 +135,8 @@ js/cockpit/instruments.js  PFD / ND / EICAS
 
 ## Credits and legal
 
+- Night city lights (Standard and Lite scenery): NASA Earth Observatory / GIBS, VIIRS Black Marble 2016 (public domain).
+
 - All sound is generated at run time with the Web Audio API, and voices use the browser's built-in speech synthesis (Web Speech API). The project ships no recorded sound files, so it has no third-party audio licences.
 - The detailed Boeing 737-800 model is "B737-800 Model" by hakai315 on Sketchfab, licensed CC BY 4.0 and modified for this sim. See [models/CREDITS.md](models/CREDITS.md).
 - The 3D A320neo flight deck comes from the [FlightGear](https://www.flightgear.org/) A320-family (Josh Davidson, Jonathan Redpath, merspieler, Matthew Maring, Thorsten Herrmann, Semir Gebran), GPL v2.

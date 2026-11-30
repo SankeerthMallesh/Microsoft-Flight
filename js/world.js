@@ -175,7 +175,22 @@ export class World {
       viewer.imageryLayers.add(layer);
       this.mode = 'lite';
     }
+    if (this.mode !== 'photoreal') this.addNightLights(); // the globe is hidden under photoreal 3D tiles
     return this.mode;
+  }
+  // City lights on the night side (NASA VIIRS Black Marble, public domain): one extra imagery layer that Cesium blends in
+  // only where the sun is down (globe lighting), so it costs nothing by day
+  addNightLights() {
+    const Cesium = C();
+    try {
+      const prov = new Cesium.UrlTemplateImageryProvider({
+        url: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png',
+        maximumLevel: 8, credit: 'City lights: NASA Earth Observatory / GIBS (Black Marble 2016)',
+      });
+      const l = this.viewer.imageryLayers.addImageryProvider(prov);
+      l.dayAlpha = 0; l.nightAlpha = 0.95; l.brightness = 1.6; l.contrast = 1.3;
+      this.nightLayer = l;
+    } catch (e) { console.warn('night lights unavailable', e); }
   }
 
   groundHeight(latR, lonR) {
