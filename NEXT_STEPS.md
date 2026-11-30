@@ -89,7 +89,9 @@ node -e "import('./js/data/aircraft.js').then(m=>{const L=Object.values(m).find(
    - Nosewheel steering: tiller and rudder-pedal angle limits.
    - Each type gets its real wheel and bogie positions, and bogies tilt on lift-off and touchdown.
    - Make the visible gear compress to match the physics.
-5. **Wing physics:** PARTLY DONE 2026-11-28: spanwise strip stall (6 strips/wing, washout, roll-rate + sideslip local alpha, root-first stall, autorotating wing drop) and Mach tuck above MMO, in `setupStrips` and the lift section of `js/sim/flightmodel.js`. Flaps/slats/spoilers/lift dump and ground effect already existed. Still to do: per-strip flap/slat spans, spoiler roll assist, take-off/landing distance references for more types in the harness.
+5. **Wing physics:** (2026-11-30: spanwise high-lift devices in the strip stall - inboard flaps stall earlier, outboard slats later,
+   zero-mean so CLmax is unchanged. Roll spoilers deliberately not split out of `Clda`: it is tuned on real roll rates and the FBW
+   inverts it.) PARTLY DONE 2026-11-28: spanwise strip stall (6 strips/wing, washout, roll-rate + sideslip local alpha, root-first stall, autorotating wing drop) and Mach tuck above MMO, in `setupStrips` and the lift section of `js/sim/flightmodel.js`. Flaps/slats/spoilers/lift dump and ground effect already existed. Still to do: per-strip flap/slat spans, spoiler roll assist, take-off/landing distance references for more types in the harness.
    - Strip theory (lift computed in slices along the span) with wing twist (washout), so stalls start at the root and wings can drop.
    - Effects of each flap and slat setting, plus spoilers and speedbrakes (lift dump on landing).
    - Ground effect that grows as the wing nears the ground, so the plane floats in the flare.
@@ -120,7 +122,7 @@ Status (2026-11-29):
   steer with `fm.steerAngle` (`gearAnim[].steer`), engine fans spin with N1 (`meta.fans`, matched to the nearest engine by y).
 - Livery mapping fixes (2026-11-29): UVs inset 6 texels inside their atlas strip (fin red bled under Delta noses); fuselage
   angle from height *and* width (`atan2`) so the chin no longer clamps to the keel. Older GLBs: `tools/livery-prep/uv_inset.py`.
-  Known: on the 747 hump the belly colour rises toward the lower-deck windows behind the nose (profile includes the upper deck).
+  747s: `builderProfile` maps on the builder's own section, so the belly stays below the lower-deck windows (fixed 2026-11-30).
 
 - Wing flex (2026-11-29) on the A330s, A350s, 777s and 787s: FlightGear flex chains (`aircraft/wingflex`, `wingflexer/z-m`) baked
   in `meta.flexSets` at lift fractions -0.5..2.5 (calibrated: tip rises 4 % / 787 5.5 % of its span station at 1 g); `world.updateFlex`
