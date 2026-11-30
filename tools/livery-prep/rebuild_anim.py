@@ -46,7 +46,7 @@ SRC = {  # key: (aircraft dir, root xml, keep regex, post-import step)
     'a380': (FGM + '/A380', 'XML/_a380.xml', r'/Models/(a380|htp\.3ds|windshield\.3ds|Wings/(wings|cowling|cascade|pylon[1-4]\.3ds|bathtub\.3ds))(\.ac)?$', None),
 }
 IDS = {
-    'b757-200': 'b757', 'b777-200er': 'b772', 'b777f': 'b77f', 'b777-300er': 'b77w', 'b787-8': 'b787', 'b787-9': 'b787', 'b787-10': 'b787',
+    'b757-200': 'b757', 'b777-200er': 'b772', 'b777f': 'b77f', 'b777-300er': 'b77w', 'b777-9': 'b77w', 'b787-8': 'b787', 'b787-9': 'b787', 'b787-10': 'b787',
     'b747-8i': 'b748i', 'b747-8f': 'b748f', 'a319neo': 'a320', 'a321neo': 'a320', 'md-11f': 'md11', 'a300-600f': 'a300', 'b717-200': 'b717',
     'dash8-400': 'q400', 'atr72-600': 'atr', 'atr42-600': 'atr', 'crj700': 'crj700', 'crj900': 'crj900', 'b767-300er': 'b767', 'b767-400er': 'b767',
     'kingair350': 'ka', 'pc12': 'pc12', 'pa28': 'pa28', 'sr22': 'sr22', 'c172': 'c182', 'e175': 'e175', 'e190': 'e190', 'e190-e2': 'e190',
@@ -101,10 +101,11 @@ for id_ in ids:
     rc, out = run([PY, '-I', L + '/bl_fg_airliner.py', '--', blend, odir + '/ext.glb', cpath, lay], cwd=odir)
     mp = re.search(r'moving parts: .*', out)
     if rc or not os.path.exists(odir + '/ext.meta.json'): say('BUILD FAILED', id_, out[-800:]); continue
-    new = json.load(open(odir + '/ext.meta.json')); old = json.load(open(R + '/models/' + id_ + '.meta.json'))
-    dmax = max(abs(a - b) for k in old.get('contacts', {}) for a, b in zip(old['contacts'][k], new['contacts'].get(k, [9e9] * 3)))
+    new = json.load(open(odir + '/ext.meta.json')); mp_ = R + '/models/' + id_ + '.meta.json'
+    old = json.load(open(mp_)) if os.path.exists(mp_) else {}  # new model: nothing to compare
+    dmax = max([abs(a - b) for k in old.get('contacts', {}) for a, b in zip(old['contacts'][k], new['contacts'].get(k, [9e9] * 3))] or [0.0])
     if dmax > 0.05: say('CONTACTS MOVED', id_, round(dmax, 3), 'not installed'); continue
-    if not os.path.exists(S + '/static/' + id_ + '.glb'):  # back up the original (pre-animation) model once
+    if old and not os.path.exists(S + '/static/' + id_ + '.glb'):  # back up the original (pre-animation) model once
         shutil.copy(R + '/models/' + id_ + '.glb', S + '/static/' + id_ + '.glb'); shutil.copy(R + '/models/' + id_ + '.meta.json', S + '/static/' + id_ + '.meta.json')
     rc, gout = run([GP, '-i', odir + '/ext.glb', '-o', R + '/models/' + id_ + '.glb', '-cc', '-kn', '-km', '-vt', '14', '-vp', '16'])
     if rc: say('GLTFPACK FAILED', id_, gout[-300:]); continue

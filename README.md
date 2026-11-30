@@ -184,6 +184,7 @@ js/cockpit/instruments.js  PFD / ND / EICAS
 - The detailed A340-600 exterior comes from the FlightGear Airbus A340-600 (Liam Gathercole and contributors, FGMEMBERS), GPL v3.
 - The detailed 747-400 exterior comes from the FlightGear Boeing 747-400 (Gijs de Rooy and contributors, FGMEMBERS), GPL v2.
 - The detailed A380-800 exterior comes from the FlightGear Airbus A380 (Ampere K. Hardraade, I. Cunningham, F. Dalvi, S. Hamilton and contributors, FGMEMBERS), GPL v2.
+- The 777-9 uses the FlightGear 777-300ER exterior (Syd Adams and contributors, GPL v2) stretched to the 777-9 length as a stand-in (it keeps the -300ER wings and engines).
 - The 3D ATR 72/42 flight deck comes from the [FlightGear](https://www.flightgear.org/) ATR 72-500 (Ryan Miller and contributors), GPL v2.
 - The F-15C Eagle (exterior and 3D cockpit) comes from the [FlightGear](https://www.flightgear.org/) F-15 (3D model by Enrique Laso; systems, cockpit and FDM by Richard Harrison and contributors), GPL v2.
 - The F-16C Fighting Falcon (exterior and 3D cockpit) comes from the [FlightGear](https://www.flightgear.org/) F-16 (Erik Hofman; Martin "Pegasus" Schmitt and Prohm "Rama" Snitwong cockpit; Nikolai V. Chr. "Leto"; J Maverick 16; Pensacola liveries and contributors), GPL v2.

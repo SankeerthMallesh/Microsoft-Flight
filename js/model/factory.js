@@ -37,6 +37,11 @@ function detailedPhysics(phys, meta) {
     { ...p.gear[0], x: c.gearN[0], y: 0, z: gz }, { ...p.gear[1], x: mx, y: my, z: gz }, { ...p.gear[2], x: mx, y: -my, z: gz },
   ];
   p.groundZ = gz;
+  // wingtip lights on the detailed model's own tips (a stand-in model can be narrower than the real type)
+  if (meta.bbox && p.lights) {
+    const ymax = Math.min(Math.abs(meta.bbox[0][1]), Math.abs(meta.bbox[1][1])) - 0.1;
+    for (const k of ['navLeft', 'navRight']) { const L = p.lights[k]; if (L && Math.abs(L[1]) > ymax) L[1] = Math.sign(L[1]) * ymax; }
+  }
   const tail = p.strikes.find((s) => s.kind === 'tail');
   if (tail && p.tailAngle) tail.z = gz + Math.tan(p.tailAngle * Math.PI / 180) * (mx - tail.x);
   // optional animated control surfaces / thrust-vectoring nozzles exported with the model (hinge lines in model space)

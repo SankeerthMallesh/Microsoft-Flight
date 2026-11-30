@@ -23,6 +23,7 @@ texture so doors, windows and markings come through as a decal over any livery, 
 and the gear grouped into nose/left/right nodes with measured wheel contacts.
 
 | `b777-200er.glb`, `b777f.glb` | Boeing 777 Series for [FlightGear](https://www.flightgear.org/) (777-200ER and 777-200LR/777F exteriors), from the official FlightGear aircraft download mirror | Syd Adams (3D models) and the 777 contributors listed for the flight deck below | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
+| `b777-9.glb` | The FlightGear Boeing 777-300ER exterior (same source as above) stretched with two fuselage plugs to the 777-9 length; a stand-in until an open 777-9 model exists (it keeps the -300ER wings, without folding tips, and its engines) | Syd Adams and the 777 contributors | [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) |
 
 Converted the same way (configs `tools/livery-prep/fg/b777-200er.json`, `b777f.json`); the base textures had their airline paint
 painted out so only windows, doors and markings remain as the decal (the freighter has no window decal).

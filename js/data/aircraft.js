@@ -339,6 +339,7 @@ export const AIRCRAFT = [
   {
     id: 'b777-9', maker: 'Boeing', name: '777-9', family: '777X', category: 'Wide-body',
     cockpit: { glb: 'models/b777-300er-cockpit.glb', meta: 'models/b777-300er-cockpit.meta.json', offset: [0.531, 0, -0.128], credit: 'FlightGear Boeing 777 flight deck (GPL v2), adapted for the 777-9' },
+    detailed: { glb: 'models/b777-9.glb', meta: 'models/b777-9.meta.json', credit: 'FlightGear Boeing 777-300ER by Syd Adams and contributors (GPL v2) — modified, stretched to the 777-9 length as a stand-in (777-300ER wings and engines)' },
     length: 76.7, span: 71.8, height: 19.7, wingArea: 516.7, mtow: 351500, oew: 181400, fuel: 158900,
     engines: { count: 2, type: 'turbofan', thrust: 470, name: 'GE GE9X' },
     perf: { mmo: 0.89, vmo: 330, cruiseMach: 0.84, ceiling: 43100, range: 13500, seats: '426' },
