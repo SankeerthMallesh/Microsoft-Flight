@@ -216,7 +216,9 @@ export function buildAirportDetail(ctx) {
   const grid = new SegGrid(60);
   taxis.forEach((t, wi) => { for (let i = 1; i < t.pts.length; i++) grid.add(t.pts[i - 1], t.pts[i], { wi, i }); });
   const onTaxi = (p, except = -1, shrink = 0) => { for (const e of grid.near(p, 40)) { if (e.data.wi === except) continue; if (segClosest(p, e.a, e.b).d < taxis[e.data.wi].hw - shrink) return e.data.wi; } return -1; };
-  const inApron = (p) => aprons.some((r) => pointInRing(p[0], p[1], r));
+  // bounding boxes first: most points are far from most aprons, so the full ring test is rarely needed
+  const apBox = aprons.map((r) => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const [x, y] of r) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return [x0, y0, x1, y1]; });
+  const inApron = (p) => aprons.some((r, i) => { const b = apBox[i]; return p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3] && pointInRing(p[0], p[1], r); });
   const vkey = (p) => p[0].toFixed(1) + ',' + p[1].toFixed(1);
   const vmap = new Map();
   taxis.forEach((t, wi) => t.pts.forEach((p, i) => { const k = vkey(p); let l = vmap.get(k); if (!l) vmap.set(k, (l = [])); l.push({ wi, i }); }));
