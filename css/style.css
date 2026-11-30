@@ -165,7 +165,7 @@ kbd { background: #222a33; border: 1px solid #3a4652; border-radius: 5px; paddin
 @keyframes spin { to { transform: rotate(360deg); } }
 .bar { height: 4px; background: rgba(255, 255, 255, 0.1); border-radius: 4px; overflow: hidden; margin-top: 12px; }
 .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.3s; }
-#toasts { position: fixed; top: 104px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
+#toasts { position: fixed; top: 128px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
 .toast { background: rgba(10, 14, 20, 0.85); border: 1px solid var(--line); padding: 8px 16px; border-radius: 99px; font-size: 0.92rem; font-weight: 600; animation: fadein 0.2s; }
 .toast.warn { color: var(--warn); } .toast.bad { color: var(--bad); } .toast.good { color: var(--good); }
 @keyframes fadein { from { opacity: 0; transform: translateY(-6px); } }
@@ -253,7 +253,9 @@ kbd { background: #222a33; border: 1px solid #3a4652; border-radius: 5px; paddin
 /* mouse yoke centre marker + quick key strip */
 #yokeMark { position: absolute; left: 50%; top: 50%; width: 56vh; height: 56vh; max-width: 56vw; transform: translate(-50%, -50%); border: 1px dashed rgba(255,255,255,0.25); border-radius: 50%; pointer-events: none; }
 #yokeMark i { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px; border: 2px solid rgba(255,255,255,0.6); border-radius: 50%; }
-#quickKeys { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); background: rgba(8,12,18,0.7); border: 1px solid var(--line); border-radius: 99px; padding: 6px 10px 6px 16px; font-size: 0.8rem; color: var(--muted); pointer-events: auto; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+/* between the mini map (left) and the master warning / caution buttons (right); wraps instead of running under them */
+#quickKeys { position: absolute; top: 56px; left: calc(min(320px, 40vw) + 26px); right: 186px; width: fit-content; max-width: calc(100% - min(320px, 40vw) - 212px); margin: 0 auto; background: rgba(8,12,18,0.7); border: 1px solid var(--line); border-radius: 14px; padding: 6px 10px 6px 16px; font-size: 0.8rem; line-height: 1.45; color: var(--muted); pointer-events: auto; display: flex; gap: 8px; align-items: center; }
+#minimap.hidden-map ~ #quickKeys { left: 186px; max-width: calc(100% - 372px); }
 #quickKeys b { color: var(--text); }
 #quickKeys button { background: none; border: none; color: var(--muted); cursor: pointer; }
 @media (max-width: 900px) { #quickKeys { display: none; } }

@@ -178,7 +178,8 @@ The test had no Cesium token, so the Google 3D scenery was not tested. Fix these
    - It shows an airliner autopilot bar (A/T, FLCH, VNAV, LNAV, APP, CMD) and a **GEAR** panel with gear lights, though the 172 has fixed gear.
    - Show a GA autopilot instead (KAP140-style HDG/NAV/APR/ALT/VS, no autothrottle) and hide the gear panel on fixed-gear types: C172, PA-28, SR22, and check the PC-12.
    - In the C172 engine panel the two "FUEL x gal" labels overlap.
-3. **PARTLY FIXED:** toasts were moved below the help bar (top: 104px in `css/style.css`). Still to do:
+3. **FIXED 2026-11-30:** the quick-keys bar sits between the mini map and the master warning/caution buttons and wraps; toasts
+   moved to top 128px (checked at 1280x720 and 1920x1080). Original report:
    **Overlapping banners:** the "Parking brake set" toast sits on top of the key-help bar, and the help bar runs under the mini map at 1280×720.
    Move toasts below the help bar and let the help bar start right of the mini map (or wrap).
 4. **The C172 has no 3D cockpit:** cockpit view shows a window frame plus a 2D panel. It is covered by the cockpit list above.
