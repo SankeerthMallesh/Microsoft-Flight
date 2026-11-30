@@ -76,6 +76,7 @@ function refreshMenu() {
     $('tileFlyBg').style.backgroundImage = `url("images/aircraft/${plan.acId}.jpg")`;
     const alt = ['a380-800', 'b747-8i', 'b787-9', 'a350-900', 'b777-300er'].find((id) => id !== plan.acId);
     $('tileHangarBg').style.backgroundImage = `url("images/aircraft/${alt}.jpg")`;
+    $('hangarCount').textContent = `${AIRCRAFT.length} aircraft · real liveries`; // never a hand-typed count
     $('menuReady').innerHTML = `<span>Ready to fly</span><b>${ac.maker} ${ac.name}</b> · ${lv.name}<br>${ap ? ap.i + ' · ' + ap.n : ''}`;
   } catch (e) { /* data not loaded yet */ }
 }
