@@ -101,7 +101,10 @@ node -e "import('./js/data/aircraft.js').then(m=>{const L=Object.values(m).find(
    MORE than 1000/target ms passed), so there is no cap on 60 Hz screens and a 62 fps cap on high-refresh screens (`detectRefreshRate`).
    `adaptQuality` is now a 10-rung ladder (MSAA → bloom → resolution to ~1.25x → shadows → distant tile detail → resolution to 1.0x),
    stepping down under ~50 fps and back up with back-off. Traffic model builds run in idle time. Never lower the 1.0x floor.
-   Still to do: realism (lighting, water, night lights) and a real-GPU profile with photoreal tiles.
+   2026-11-30: night city lights (NASA VIIRS Black Marble via GIBS, `World.addNightLights`, nightAlpha only) on Standard/Lite
+   scenery, checked at 22:00 vs 13:00 near Waco. Photoreal mode hides the globe, so it has no city lights yet.
+   Controls changed 2026-11-30: WASD fly, Q/E rudder, 1-9 thrust, Shift+1-4 cameras (`js/input.js`), tested in the browser.
+   Still to do: realism (lighting, water, photoreal night) and a real-GPU profile with photoreal tiles.
 7. When finished, update the README credits and give the user the deploy script below.
 
 ## Moving parts: wings, tail, gear must not look frozen (user request)
