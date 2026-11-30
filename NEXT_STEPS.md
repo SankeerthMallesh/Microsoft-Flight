@@ -59,7 +59,9 @@ Cross-size deck offsets: `scratchpad xofs` rule = put the eye ~2.6 m (narrow-bod
 (also on the A330-900neo as a stand-in), A340-600, A350, A380 (its .3ds parts go through `tools/fg-cockpit/tds2ac.py`), 747-400,
 E-Jets, plus the FlightGear zips used earlier). The 737 family uses Sketchfab CC BY models (`bl_stretch.py` variants).
 **No open model exists** (keep the procedural model, say so): C919, SSJ100, G650, Global 7500, CJ4 (also not in the FlightGear
-2020 package mirror, checked 2026-11-30). The 777-9 uses the 777-300ER stretched by +2.8 m as a stand-in (`fg/b777-9.json`). Nearby GPL models that are
+2020 package mirror, checked 2026-11-30). The 777-9 uses the 777-300ER stretched by +2.8 m as a stand-in (`fg/b777-9.json`).
+Generated models: `geo.cabinWindows { w, h, n, oval }` sets a type's real window size/count (used for the G650's ovals).
+The Global 7500 window size and the CJ4 tail (cruciform on the real aircraft?) were left unchanged: check reference photos first. Nearby GPL models that are
 *different types* and were deliberately not used: Gulfstream G550, Challenger 650, Citation Bravo.
 
 Re-check both lists with this command:
