@@ -714,7 +714,7 @@ async function startFlight() {
     toast(`${ac.name} · ${getLivery(plan.liveryId).name} at ${ap.i} ${gate ? 'gate ' + (gate.ref || '') : 'RWY ' + rwy.ident}`, 'good');
     if (plan.start === 'gate-cold') setTimeout(() => toast('Cold & dark — O opens the systems panel, I the checklist, Ctrl+E auto-starts', 'warn'), 1500);
     else if (gate) setTimeout(() => toast('At the gate — press J for pushback (A / D swing the tail)', 'warn'), 1500);
-    else if (plan.start === 'runway') setTimeout(() => toast('Parking brake set — press N to release, W for thrust', 'warn'), 1500);
+    else if (plan.start === 'runway') setTimeout(() => toast('Parking brake set — press N to release, 1–9 for thrust (9 = full)', 'warn'), 1500);
     if (world.mode === 'lite' && settings.scenery !== 'lite') toast('Using Lite scenery — add a Cesium ion token in Settings for 3D terrain', 'warn');
     app.lastT = performance.now();
     clearTimeout(app.qkTimer); const qk = $('quickKeys'); if (qk) { qk.style.opacity = '1'; app.qkTimer = setTimeout(() => { qk.style.transition = 'opacity 1s'; qk.style.opacity = '0'; }, 20000); }
@@ -770,6 +770,12 @@ const act = {
   autobrake: () => { const s = app.sys; if (!s || !s.abAvail) { toast('No autobrake on this aircraft', 'warn'); return; } s.cycleAutobrake(); toast('Autobrake ' + s.abLabel()); },
   altGear: () => app.sys?.altGearExtension(), masterAck: () => app.sys?.acknowledge(),
   idle: () => { if (app.fm) app.fm.ctl.throttle = 0; }, full: () => { if (app.fm) app.fm.ctl.throttle = 1; },
+  // number keys 1-9 set the thrust lever (1 idle .. 9 full); taking the levers by hand disconnects the autothrottle
+  throttleSet: (n) => {
+    if (!app.fm || !app.flying) return;
+    if (app.ap?.at && !app.fm.onGround) { app.ap.at = false; toast('Autothrottle disconnected (manual thrust)', 'warn'); }
+    toast(n === 1 ? 'Thrust idle' : n === 9 ? 'Thrust 100 %' : `Thrust ${Math.round((n - 1) / 8 * 100)} %`);
+  },
   help: () => { if (app.flying) { pause(true); show('help'); } },
   pause: () => { if (!app.flying) { if (app.screen && app.screen !== 'menu') show('back'); return; } if (app.crashed) return; pause(!app.paused); },
 };

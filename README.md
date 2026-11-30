@@ -94,9 +94,9 @@ The token is saved in this browser's local storage. It is not written into the s
 
 | Action | Keys |
 | --- | --- |
-| Pitch / roll | ↑ ↓ ← → (↓ = nose up) |
-| Rudder / nosewheel | Q / E or A / D |
-| Throttle | W / S, PgUp / PgDn, F1 idle, F4 full |
+| Pitch / roll | W / S and A / D, or ↑ ↓ ← → (S / ↓ = nose up) |
+| Rudder / nosewheel | Q / E (A / D also steer while taxiing) |
+| Throttle | 1–9 set the power (1 idle … 9 full); PgUp / PgDn or + / − fine-tune; F1 idle, F4 full |
 | Flaps | F extend, R retract |
 | Gear | G |
 | Brakes / parking brake | B (hold) / N |
@@ -104,12 +104,12 @@ The token is saved in this browser's local storage. It is not written into the s
 | Reverse thrust | T (on the ground) |
 | Trim | `[` / `]` or Home / End |
 | Autopilot / autothrottle | Z / X (or click the MCP in the cockpit) |
-| Cameras | C cycles. 1 cockpit, 2 chase, 3 orbit, 4 fly-by. Drag the mouse to look, scroll to zoom |
+| Cameras | C cycles. Shift+1 cockpit, Shift+2 chase, Shift+3 orbit, Shift+4 fly-by. Drag the mouse to look, scroll to zoom |
 | Cockpit panel | H |
 | Air traffic control | `` ` `` or L opens the ATC window; 1–9 pick a request while it is open |
 | Pause | P / Esc |
 
-**Your first takeoff:** press **N** to release the parking brake, then hold **W** for full thrust. At the "Rotate" call, hold **↓** for about a second to lift the nose. Then press **G** to raise the gear and **Z** + **X** to engage the autopilot and autothrottle.
+**Your first takeoff:** press **N** to release the parking brake, then press **9** for full thrust. At the "Rotate" call, hold **S** for about a second to lift the nose. Then press **G** to raise the gear and **Z** + **X** to engage the autopilot and autothrottle.
 
 ## Project layout
 

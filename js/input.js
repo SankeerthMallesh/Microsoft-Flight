@@ -2,10 +2,10 @@
 import { clamp } from './sim/math.js';
 
 export const KEY_HELP = [
-  ['Pitch', '↑ / ↓  (↓ = nose up, like pulling a yoke)'], ['Roll / taxi steering', '← / →'], ['Rudder / nosewheel', 'Q / E  or  A / D'],
-  ['Throttle', 'W / S  ·  PgUp / PgDn  ·  F1 idle · F4 full'], ['Flaps', 'F extend · R retract'], ['Landing gear', 'G'],
+  ['Pitch', 'W / S  or  ↑ / ↓  (S = nose up, like pulling a yoke)'], ['Roll / taxi steering', 'A / D  or  ← / →'], ['Rudder / nosewheel', 'Q / E'],
+  ['Throttle', '1–9 set the power (1 idle … 9 full)  ·  PgUp / PgDn or + / − fine-tune  ·  F1 idle · F4 full'], ['Flaps', 'F extend · R retract'], ['Landing gear', 'G'],
   ['Brakes', 'B (hold) · N parking brake'], ['Pushback (at the gate)', 'J start / stop · A / D swing the tail'], ['Speedbrake', '/  toggle · Shift+/ arm'], ['Reverse thrust', 'T (on ground)'],
-  ['Trim', '[ nose down · ] nose up  (Home / End)'], ['Autopilot', 'Z master · X autothrottle'], ['Camera', 'C cycle · 1 cockpit · 2 chase · 3 orbit · 4 fly-by'],
+  ['Trim', '[ nose down · ] nose up  (Home / End)'], ['Autopilot', 'Z master · X autothrottle'], ['Camera', 'C cycle · Shift+1 cockpit · Shift+2 chase · Shift+3 orbit · Shift+4 fly-by'],
   ['Systems / overhead panel', 'O  (electrics, APU, engine start, fuel, lights, failures)'], ['Electronic checklist', 'I'],
   ['Engine auto-start / shutdown', 'Ctrl+E (or Shift+E)  ·  Ctrl+Shift+E shut down'], ['Lights', 'Shift+L landing · Ctrl+Shift+L all external lights'],
   ['Autobrake', 'Shift+B cycle OFF / LO / MED / MAX / RTO'], ['Alternate gear extension', 'Shift+G'], ['Master caution / warning', 'Shift+M (or click the light) to reset'],
@@ -57,12 +57,15 @@ export class Input {
         const lower = k.length === 1 ? k.toLowerCase() : k;
         const map = {
           y: 'mouseYoke', o: 'systems', i: 'checklist', g: 'gear', f: 'flapsDown', r: 'flapsUp', n: 'parkingBrake', j: 'pushback', t: 'reversers', z: 'ap', x: 'at', c: 'camera', h: 'panel', m: 'map', u: 'mute', v: 'resetView',
-          '1': 'cam1', '2': 'cam2', '3': 'cam3', '4': 'cam4', F1: 'idle', F4: 'full', '?': 'help', k: 'help',
+          F1: 'idle', F4: 'full', '?': 'help', k: 'help',
         };
         // modifier combos for the systems (checked before the plain keys)
         const combo = (e.ctrlKey || e.metaKey ? 'ctrl+' : '') + (e.shiftKey ? 'shift+' : '') + lower;
         const comboMap = { 'ctrl+e': 'autostart', 'shift+e': 'autostart', 'ctrl+shift+e': 'shutdown', 'shift+l': 'landingLights', 'ctrl+shift+l': 'allLights', 'shift+b': 'autobrake', 'shift+g': 'altGear', 'shift+m': 'masterAck' };
-        if (comboMap[combo]) { this.fire(comboMap[combo]); e.preventDefault(); }
+        const digit = /^Digit[0-9]$/.test(e.code) ? +e.code.slice(5) : null;
+        if (digit != null && e.shiftKey && !e.ctrlKey && !e.metaKey && digit >= 1 && digit <= 4) { this.fire('cam' + digit); e.preventDefault(); } // Shift+1..4 cameras
+        else if (digit != null && digit >= 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { this.throttleSet = (digit - 1) / 8; this.fire('throttleSet', digit); } // 1 idle .. 9 full
+        else if (comboMap[combo]) { this.fire(comboMap[combo]); e.preventDefault(); }
         else if (e.ctrlKey || e.metaKey) { /* leave browser shortcuts alone */ }
         else if (k === '/' ) { this.fire(e.shiftKey ? 'spoilerArm' : 'spoiler'); }
         else if (map[lower]) this.fire(map[lower]);
@@ -76,10 +79,11 @@ export class Input {
     const k = this.keys;
     const a = this.axes;
     const target = (neg, pos) => (pos ? 1 : 0) - (neg ? 1 : 0);
-    let tp = target(k.has('ArrowUp'), k.has('ArrowDown'));
+    // WASD flies like the arrow keys: W / S pitch (S = nose up), A / D roll (and steer on the ground); Q / E rudder
+    let tp = target(k.has('ArrowUp') || k.has('w'), k.has('ArrowDown') || k.has('s'));
     if (this.invertPitch) tp = -tp;
-    const tr = target(k.has('ArrowLeft'), k.has('ArrowRight'));
-    const ty = target(k.has('q') || k.has('a'), k.has('e') || k.has('d'));
+    const tr = target(k.has('ArrowLeft') || k.has('a'), k.has('ArrowRight') || k.has('d'));
+    const ty = target(k.has('q'), k.has('e'));
     const ramp = (cur, tgt, up = 2.2, back = 4) => {
       const rate = tgt !== 0 ? up : back;
       if (tgt === 0) return Math.abs(cur) < rate * dt ? 0 : cur - Math.sign(cur) * rate * dt;
@@ -87,13 +91,14 @@ export class Input {
     };
     a.pitch = ramp(a.pitch, tp * 0.85, 3.2, 5); a.roll = ramp(a.roll, tr, 4, 6); a.yaw = ramp(a.yaw, ty, 3, 4);
     let thr = 0;
-    if (k.has('w') || k.has('PageUp') || k.has('F3') || k.has('+') || k.has('=')) thr += 0.7;
-    if (k.has('s') || k.has('PageDown') || k.has('F2') || k.has('-')) thr -= 0.7;
+    if (k.has('PageUp') || k.has('F3') || k.has('+') || k.has('=')) thr += 0.7;
+    if (k.has('PageDown') || k.has('F2') || k.has('-')) thr -= 0.7;
     let trim = 0;
     if (k.has('[') || k.has('Home')) trim -= 0.25;
     if (k.has(']') || k.has('End')) trim += 0.25;
     let brake = k.has('b') ? 1 : 0;
-    let out = { pitch: a.pitch, roll: a.roll, yaw: a.yaw, throttleRate: thr, throttleAbs: null, brake, trimRate: trim, look: null };
+    let out = { pitch: a.pitch, roll: a.roll, yaw: a.yaw, throttleRate: thr, throttleAbs: this.throttleSet ?? null, brake, trimRate: trim, look: null };
+    this.throttleSet = null; // a number key sets the lever once; fine-tuning keys and the autothrottle take it from there
     // mouse yoke: pointer offset from screen centre acts as the control column
     if (this.mouseYoke && this.yoke && !this.mouse.down && !tp && !tr) {
       const dz = (v) => (Math.abs(v) < 0.06 ? 0 : (v - Math.sign(v) * 0.06) / 0.94);
