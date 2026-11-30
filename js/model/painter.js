@@ -156,8 +156,10 @@ function drawWindows(p, lv) {
   }
   const wide = ac.category === 'Wide-body' || ac.category === 'Cargo';
   const is787 = g.nose === '787';
-  const pitch = is787 ? 0.6 : g.nose === 'a350' ? 0.6 : ac.category === 'Turboprop' ? 0.62 : 0.533;
-  const ww = is787 ? 0.28 : 0.23, wh = is787 ? 0.47 : g.ovalWindows ? 0.36 : 0.32;
+  // `geo.cabinWindows` { w, h, n, oval }: per-type window size (m) and count per side, e.g. the G650's large ovals
+  const cw = g.cabinWindows;
+  let pitch = is787 ? 0.6 : g.nose === 'a350' ? 0.6 : ac.category === 'Turboprop' ? 0.62 : 0.533;
+  const ww = cw ? cw.w : is787 ? 0.28 : 0.23, wh = cw ? cw.h : is787 ? 0.47 : g.ovalWindows ? 0.36 : 0.32;
   const rows = [];
   if (g.nose === 'a380') { rows.push({ h: -0.2, x0: layout.Ln * 1.05, x1: layout.tailStart + 1 }); rows.push({ h: 0.5, x0: layout.Ln * 1.25, x1: layout.tailStart - 1 }); }
   else rows.push({ h: wide ? 0.2 : 0.17, x0: layout.Ln * 1.08, x1: layout.tailStart + (wide ? 1.5 : 0.8) });
@@ -165,6 +167,7 @@ function drawWindows(p, lv) {
   if (ac.cargo) return; // freighters: no cabin windows
   const doors = layout.doors.filter((d) => d.kind === 'main');
   const col = lv.windowColor || '#1d2631';
+  if (cw && cw.n > 1) { const r = rows[0]; r.x0 += ww; r.x1 -= ww * 2; pitch = (r.x1 - r.x0) / (cw.n - 1); r.x1 += pitch * 0.5; }
   for (const r of rows) {
     for (let x = r.x0; x < r.x1; x += pitch) {
       if (doors.some((d) => Math.abs(d.x - x) < d.w / 2 + 0.25)) continue;
@@ -175,7 +178,9 @@ function drawWindows(p, lv) {
         c.fillStyle = 'rgba(95,104,116,0.55)'; roundRect(c, cx - w / 2 - 2, cy - h / 2 - 2, w + 4, h + 4, Math.min(w, h) * 0.5); c.fill();
         const gr = c.createLinearGradient(0, cy - h / 2, 0, cy + h / 2);
         gr.addColorStop(0, '#4a5868'); gr.addColorStop(0.45, col); gr.addColorStop(1, '#0e1319');
-        c.fillStyle = gr; roundRect(c, cx - w / 2, cy - h / 2, w, h, Math.min(w, h) * 0.45); c.fill();
+        c.fillStyle = gr;
+        if (cw && cw.oval) { c.beginPath(); c.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2); c.fill(); }
+        else { roundRect(c, cx - w / 2, cy - h / 2, w, h, Math.min(w, h) * 0.45); c.fill(); }
         c.fillStyle = 'rgba(255,255,255,0.14)'; roundRect(c, cx - w / 2 + w * 0.18, cy - h / 2 + h * 0.1, w * 0.28, h * 0.32, w * 0.1); c.fill();
       });
     }

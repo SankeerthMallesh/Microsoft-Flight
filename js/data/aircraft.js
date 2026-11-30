@@ -489,7 +489,7 @@ export const AIRCRAFT = [
     engines: { count: 2, type: 'turbofan', thrust: 75.2, name: 'RR BR725' },
     perf: { mmo: 0.925, vmo: 340, cruiseMach: 0.9, ceiling: 51000, range: 13890, seats: '11–19' },
     flaps: BIZJET_FLAPS,
-    geo: { d: 2.5, dh: 2.6, nose: 'bizjet', wingX: 0.39, sweep: 36, dihedral: 3, taper: 0.3, tip: 'blended', tipH: 1.5, gc: 0.6,
+    geo: { cabinWindows: { w: 0.71, h: 0.52, n: 8, oval: true }, d: 2.5, dh: 2.6, nose: 'bizjet', wingX: 0.39, sweep: 36, dihedral: 3, taper: 0.3, tip: 'blended', tipH: 1.5, gc: 0.6,
       eng: [{ mount: 'tail' }], nacD: 1.45, tTail: true, vt: { h: 4.6, x: 0.79 }, mainWheels: 2, ovalWindows: true },
   },
   {
