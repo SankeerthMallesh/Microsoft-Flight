@@ -25,6 +25,11 @@ const { chromium } = require('playwright');
         const app = window.__app, fm = app.fm, ap = app.ap, rwy = app.rwy;
         let td = null, stopped = null; const s0 = fm.time; let fpm = 0;
         const oe = fm.emit.bind(fm); fm.emit = (t, d) => { if (t === 'touchdown') fpm = d.fpm; return oe(t, d); };
+        // the game reads the keyboard every frame: brake through the input object (as a pilot holding the brake key would)
+        let brake = 0;
+        const { Input } = await import('./js/input.js');
+        const origPoll = Input.prototype.poll;
+        Input.prototype.poll = function (dt, f) { const c = origPoll.call(this, dt, f); return { ...c, brake }; };
         ap.engage(); ap.at = true;
         const R = 6371000;
         const along = () => { // metres past the threshold along the runway, and lateral offset
@@ -37,10 +42,11 @@ const { chromium } = require('playwright');
           if (!td && fm.onGround) {
             const [x, y] = along(); td = { t: Math.round(fm.time - s0), x: Math.round(x), y: +y.toFixed(1), ias: Math.round(fm.out.ias) };
           }
-          if (td && fm.onGround) { ap.disconnect && ap.engaged && ap.disconnect(); ap.at = false; fm.ctl.throttle = 0; fm.reversers = fm.out.gs > 60; fm.ctl.brakeL = fm.ctl.brakeR = 0.8; }
+          if (td && fm.onGround) { ap.disconnect && ap.engaged && ap.disconnect(); ap.at = false; fm.ctl.throttle = 0; fm.reversers = fm.out.gs > 60; brake = fm.out.gs < 80 ? 0.8 : 0.4; }
           if (td && fm.out.gs < 3) { const [x] = along(); stopped = Math.round(x); break; }
         }
-        return { td, fpm: fpm || null, stoppedAt: stopped, rollout: stopped != null && td ? stopped - td.x : null, rwyLen: Math.round(rwy.length), crashed: fm.crashed || false, simT: Math.round(fm.time - s0) };
+        Input.prototype.poll = origPoll;
+        return { gsEnd: Math.round(fm.out.gs), td, fpm: fpm || null, stoppedAt: stopped, rollout: stopped != null && td ? stopped - td.x : null, rwyLen: Math.round(rwy.length), crashed: fm.crashed || false, simT: Math.round(fm.time - s0) };
       });
     } catch (e) { errs.push('TEST ' + e.message.slice(0, 120)); }
     console.log(ac.padEnd(10), JSON.stringify(res), errs.length ? 'ERRORS ' + errs.join(' | ') : 'no errors');
